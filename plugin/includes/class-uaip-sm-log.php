@@ -72,8 +72,25 @@ final class Uaip_Sm_Log {
 	 * @return string Plain text.
 	 */
 	public static function describe( $entry ) {
-		$d = (array) $entry['details'];
-		switch ( $entry['action'] ) {
+		$d    = (array) $entry['details'];
+		$text = self::describe_action( $entry['action'], $d );
+		if ( isset( $d['via'] ) && 'import' === $d['via'] ) {
+			/* translators: %s: description of a change. */
+			$text = sprintf( __( '%s (CSV import)', 'uaip-simple-membership' ), $text );
+		}
+		return $text;
+	}
+
+	/**
+	 * Description of one action.
+	 *
+	 * @param string              $action Action name.
+	 * @param array<string,mixed> $d      Details.
+	 * @return string
+	 */
+	private static function describe_action( $action, $d ) {
+		$entry = array( 'action' => $action );
+		switch ( $action ) {
 			case 'member_created':
 				return __( 'Member added', 'uaip-simple-membership' );
 			case 'member_updated':

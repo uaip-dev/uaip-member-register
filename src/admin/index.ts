@@ -42,3 +42,5 @@ applyType();
 
 // After load: WordPress moves notices below the heading on DOM ready, which drops focus.
 window.addEventListener("load", () => document.getElementById("uaip-sm-errors")?.focus());
+
+export {};

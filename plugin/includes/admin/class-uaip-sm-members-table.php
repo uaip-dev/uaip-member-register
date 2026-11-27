@@ -100,6 +100,7 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 			'suspend'  => __( 'Set status: Suspended', 'uaip-simple-membership' ),
 			'renew'    => __( 'Renew (extend by the type’s validity)', 'uaip-simple-membership' ),
 			'send_link' => __( 'Email a set-password link', 'uaip-simple-membership' ),
+			'export'    => __( 'Export to CSV', 'uaip-simple-membership' ),
 			'delete'   => __( 'Delete', 'uaip-simple-membership' ),
 		);
 	}

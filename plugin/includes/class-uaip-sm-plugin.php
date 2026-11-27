@@ -62,6 +62,7 @@ final class Uaip_Sm_Plugin {
 			( new Uaip_Sm_Members_Page() )->register_hooks();
 			( new Uaip_Sm_Fields_Page() )->register_hooks();
 			( new Uaip_Sm_Types_Page() )->register_hooks();
+			( new Uaip_Sm_Import_Page() )->register_hooks();
 			( new Uaip_Sm_Settings_Page() )->register_hooks();
 		}
 	}

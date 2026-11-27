@@ -145,7 +145,8 @@ final class Uaip_Sm_Members {
 	 *                                   their current value (or stay empty on create).
 	 * @param int                 $id    Member id, 0 to create.
 	 * @param array<string,mixed> $opts  On create: `password` (field|link|none). On update:
-	 *                                   `log_action` (default member_updated).
+	 *                                   `log_action` (default member_updated). Both:
+	 *                                   `log_details` added to the log entry.
 	 * @return int|WP_Error Member id, or an error whose data holds `errors` (key => message).
 	 */
 	public static function save( $input, $id = 0, $opts = array() ) {
@@ -158,6 +159,17 @@ final class Uaip_Sm_Members {
 			return $clean;
 		}
 		return $existing ? self::update( $existing, $clean, $opts ) : self::create( $clean, $opts );
+	}
+
+	/**
+	 * Checks values without saving anything (used by the import dry run).
+	 *
+	 * @param array<string,mixed>      $input    Field key => value.
+	 * @param array<string,mixed>|null $existing Current record, null for a new member.
+	 * @return array<string,string>|WP_Error Normalised values, or errors keyed by field.
+	 */
+	public static function check( $input, $existing = null ) {
+		return self::validate( (array) $input, $existing );
 	}
 
 	/**
@@ -325,7 +337,7 @@ final class Uaip_Sm_Members {
 		$member = self::get( $id );
 		self::sync_role( $member );
 
-		Uaip_Sm_Log::add( 'member_created', $id, array( 'member_no' => $clean['member_no'] ) );
+		Uaip_Sm_Log::add( 'member_created', $id, array_merge( array( 'member_no' => $clean['member_no'] ), isset( $opts['log_details'] ) ? (array) $opts['log_details'] : array() ) );
 		if ( $linked ) {
 			Uaip_Sm_Log::add( 'user_linked', $id, array( 'user_id' => $user_id ) );
 		} elseif ( '' !== $secret ) {
@@ -388,7 +400,7 @@ final class Uaip_Sm_Members {
 		}
 
 		self::sync_role( self::get( $id ) );
-		Uaip_Sm_Log::add( isset( $opts['log_action'] ) ? (string) $opts['log_action'] : 'member_updated', $id, array( 'changes' => $changes ) );
+		Uaip_Sm_Log::add( isset( $opts['log_action'] ) ? (string) $opts['log_action'] : 'member_updated', $id, array_merge( array( 'changes' => $changes ), isset( $opts['log_details'] ) ? (array) $opts['log_details'] : array() ) );
 		return $id;
 	}
 
@@ -436,6 +448,17 @@ final class Uaip_Sm_Members {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
 		$wpdb->update( Uaip_Sm_Install::table( 'members' ), array( 'must_change_password' => $must ? 1 : 0 ), array( 'id' => (int) $id ) );
+	}
+
+	/**
+	 * Key of the field first passwords come from, or '' when none is set (or it no longer
+	 * exists).
+	 *
+	 * @return string
+	 */
+	public static function initial_password_field() {
+		$key = (string) Uaip_Sm_Settings::get( 'password_field' );
+		return '' !== $key && Uaip_Sm_Fields::get( $key ) ? $key : '';
 	}
 
 	/**
@@ -661,6 +684,7 @@ final class Uaip_Sm_Members {
 				'owing'    => '',
 				'orderby'  => 'member_no',
 				'order'    => 'ASC',
+				'ids'      => array(),
 				'per_page' => 20,
 				'page'     => 1,
 			)
@@ -689,6 +713,12 @@ final class Uaip_Sm_Members {
 				$params   = array_merge( $params, array( $values ), $keys, array( $like, '' === $stripped ? $like : '%' . $wpdb->esc_like( $stripped ) . '%' ) );
 			}
 			$where[] = '(' . $clause . ')';
+		}
+
+		$ids = array_filter( array_map( 'intval', (array) $a['ids'] ) );
+		if ( array() !== $ids ) {
+			$where[] = 'm.id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')';
+			$params  = array_merge( $params, $ids );
 		}
 
 		if ( '' !== (string) $a['type'] ) {

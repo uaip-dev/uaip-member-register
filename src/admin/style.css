@@ -85,5 +85,18 @@
   .uaip-sm-editor-field { grid-template-columns: 1fr; }
 }
 
+/* Import / export. */
+.uaip-sm-card h2 { margin-top: 0.3em; }
+.uaip-sm-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.3rem 1rem; margin: 0.5rem 0; }
+.uaip-sm-columns legend { margin-bottom: 0.4rem; font-weight: 600; }
+.uaip-sm-map-table { max-width: 60rem; }
+.uaip-sm-map-table .uaip-sm-examples { color: #50575e; }
+.uaip-sm-buttons { display: flex; gap: 0.5rem; align-items: center; }
+.uaip-sm-progress { width: 100%; max-width: 30rem; height: 1.2rem; }
+.uaip-sm-counts { max-width: 30rem; margin: 1rem 0; }
+.uaip-sm-counts td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.uaip-sm-counts tr.is-errors td { color: #b32d2e; font-weight: 600; }
+.uaip-sm-issues { max-width: 60rem; }
+
 /* Membership types screen. */
 .uaip-sm-types-table input.regular-text { width: 100%; max-width: 20rem; }

@@ -647,7 +647,8 @@ final class Uaip_Sm_Fields {
 	}
 
 	/**
-	 * Parses Y-m-d (or d/m/Y, as typed in Malaysia and the UK) into Y-m-d.
+	 * Parses Y-m-d, or day-first dates as typed in Malaysia and the UK (31/12/2026,
+	 * 31-12-2026, 31.12.2026, 31 Dec 2026), into Y-m-d.
 	 *
 	 * @param string $value Date text.
 	 * @return string|null
@@ -656,8 +657,23 @@ final class Uaip_Sm_Fields {
 		$value = trim( (string) $value );
 		if ( preg_match( '/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $value, $m ) ) {
 			list( , $y, $mo, $d ) = $m;
-		} elseif ( preg_match( '#^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$#', $value, $m ) ) {
+		} elseif ( preg_match( '#^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$#', $value, $m ) ) {
 			list( , $d, $mo, $y ) = $m;
+		} elseif ( preg_match( '/^(\d{1,2})[\s\-]+([A-Za-z]{3,9})[\s\-,]+(\d{4})$/', $value, $m ) ) {
+			$months = array( 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec' );
+			// Malay short names that differ from English: Mac, Mei, Ogo(s), Okt, Dis.
+			$malay = array(
+				'mac' => 3,
+				'mei' => 5,
+				'ogo' => 8,
+				'okt' => 10,
+				'dis' => 12,
+			);
+			$short = strtolower( substr( $m[2], 0, 3 ) );
+			$index = array_search( $short, $months, true );
+			$mo    = false !== $index ? $index + 1 : ( isset( $malay[ $short ] ) ? $malay[ $short ] : 0 );
+			$d     = $m[1];
+			$y     = $m[3];
 		} else {
 			return null;
 		}

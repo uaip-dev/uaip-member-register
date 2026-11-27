@@ -30,6 +30,7 @@ const configs = [
     entryPoints: {
       index: join(root, "src", "admin", "index.ts"),
       fields: join(root, "src", "admin", "fields.ts"),
+      import: join(root, "src", "admin", "import.ts"),
       style: join(root, "src", "admin", "style.css"),
     },
     outdir: join(out, "admin"),

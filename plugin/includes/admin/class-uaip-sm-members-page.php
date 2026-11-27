@@ -194,6 +194,9 @@ final class Uaip_Sm_Members_Page {
 			wp_safe_redirect( self::delete_url( $ids ) );
 			exit;
 		}
+		if ( 'export' === $action ) {
+			Uaip_Sm_Exporter::download( array( 'ids' => $ids ) );
+		}
 		$statuses = array(
 			'activate' => 'active',
 			'pending'  => 'pending',

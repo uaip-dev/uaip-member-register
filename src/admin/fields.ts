@@ -468,3 +468,5 @@ function rowOf(title: string, control: HTMLElement, help: string, forId = ""): H
   row.append(lab, box);
   return row;
 }
+
+export {};

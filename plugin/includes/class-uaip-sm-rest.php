@@ -28,6 +28,7 @@ final class Uaip_Sm_Rest {
 	 * Route definitions.
 	 */
 	public function routes() {
+		$this->import_route();
 		register_rest_route(
 			self::NS,
 			'/fields',
@@ -50,6 +51,43 @@ final class Uaip_Sm_Rest {
 				),
 			)
 		);
+	}
+
+	/**
+	 * Registers the import route (called from routes()).
+	 */
+	private function import_route() {
+		register_rest_route(
+			self::NS,
+			'/import/(?P<token>[A-Za-z0-9]{24})/batch',
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => array( $this, 'import_batch' ),
+				'permission_callback' => array( $this, 'can_manage' ),
+				'args'                => array(
+					'mode' => array(
+						'type'     => 'string',
+						'enum'     => array( 'check', 'run' ),
+						'required' => true,
+					),
+				),
+			)
+		);
+	}
+
+	/**
+	 * POST /import/{token}/batch with {"mode": "check"|"run"}: processes the next rows.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function import_batch( $request ) {
+		$result = Uaip_Sm_Importer::batch( (string) $request['token'], (string) $request->get_param( 'mode' ) );
+		if ( is_wp_error( $result ) ) {
+			$result->add_data( array( 'status' => 400 ) );
+			return $result;
+		}
+		return rest_ensure_response( $result );
 	}
 
 	/**
