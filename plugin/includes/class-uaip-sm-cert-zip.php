@@ -189,7 +189,7 @@ final class Uaip_Sm_Cert_Zip {
 		}
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live lookup in our own table.
-		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT member_id FROM %i WHERE field_key = %s AND lookup = %s LIMIT 2', Uaip_Sm_Install::table( 'values' ), $match, Uaip_Sm_Fields::lookup( $field, $stem ) ) );
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT member_id FROM %i WHERE field_key = %s AND lookup = %s LIMIT 2', Uaip_Sm_Install::table( 'values' ), $match, Uaip_Sm_Crypto::lookup( $field, $stem ) ) );
 		return 1 === count( $ids ) ? Uaip_Sm_Members::get( (int) $ids[0] ) : null;
 	}
 

@@ -41,6 +41,22 @@ final class Uaip_Sm_Plugin {
 	}
 
 	/**
+	 * Loads the translation shipped with the plugin (Bahasa Melayu) for the current language,
+	 * unless translate.wordpress.org already installed one for it: that one is loaded by
+	 * WordPress itself and takes precedence.
+	 */
+	public function load_textdomain() {
+		$locale = determine_locale();
+		if ( is_readable( WP_LANG_DIR . '/plugins/uaip-simple-membership-' . $locale . '.mo' ) ) {
+			return;
+		}
+		$mofile = UAIP_SM_DIR . 'languages/uaip-simple-membership-' . $locale . '.mo';
+		if ( is_readable( $mofile ) ) {
+			load_textdomain( 'uaip-simple-membership', $mofile, $locale );
+		}
+	}
+
+	/**
 	 * Registers all hooks.
 	 */
 	public function boot() {
@@ -55,6 +71,9 @@ final class Uaip_Sm_Plugin {
 		Uaip_Sm_Members::register_hooks();
 		Uaip_Sm_Files::register_hooks();
 		Uaip_Sm_Cron::register_hooks();
+		Uaip_Sm_Privacy::register_hooks();
+		add_action( 'update_option_' . Uaip_Sm_Settings::OPTION, array( 'Uaip_Sm_Crypto', 'on_settings_change' ), 10, 2 );
+		add_action( 'init', array( $this, 'load_textdomain' ) );
 		( new Uaip_Sm_Login() )->register_hooks();
 		( new Uaip_Sm_Portal() )->register_hooks();
 		( new Uaip_Sm_Rest() )->register_hooks();

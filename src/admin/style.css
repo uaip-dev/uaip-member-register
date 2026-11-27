@@ -127,3 +127,5 @@
 
 /* Membership types screen. */
 .uaip-sm-types-table input.regular-text { width: 100%; max-width: 20rem; }
+
+.uaip-sm-code { display: inline-block; margin: 0.3rem 0; padding: 0.4rem 0.6rem; background: #f6f7f7; border: 1px solid #dcdcde; user-select: all; }

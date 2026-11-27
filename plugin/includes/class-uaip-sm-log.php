@@ -131,6 +131,8 @@ final class Uaip_Sm_Log {
 				return sprintf( __( 'Certificate downloaded: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
 			case 'certificate_notified':
 				return __( 'Emailed that a certificate is ready', 'uaip-simple-membership' );
+			case 'sensitive_viewed':
+				return __( 'Sensitive details viewed', 'uaip-simple-membership' );
 			case 'email_sent':
 				$names = Uaip_Sm_Emails::names();
 				$tpl   = isset( $d['template'] ) ? (string) $d['template'] : '';

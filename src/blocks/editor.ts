@@ -8,18 +8,19 @@ declare const wp: any;
 const { registerBlockType } = wp.blocks;
 const { createElement: h } = wp.element;
 const { useBlockProps } = wp.blockEditor;
-const { __ } = wp.i18n;
+// Strings are passed to wp.i18n.__ directly (not a local alias), so the minified file still
+// shows the calls to the translation tools.
 
 const blocks: [string, () => string, () => string][] = [
   [
     "uaip-simple-membership/portal",
-    () => __("Member Portal", "uaip-simple-membership"),
-    () => __("Logged-in members see their membership here; visitors see the login form.", "uaip-simple-membership"),
+    () => wp.i18n.__("Member Portal", "uaip-simple-membership"),
+    () => wp.i18n.__("Logged-in members see their membership here; visitors see the login form.", "uaip-simple-membership"),
   ],
   [
     "uaip-simple-membership/login",
-    () => __("Member Login", "uaip-simple-membership"),
-    () => __("A login form for members.", "uaip-simple-membership"),
+    () => wp.i18n.__("Member Login", "uaip-simple-membership"),
+    () => wp.i18n.__("A login form for members.", "uaip-simple-membership"),
   ],
 ];
 

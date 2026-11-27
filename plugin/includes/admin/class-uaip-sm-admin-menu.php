@@ -23,6 +23,18 @@ final class Uaip_Sm_Admin_Menu {
 	public function register_hooks() {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_filter( 'plugin_action_links_' . UAIP_SM_BASENAME, array( $this, 'action_links' ) );
+		add_action( 'admin_notices', array( $this, 'key_notice' ) );
+	}
+
+	/**
+	 * Warns on our screens when encrypted values cannot be read (key missing or changed).
+	 */
+	public function key_notice() {
+		$screen = get_current_screen();
+		if ( ! $screen || ! self::is_our_screen( $screen->id ) || ! current_user_can( Uaip_Sm_Install::CAP_VIEW ) || ! Uaip_Sm_Crypto::key_problem() ) {
+			return;
+		}
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'Some member values are encrypted, but UAIP_SM_KEY in wp-config.php is missing or different from the key they were encrypted with. Those values show as empty until the original key is put back.', 'uaip-simple-membership' ) . '</p></div>';
 	}
 
 	/**

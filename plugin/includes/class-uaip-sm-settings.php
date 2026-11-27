@@ -73,6 +73,7 @@ final class Uaip_Sm_Settings {
 			'portal_certificates' => true,
 			'cert_hide_expired'   => false,
 			'pay_instructions'    => '',
+			'encrypt_sensitive'   => false,
 		);
 	}
 
@@ -84,7 +85,8 @@ final class Uaip_Sm_Settings {
 	public static function all() {
 		$saved = get_option( self::OPTION, array() );
 		$saved = is_array( $saved ) ? $saved : array();
-		$hash  = md5( (string) wp_json_encode( $saved ) );
+		// The encryption setting also depends on whether the key is defined.
+		$hash = md5( (string) wp_json_encode( $saved ) . ( defined( 'UAIP_SM_KEY' ) ? '1' : '0' ) );
 		if ( null === self::$cache || self::$cache_hash !== $hash ) {
 			self::$cache      = self::sanitize( $saved );
 			self::$cache_hash = $hash;
@@ -164,9 +166,11 @@ final class Uaip_Sm_Settings {
 
 		// The settings form sends a hidden "0" before each checkbox, so a missing key means
 		// "not part of this input" (keep the default), never "unticked".
-		foreach ( array( 'block_admin', 'hide_admin_bar', 'delete_data', 'portal_details', 'portal_password', 'portal_certificates', 'cert_hide_expired' ) as $flag ) {
+		foreach ( array( 'block_admin', 'hide_admin_bar', 'delete_data', 'portal_details', 'portal_password', 'portal_certificates', 'cert_hide_expired', 'encrypt_sensitive' ) as $flag ) {
 			$out[ $flag ] = array_key_exists( $flag, $in ) ? (bool) $in[ $flag ] : $d[ $flag ];
 		}
+		// Encryption needs the key; without it the setting stays off.
+		$out['encrypt_sensitive'] = $out['encrypt_sensitive'] && Uaip_Sm_Crypto::available();
 
 		return $out;
 	}

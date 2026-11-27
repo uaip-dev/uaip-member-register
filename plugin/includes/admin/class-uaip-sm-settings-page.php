@@ -84,6 +84,7 @@ final class Uaip_Sm_Settings_Page {
 		add_settings_field( 'currency', __( 'Currency', 'uaip-simple-membership' ), array( $this, 'field_currency' ), self::SLUG, 'uaip_sm_display', array( 'label_for' => 'uaip-sm-currency' ) );
 
 		add_settings_section( 'uaip_sm_data', __( 'Data', 'uaip-simple-membership' ), '__return_false', self::SLUG );
+		add_settings_field( 'encrypt_sensitive', __( 'Encryption', 'uaip-simple-membership' ), array( $this, 'field_encrypt' ), self::SLUG, 'uaip_sm_data' );
 		add_settings_field( 'delete_data', __( 'Uninstall', 'uaip-simple-membership' ), array( $this, 'field_delete_data' ), self::SLUG, 'uaip_sm_data' );
 	}
 
@@ -313,6 +314,23 @@ final class Uaip_Sm_Settings_Page {
 			esc_attr( (string) Uaip_Sm_Settings::get( 'currency' ) )
 		);
 		echo '<p class="description">' . esc_html__( 'Shown before amounts such as outstanding fees, e.g. RM or USD.', 'uaip-simple-membership' ) . '</p>';
+	}
+
+	/**
+	 * Encryption of sensitive fields.
+	 */
+	public function field_encrypt() {
+		if ( ! Uaip_Sm_Crypto::available() ) {
+			echo '<input type="hidden" name="' . esc_attr( $this->name( 'encrypt_sensitive' ) ) . '" value="0">';
+			echo '<label><input type="checkbox" disabled> ' . esc_html__( 'Encrypt sensitive fields (such as IC numbers) in the database', 'uaip-simple-membership' ) . '</label>';
+			echo '<p class="description">' . esc_html__( 'To use this, add a secret key of at least 32 characters to wp-config.php, above the line "That\'s all, stop editing!", for example:', 'uaip-simple-membership' ) . '</p>';
+			printf( "<pre class=\"uaip-sm-code\">define( 'UAIP_SM_KEY', '%s' );</pre>", esc_html( wp_generate_password( 48, false ) ) );
+			echo '<p class="description">' . esc_html__( 'This example key was made for you just now and is not saved anywhere.', 'uaip-simple-membership' ) . '</p>';
+			return;
+		}
+		$this->checkbox( 'encrypt_sensitive', __( 'Encrypt sensitive fields (such as IC numbers) in the database', 'uaip-simple-membership' ) );
+		echo '<p class="description"><strong>' . esc_html__( 'Keep a copy of UAIP_SM_KEY from wp-config.php somewhere safe. If the key is lost or changed, encrypted values cannot be read again.', 'uaip-simple-membership' ) . '</strong> ';
+		echo esc_html__( 'Encrypted fields can still be checked for duplicates and found by searching for the whole value, not part of it.', 'uaip-simple-membership' ) . '</p>';
 	}
 
 	/**

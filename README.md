@@ -51,6 +51,7 @@ docker compose run --rm -T cli wp eval-file /uaip-tests/import-test.php    # CSV
 docker compose run --rm -T cli wp eval-file /uaip-tests/cert-test.php      # certificates and bulk ZIP
 docker compose run --rm -T cli wp eval-file /uaip-tests/staff-test.php     # company memberships, staff logins
 docker compose run --rm -T cli wp eval-file /uaip-tests/email-test.php     # emails and the daily check
+docker compose run --rm -T cli wp eval-file /uaip-tests/privacy-test.php   # encryption, privacy tools
 ```
 
 `tests/install-test.php` drops and re-creates the plugin's tables, so member records on the
@@ -69,6 +70,21 @@ localhost.
 
 The plugin folder is a bind mount of `plugin/`. Never run `wp plugin uninstall` or
 `wp plugin delete` on the dev site: that would delete the source.
+
+## Translations
+
+`plugin/languages/` holds the template (`.pot`) and the Bahasa Melayu translation
+(`ms_MY.po`, compiled `.mo`, and a `.json` for the block editor script). After changing
+strings:
+
+```sh
+cd dev
+docker compose run --rm -T cli sh -c 'cd /var/www/html/wp-content/plugins/uaip-simple-membership &&   wp i18n make-pot . languages/uaip-simple-membership.pot --slug=uaip-simple-membership &&   wp i18n update-po languages/uaip-simple-membership.pot languages/ &&   wp i18n make-mo languages/ && wp i18n make-json languages/ --no-purge'
+```
+
+then translate the new entries in `languages/uaip-simple-membership-ms_MY.po` and run the
+last two commands again. Accessibility: `node tests/a11y.mjs <password-file>` (needs
+`axe-core`).
 
 ## Licence
 

@@ -556,6 +556,9 @@ final class Uaip_Sm_Members_Page {
 			$company = null;
 		}
 		$role = $member ? Uaip_Sm_Members::role_of( $member ) : ( $company ? 'staff' : '' );
+		if ( $member && $can_edit ) {
+			$this->log_sensitive_view( $member );
+		}
 
 		$value = function ( $key ) use ( $member, $company ) {
 			if ( null !== $this->posted ) {
@@ -671,6 +674,27 @@ final class Uaip_Sm_Members_Page {
 			?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Records that someone opened a member whose sensitive values are shown unmasked
+	 * (at most once an hour per viewer and member).
+	 *
+	 * @param array<string,mixed> $member Member.
+	 */
+	private function log_sensitive_view( $member ) {
+		$has = false;
+		foreach ( Uaip_Sm_Fields::value_fields() as $field ) {
+			if ( ! empty( $field['sensitive'] ) && '' !== Uaip_Sm_Members::value( $member, $field['key'] ) ) {
+				$has = true;
+				break;
+			}
+		}
+		$key = 'uaip_sm_viewed_' . get_current_user_id() . '_' . (int) $member['id'];
+		if ( $has && ! get_transient( $key ) ) {
+			set_transient( $key, 1, HOUR_IN_SECONDS );
+			Uaip_Sm_Log::add( 'sensitive_viewed', (int) $member['id'] );
+		}
 	}
 
 	/**

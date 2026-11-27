@@ -120,7 +120,7 @@ final class Uaip_Sm_Members {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the IN list is placeholders only.
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT member_id, field_key, value FROM %i WHERE member_id IN ($placeholders)", array_merge( array( Uaip_Sm_Install::table( 'values' ) ), $ids ) ), ARRAY_A );
 		foreach ( (array) $rows as $r ) {
-			$out[ (int) $r['member_id'] ][ (string) $r['field_key'] ] = (string) $r['value'];
+			$out[ (int) $r['member_id'] ][ (string) $r['field_key'] ] = Uaip_Sm_Crypto::decrypt( (string) $r['value'] );
 		}
 		return $out;
 	}
@@ -398,7 +398,7 @@ final class Uaip_Sm_Members {
 			return false;
 		}
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live check on our own table.
-		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT member_id FROM %i WHERE field_key = %s AND lookup = %s AND member_id <> %d LIMIT 1', Uaip_Sm_Install::table( 'values' ), $field['key'], Uaip_Sm_Fields::lookup( $field, $value ), $id ) );
+		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT member_id FROM %i WHERE field_key = %s AND lookup = %s AND member_id <> %d LIMIT 1', Uaip_Sm_Install::table( 'values' ), $field['key'], Uaip_Sm_Crypto::lookup( $field, $value ), $id ) );
 	}
 
 	/**
@@ -597,8 +597,8 @@ final class Uaip_Sm_Members {
 			array(
 				'member_id' => $id,
 				'field_key' => $key,
-				'value'     => $value,
-				'lookup'    => $field ? Uaip_Sm_Fields::lookup( $field, $value ) : '',
+				'value'     => Uaip_Sm_Crypto::store( $field, $value ),
+				'lookup'    => Uaip_Sm_Crypto::lookup( $field, $value ),
 			)
 		);
 	}
@@ -894,15 +894,28 @@ final class Uaip_Sm_Members {
 
 		$search = trim( (string) $a['search'] );
 		if ( '' !== $search ) {
-			$keys = array();
+			$keys   = array();
+			$hashed = array();
 			foreach ( Uaip_Sm_Fields::value_fields() as $field ) {
-				if ( $field['searchable'] ) {
+				if ( ! $field['searchable'] ) {
+					continue;
+				}
+				if ( Uaip_Sm_Crypto::applies( $field ) ) {
+					// Encrypted: only an exact match on the keyed hash.
+					$hashed[ $field['key'] ] = Uaip_Sm_Crypto::lookup( $field, $search );
+				} else {
 					$keys[] = $field['key'];
 				}
 			}
-			$like    = '%' . $wpdb->esc_like( strtolower( $search ) ) . '%';
-			$clause  = 'm.member_no LIKE %s';
+			$like     = '%' . $wpdb->esc_like( strtolower( $search ) ) . '%';
+			$clause   = 'm.member_no LIKE %s';
 			$params[] = $like;
+			foreach ( $hashed as $hkey => $hash ) {
+				$clause  .= ' OR EXISTS (SELECT 1 FROM %i h WHERE h.member_id = m.id AND h.field_key = %s AND h.lookup = %s)';
+				$params[] = $values;
+				$params[] = $hkey;
+				$params[] = $hash;
+			}
 			if ( array() !== $keys ) {
 				$stripped = preg_replace( '/[^a-z0-9]/', '', strtolower( $search ) );
 				$in       = implode( ',', array_fill( 0, count( $keys ), '%s' ) );

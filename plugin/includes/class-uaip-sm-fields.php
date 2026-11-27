@@ -395,29 +395,11 @@ final class Uaip_Sm_Fields {
 	}
 
 	/**
-	 * Recomputes the `lookup` column of every stored value (after a field type changed).
+	 * Re-stores every value after field types or flags changed: recomputes lookups and
+	 * encrypts or decrypts values whose "sensitive" flag changed.
 	 */
 	public static function refresh_lookups() {
-		global $wpdb;
-		$table = Uaip_Sm_Install::table( 'values' );
-		foreach ( self::value_fields() as $field ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
-			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT member_id, value, lookup FROM %i WHERE field_key = %s', $table, $field['key'] ), ARRAY_A );
-			foreach ( (array) $rows as $row ) {
-				$lookup = self::lookup( $field, (string) $row['value'] );
-				if ( $lookup !== $row['lookup'] ) {
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
-					$wpdb->update(
-						$table,
-						array( 'lookup' => $lookup ),
-						array(
-							'member_id' => (int) $row['member_id'],
-							'field_key' => $field['key'],
-						)
-					);
-				}
-			}
-		}
+		Uaip_Sm_Crypto::restore_all();
 	}
 
 	/**

@@ -360,7 +360,13 @@ function start(root: HTMLElement, boot: Boot): void {
 
     const table = el("table", { className: "widefat striped uaip-sm-fields-table" });
     const head = el("tr");
-    for (const h of ["", t("label"), t("key"), t("type"), t("visibility"), t("flags"), t("values"), ""]) head.append(el("th", { scope: "col", textContent: h }));
+    for (const h of [t("order"), t("label"), t("key"), t("type"), t("visibility"), t("flags"), t("values"), t("actions")]) {
+      const th = el("th", { scope: "col" });
+      // The order and action columns have no visible title, only one for screen readers.
+      if (h === t("order") || h === t("actions")) th.append(el("span", { className: "screen-reader-text", textContent: h }));
+      else th.textContent = h;
+      head.append(th);
+    }
     table.append(el("thead", {}, [head]));
     const body = el("tbody");
 

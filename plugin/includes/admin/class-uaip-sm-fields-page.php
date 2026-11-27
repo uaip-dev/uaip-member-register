@@ -123,6 +123,8 @@ final class Uaip_Sm_Fields_Page {
 					'appliesTo'           => __( 'Membership types', 'uaip-simple-membership' ),
 					'appliesToHelp'       => __( 'Leave all unticked to use the field for every type.', 'uaip-simple-membership' ),
 					'values'              => __( 'Values', 'uaip-simple-membership' ),
+					'order'               => __( 'Order', 'uaip-simple-membership' ),
+					'actions'             => __( 'Actions', 'uaip-simple-membership' ),
 					'core'                => __( 'Core', 'uaip-simple-membership' ),
 					'coreLabelHelp'       => __( 'Core fields cannot be deleted. Leave the label empty to use the default in each site language.', 'uaip-simple-membership' ),
 					'edit'                => __( 'Edit', 'uaip-simple-membership' ),
