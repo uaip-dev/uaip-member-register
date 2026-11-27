@@ -348,21 +348,11 @@ final class Uaip_Sm_Files {
 	 */
 	public static function notify( $member_id ) {
 		$member = Uaip_Sm_Members::get( (int) $member_id );
-		$email  = $member ? Uaip_Sm_Members::value( $member, 'email' ) : '';
-		if ( ! $member || '' === $email ) {
+		if ( ! $member ) {
 			return false;
 		}
-		$portal = Uaip_Sm_Settings::portal_url();
-		$site   = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-		/* translators: %s: site name. */
-		$subject = sprintf( __( '[%s] Your certificate is ready', 'uaip-simple-membership' ), $site );
-		$body    = sprintf(
-			/* translators: 1: member name, 2: where to download. */
-			__( "Dear %1\$s,\n\nA new certificate has been added to your membership. You can download it from the member portal:\n%2\$s\n", 'uaip-simple-membership' ),
-			Uaip_Sm_Members::value( $member, 'name' ),
-			'' !== $portal ? add_query_arg( 'tab', 'certificates', $portal ) : home_url( '/' )
-		);
-		$sent = wp_mail( $email, $subject, $body );
+		// The admin ticked "email the member", so the template is used even when it is off.
+		$sent = Uaip_Sm_Emails::send( 'certificate', $member, true );
 		if ( $sent ) {
 			Uaip_Sm_Log::add( 'certificate_notified', (int) $member_id );
 		}

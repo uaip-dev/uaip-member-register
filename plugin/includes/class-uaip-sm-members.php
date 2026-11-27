@@ -501,6 +501,10 @@ final class Uaip_Sm_Members {
 			wp_new_user_notification( $user_id, null, 'user' );
 			Uaip_Sm_Log::add( 'password_link_sent', $id );
 		}
+		if ( $user_id && ! $linked && '' !== $email ) {
+			// Login details, when the welcome email is switched on.
+			Uaip_Sm_Emails::send( 'welcome', self::get( $id ) );
+		}
 		return $id;
 	}
 
@@ -597,6 +601,32 @@ final class Uaip_Sm_Members {
 				'lookup'    => $field ? Uaip_Sm_Fields::lookup( $field, $value ) : '',
 			)
 		);
+	}
+
+	/**
+	 * Internal data kept with a member (e.g. which reminders were sent), stored as JSON in
+	 * the values table under a key that no field can have.
+	 *
+	 * @param int    $id  Member id.
+	 * @param string $key Name.
+	 * @return mixed Null when not set.
+	 */
+	public static function get_meta( $id, $key ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$raw = $wpdb->get_var( $wpdb->prepare( 'SELECT value FROM %i WHERE member_id = %d AND field_key = %s', Uaip_Sm_Install::table( 'values' ), (int) $id, '_' . sanitize_key( $key ) ) );
+		return null === $raw ? null : json_decode( (string) $raw, true );
+	}
+
+	/**
+	 * Stores internal data with a member (null removes it).
+	 *
+	 * @param int    $id    Member id.
+	 * @param string $key   Name.
+	 * @param mixed  $value JSON-encodable value.
+	 */
+	public static function set_meta( $id, $key, $value ) {
+		self::put_value( (int) $id, '_' . sanitize_key( $key ), null === $value ? '' : (string) wp_json_encode( $value ) );
 	}
 
 	/**

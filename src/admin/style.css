@@ -91,6 +91,15 @@
 .uaip-sm-row-note { color: #50575e; font-size: 12px; }
 .uaip-sm-side label.uaip-sm-inline { display: inline; font-weight: 400; }
 
+/* Emails. */
+.uaip-sm-email textarea { font-size: 13px; }
+.uaip-sm-email label:not(:has(input)) { display: block; margin-bottom: 0.2rem; font-weight: 600; }
+.uaip-sm-tags { display: grid; grid-template-columns: max-content 1fr; gap: 0.3rem 1rem; margin: 0; }
+.uaip-sm-tags dd { margin: 0; }
+.tablenav .uaip-sm-add-number { display: flex; align-items: center; gap: 0.3rem; }
+.tablenav .uaip-sm-add-number select,
+.tablenav .uaip-sm-add-number input { float: none; margin: 0; }
+
 /* Certificates. */
 .uaip-sm-certificates { margin-top: 1.5rem; max-width: 70rem; }
 .uaip-sm-certificates .postbox-header h2 { margin: 0; padding: 0.6rem 0.75rem; font-size: 14px; }

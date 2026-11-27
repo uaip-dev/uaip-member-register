@@ -131,6 +131,14 @@ final class Uaip_Sm_Log {
 				return sprintf( __( 'Certificate downloaded: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
 			case 'certificate_notified':
 				return __( 'Emailed that a certificate is ready', 'uaip-simple-membership' );
+			case 'email_sent':
+				$names = Uaip_Sm_Emails::names();
+				$tpl   = isset( $d['template'] ) ? (string) $d['template'] : '';
+				/* translators: %s: email name. */
+				return sprintf( __( 'Email sent: %s', 'uaip-simple-membership' ), isset( $names[ $tpl ] ) ? $names[ $tpl ] : $tpl );
+			case 'points_added':
+				/* translators: 1: amount, 2: field label. */
+				return sprintf( __( 'Added %1$s to %2$s', 'uaip-simple-membership' ), isset( $d['amount'] ) ? $d['amount'] : '', isset( $d['label'] ) ? $d['label'] : '' );
 			case 'primary_contact_set':
 				/* translators: %s: staff login ID. */
 				return sprintf( __( 'Primary contact set to %s', 'uaip-simple-membership' ), isset( $d['member_no'] ) ? $d['member_no'] : '' );

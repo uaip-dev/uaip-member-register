@@ -42,6 +42,7 @@ spl_autoload_register(
 );
 
 register_activation_hook( __FILE__, array( 'Uaip_Sm_Install', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'Uaip_Sm_Cron', 'unschedule' ) );
 
 add_action(
 	'plugins_loaded',

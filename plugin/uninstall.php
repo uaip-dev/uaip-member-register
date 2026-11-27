@@ -24,6 +24,8 @@ function uaip_sm_uninstall_site() {
 		$admin->remove_cap( 'uaip_sm_view' );
 	}
 
+	wp_clear_scheduled_hook( 'uaip_sm_daily' );
+
 	$settings = get_option( 'uaip_sm_settings', array() );
 	if ( ! is_array( $settings ) || empty( $settings['delete_data'] ) ) {
 		return;
@@ -66,6 +68,9 @@ function uaip_sm_uninstall_site() {
 	delete_option( 'uaip_sm_fields' );
 	delete_option( 'uaip_sm_types' );
 	delete_option( 'uaip_sm_db_version' );
+	delete_option( 'uaip_sm_emails' );
+	delete_option( 'uaip_sm_cron_last' );
+	delete_transient( 'uaip_sm_direct_access' );
 	delete_metadata( 'user', 0, 'uaip_sm_members_per_page', '', true );
 }
 

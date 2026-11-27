@@ -54,6 +54,7 @@ final class Uaip_Sm_Plugin {
 		( new Uaip_Sm_Access() )->register_hooks();
 		Uaip_Sm_Members::register_hooks();
 		Uaip_Sm_Files::register_hooks();
+		Uaip_Sm_Cron::register_hooks();
 		( new Uaip_Sm_Login() )->register_hooks();
 		( new Uaip_Sm_Portal() )->register_hooks();
 		( new Uaip_Sm_Rest() )->register_hooks();
@@ -65,6 +66,7 @@ final class Uaip_Sm_Plugin {
 			( new Uaip_Sm_Types_Page() )->register_hooks();
 			( new Uaip_Sm_Import_Page() )->register_hooks();
 			( new Uaip_Sm_Certificates_Page() )->register_hooks();
+			( new Uaip_Sm_Emails_Page() )->register_hooks();
 			( new Uaip_Sm_Settings_Page() )->register_hooks();
 		}
 	}

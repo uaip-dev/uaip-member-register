@@ -210,6 +210,27 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 		}
 		submit_button( __( 'Filter', 'uaip-simple-membership' ), '', 'filter_action', false );
 		echo '</div>';
+
+		// Add points (or any number) to the ticked members, e.g. CEU points after a course.
+		$numbers = array();
+		foreach ( Uaip_Sm_Fields::value_fields() as $field ) {
+			if ( 'number' === $field['type'] ) {
+				$numbers[ $field['key'] ] = Uaip_Sm_Fields::label( $field );
+			}
+		}
+		if ( array() !== $numbers && current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
+			echo '<div class="alignleft actions uaip-sm-add-number">';
+			echo '<label for="uaip-sm-add-amount">' . esc_html__( 'Add', 'uaip-simple-membership' ) . '</label> ';
+			echo '<input type="number" step="any" id="uaip-sm-add-amount" name="add_amount" class="small-text"> ';
+			echo '<label for="uaip-sm-add-field">' . esc_html__( 'to', 'uaip-simple-membership' ) . '</label> ';
+			echo '<select id="uaip-sm-add-field" name="add_field">';
+			foreach ( $numbers as $key => $label ) {
+				printf( '<option value="%s">%s</option>', esc_attr( $key ), esc_html( $label ) );
+			}
+			echo '</select>';
+			submit_button( __( 'for ticked members', 'uaip-simple-membership' ), '', 'uaip_sm_add_number', false );
+			echo '</div>';
+		}
 	}
 
 	/**

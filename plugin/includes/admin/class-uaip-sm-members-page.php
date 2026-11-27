@@ -175,6 +175,9 @@ final class Uaip_Sm_Members_Page {
 		if ( '-1' === $action && isset( $_REQUEST['action2'] ) ) {
 			$action = sanitize_key( wp_unslash( $_REQUEST['action2'] ) );
 		}
+		if ( ! empty( $_REQUEST['uaip_sm_add_number'] ) ) {
+			$action = 'add_number';
+		}
 		$ids = isset( $_REQUEST['member'] ) ? array_filter( array_map( 'intval', (array) wp_unslash( $_REQUEST['member'] ) ) ) : array();
 		// phpcs:enable
 		if ( '-1' === $action || '' === $action || array() === $ids ) {
@@ -193,6 +196,9 @@ final class Uaip_Sm_Members_Page {
 		if ( 'delete' === $action ) {
 			wp_safe_redirect( self::delete_url( $ids ) );
 			exit;
+		}
+		if ( 'add_number' === $action ) {
+			$this->add_number( $ids );
 		}
 		if ( 'export' === $action ) {
 			Uaip_Sm_Exporter::download( array( 'ids' => $ids ) );
@@ -228,6 +234,42 @@ final class Uaip_Sm_Members_Page {
 			'send_link' => 'links',
 		);
 		$this->redirect_list( isset( $codes[ $action ] ) ? $codes[ $action ] : 'status', $done );
+	}
+
+	/**
+	 * Adds an amount to a number field of the ticked members (e.g. CEU points).
+	 *
+	 * @param int[] $ids Members.
+	 */
+	private function add_number( $ids ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the bulk nonce was checked by the caller.
+		$key    = isset( $_REQUEST['add_field'] ) ? sanitize_key( wp_unslash( $_REQUEST['add_field'] ) ) : '';
+		$amount = isset( $_REQUEST['add_amount'] ) ? str_replace( ',', '.', sanitize_text_field( wp_unslash( $_REQUEST['add_amount'] ) ) ) : '';
+		// phpcs:enable
+		$field = Uaip_Sm_Fields::get( $key );
+		if ( ! $field || 'number' !== $field['type'] || ! is_numeric( $amount ) || 0.0 === (float) $amount ) {
+			$this->redirect_list( 'add_invalid', 0 );
+		}
+		$done = 0;
+		foreach ( $ids as $id ) {
+			$member = Uaip_Sm_Members::get( $id );
+			if ( ! $member ) {
+				continue;
+			}
+			$new    = (float) Uaip_Sm_Members::value( $member, $key ) + (float) $amount;
+			$result = Uaip_Sm_Members::save(
+				array( $key => (string) round( $new, 4 ) ),
+				$id,
+				array(
+					'log_details' => array(
+						'amount' => $amount,
+						'label'  => Uaip_Sm_Fields::label( $field ),
+					),
+				)
+			);
+			$done  += is_wp_error( $result ) ? 0 : 1;
+		}
+		$this->redirect_list( 'added', $done );
 	}
 
 	/**
@@ -321,7 +363,12 @@ final class Uaip_Sm_Members_Page {
 			'renewed' => _n( '%s member renewed.', '%s members renewed.', $n, 'uaip-simple-membership' ),
 			/* translators: %s: number of members. */
 			'links'   => _n( 'Set-password link emailed to %s member.', 'Set-password link emailed to %s members.', $n, 'uaip-simple-membership' ),
+			/* translators: %s: number of members. */
+			'added'   => _n( 'Added for %s member.', 'Added for %s members.', $n, 'uaip-simple-membership' ),
 		);
+		if ( 'add_invalid' === $msg ) {
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Enter an amount (not 0) and choose a number field.', 'uaip-simple-membership' ) . '</p></div>';
+		}
 		if ( isset( $texts[ $msg ] ) ) {
 			printf( '<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html( sprintf( $texts[ $msg ], number_format_i18n( $n ) ) ) );
 		}
