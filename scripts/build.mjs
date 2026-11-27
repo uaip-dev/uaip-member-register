@@ -1,5 +1,5 @@
 // Builds the plugin's scripts and styles into plugin/build/:
-//   admin/   admin screens (index.js + style.css)
+//   admin/   admin screens (index.js: member edit, fields.js: Fields screen, style.css)
 // Usage: node scripts/build.mjs [--watch]
 import * as esbuild from "esbuild";
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -25,7 +25,11 @@ const common = {
 const configs = [
   {
     ...common,
-    entryPoints: { index: join(root, "src", "admin", "index.ts"), style: join(root, "src", "admin", "style.css") },
+    entryPoints: {
+      index: join(root, "src", "admin", "index.ts"),
+      fields: join(root, "src", "admin", "fields.ts"),
+      style: join(root, "src", "admin", "style.css"),
+    },
     outdir: join(out, "admin"),
     format: "iife",
   },

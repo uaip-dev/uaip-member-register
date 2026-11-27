@@ -52,9 +52,14 @@ final class Uaip_Sm_Plugin {
 		Uaip_Sm_Install::maybe_upgrade();
 		Uaip_Sm_Install::register_hooks();
 		( new Uaip_Sm_Access() )->register_hooks();
+		Uaip_Sm_Members::register_hooks();
+		( new Uaip_Sm_Rest() )->register_hooks();
 
 		if ( is_admin() ) {
 			( new Uaip_Sm_Admin_Menu() )->register_hooks();
+			( new Uaip_Sm_Members_Page() )->register_hooks();
+			( new Uaip_Sm_Fields_Page() )->register_hooks();
+			( new Uaip_Sm_Types_Page() )->register_hooks();
 			( new Uaip_Sm_Settings_Page() )->register_hooks();
 		}
 	}

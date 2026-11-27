@@ -13,3 +13,77 @@
   font-size: 1.5em;
   font-weight: 600;
 }
+
+/* Members list and edit screen. */
+.uaip-sm-status {
+  display: inline-block;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  font-size: 0.9em;
+  line-height: 1.6;
+  background: #f0f0f1;
+  color: #2c3338;
+}
+.uaip-sm-status.is-active { background: #edfaef; color: #00450c; }
+.uaip-sm-status.is-expired { background: #fcf0f1; color: #8a2424; }
+.uaip-sm-status.is-pending { background: #fcf9e8; color: #614200; }
+.uaip-sm-status.is-suspended { background: #f0f0f1; color: #3c434a; }
+
+.uaip-sm-member-form { min-width: 0; margin: 0; padding: 0; border: 0; }
+.uaip-sm-member-form[disabled] input,
+.uaip-sm-member-form[disabled] select,
+.uaip-sm-member-form[disabled] textarea { color: #2c3338; }
+.uaip-sm-section { margin: 1.5em 0 0; padding-bottom: 0.3em; border-bottom: 1px solid #dcdcde; font-size: 1.2em; }
+.uaip-sm-required { color: #b32d2e; }
+.uaip-sm-field-error { margin: 0.3em 0 0; color: #b32d2e; font-weight: 600; }
+.uaip-sm-short { max-width: 12rem; }
+.uaip-sm-side label { display: block; margin-bottom: 0.2em; font-weight: 600; }
+.uaip-sm-side fieldset label { display: inline; font-weight: 400; }
+.uaip-sm-side legend { margin-bottom: 0.4em; font-weight: 600; }
+.uaip-sm-side-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid #dcdcde;
+  background: #f6f7f7;
+}
+.uaip-sm-side-actions .submitdelete { color: #b32d2e; }
+.uaip-sm-side-actions .button-primary { margin-left: auto; }
+.uaip-sm-activity { margin: 0; }
+.uaip-sm-activity li { margin: 0 0 0.6em; }
+.uaip-sm-activity-meta { display: block; color: #646970; font-size: 0.9em; }
+
+/* Fields screen. */
+.uaip-sm-fields-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.uaip-sm-fields-status { min-height: 1.5em; }
+.uaip-sm-fields-status.is-ok { color: #00450c; }
+.uaip-sm-fields-status.is-error { color: #b32d2e; font-weight: 600; }
+.uaip-sm-fields-table .uaip-sm-order { width: 5.5em; white-space: nowrap; }
+.uaip-sm-fields-table .uaip-sm-order .button-link { padding: 0 0.3em; font-size: 1.1em; }
+.uaip-sm-fields-table .uaip-sm-drag { cursor: move; color: #8c8f94; margin-right: 0.2em; }
+.uaip-sm-fields-table tr.is-heading td { font-weight: 600; background: #f6f7f7; }
+.uaip-sm-fields-table tr.is-dragging { opacity: 0.5; }
+.uaip-sm-fields-table .uaip-sm-actions { white-space: nowrap; }
+.uaip-sm-badge {
+  display: inline-block;
+  padding: 0 0.5em;
+  border-radius: 3px;
+  background: #f0f0f1;
+  color: #50575e;
+  font-size: 0.85em;
+  font-weight: 400;
+}
+.uaip-sm-editor-row > td { background: #f6f7f7; }
+.uaip-sm-field-editor { max-width: 52rem; padding: 0.5rem 0.25rem; }
+.uaip-sm-editor-field { display: grid; grid-template-columns: 11rem 1fr; gap: 0.5rem 1rem; margin-bottom: 0.9rem; }
+.uaip-sm-editor-label { font-weight: 600; padding-top: 0.3em; }
+.uaip-sm-editor-control fieldset { margin: 0; }
+.uaip-sm-warn { color: #8a4b00; }
+@media (max-width: 782px) {
+  .uaip-sm-editor-field { grid-template-columns: 1fr; }
+}
+
+/* Membership types screen. */
+.uaip-sm-types-table input.regular-text { width: 100%; max-width: 20rem; }

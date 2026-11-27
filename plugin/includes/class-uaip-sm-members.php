@@ -1,0 +1,719 @@
+<?php
+/**
+ * Member records: reading, validating, saving and deleting them, and keeping each one in
+ * step with its WordPress user (email, display name and role, in both directions).
+ *
+ * @package UaipSimpleMembership
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The member repository.
+ */
+final class Uaip_Sm_Members {
+
+	/** First-password choices when a member is added. */
+	const PASSWORD_CHOICES = array( 'field', 'link', 'none' );
+
+	/**
+	 * True while this class updates a WordPress user, so the profile_update hook does not
+	 * copy the same change back.
+	 *
+	 * @var bool
+	 */
+	private static $syncing = false;
+
+	/**
+	 * Registers the user-sync hooks (front end and admin).
+	 */
+	public static function register_hooks() {
+		add_action( 'profile_update', array( __CLASS__, 'on_profile_update' ), 10, 1 );
+		add_action( 'deleted_user', array( __CLASS__, 'on_deleted_user' ), 10, 1 );
+	}
+
+	/**
+	 * A member record with its field values, or null.
+	 *
+	 * @param int $id Member id.
+	 * @return array<string,mixed>|null
+	 */
+	public static function get( $id ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', Uaip_Sm_Install::table( 'members' ), (int) $id ), ARRAY_A );
+		return $row ? self::hydrate( $row ) : null;
+	}
+
+	/**
+	 * The member record linked to a WordPress user, or null.
+	 *
+	 * @param int $user_id User id.
+	 * @return array<string,mixed>|null
+	 */
+	public static function find_by_user( $user_id ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE user_id = %d', Uaip_Sm_Install::table( 'members' ), (int) $user_id ), ARRAY_A );
+		return $row ? self::hydrate( $row ) : null;
+	}
+
+	/**
+	 * The member record with a member number (case-insensitive), or null.
+	 *
+	 * @param string $member_no Member number.
+	 * @return array<string,mixed>|null
+	 */
+	public static function find_by_member_no( $member_no ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE member_no = %s', Uaip_Sm_Install::table( 'members' ), trim( (string) $member_no ) ), ARRAY_A );
+		return $row ? self::hydrate( $row ) : null;
+	}
+
+	/**
+	 * Casts columns and adds the `values` array.
+	 *
+	 * @param array<string,mixed> $row Database row.
+	 * @return array<string,mixed>
+	 */
+	private static function hydrate( $row ) {
+		foreach ( array( 'id', 'user_id', 'parent_id', 'is_primary', 'must_change_password' ) as $col ) {
+			$row[ $col ] = null === $row[ $col ] ? null : (int) $row[ $col ];
+		}
+		$row['values'] = self::values_for( array( (int) $row['id'] ) )[ (int) $row['id'] ];
+		return $row;
+	}
+
+	/**
+	 * Field values of several members.
+	 *
+	 * @param int[] $ids Member ids.
+	 * @return array<int,array<string,string>> member id => key => value
+	 */
+	public static function values_for( $ids ) {
+		$ids = array_values( array_unique( array_map( 'intval', $ids ) ) );
+		$out = array_fill_keys( $ids, array() );
+		if ( array() === $ids ) {
+			return $out;
+		}
+		global $wpdb;
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- the IN list is placeholders only.
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT member_id, field_key, value FROM %i WHERE member_id IN ($placeholders)", array_merge( array( Uaip_Sm_Install::table( 'values' ) ), $ids ) ), ARRAY_A );
+		foreach ( (array) $rows as $r ) {
+			$out[ (int) $r['member_id'] ][ (string) $r['field_key'] ] = (string) $r['value'];
+		}
+		return $out;
+	}
+
+	/**
+	 * A field's value of a member record: a column or a stored value.
+	 *
+	 * @param array<string,mixed> $member Member record.
+	 * @param string              $key    Field key.
+	 * @return string
+	 */
+	public static function value( $member, $key ) {
+		if ( Uaip_Sm_Fields::is_column( $key ) ) {
+			return isset( $member[ $key ] ) ? (string) $member[ $key ] : '';
+		}
+		return isset( $member['values'][ $key ] ) ? (string) $member['values'][ $key ] : '';
+	}
+
+	/**
+	 * Effective status: active members past their valid-until date are "expired".
+	 *
+	 * @param array<string,mixed> $member Member record.
+	 * @return string active, expired, pending or suspended.
+	 */
+	public static function status( $member ) {
+		$status = (string) $member['status'];
+		if ( 'active' === $status && ! empty( $member['valid_until'] ) && $member['valid_until'] < current_time( 'Y-m-d' ) ) {
+			return 'expired';
+		}
+		return $status;
+	}
+
+	/**
+	 * Validates and saves a member. On create a WordPress user is created, or an existing
+	 * user with the same email address is linked.
+	 *
+	 * @param array<string,mixed> $input Field key => submitted value. Fields left out keep
+	 *                                   their current value (or stay empty on create).
+	 * @param int                 $id    Member id, 0 to create.
+	 * @param array<string,mixed> $opts  On create: `password` (field|link|none).
+	 * @return int|WP_Error Member id, or an error whose data holds `errors` (key => message).
+	 */
+	public static function save( $input, $id = 0, $opts = array() ) {
+		$existing = $id ? self::get( $id ) : null;
+		if ( $id && ! $existing ) {
+			return new WP_Error( 'uaip_sm_not_found', __( 'That member record no longer exists.', 'uaip-simple-membership' ) );
+		}
+		$clean = self::validate( (array) $input, $existing );
+		if ( is_wp_error( $clean ) ) {
+			return $clean;
+		}
+		return $existing ? self::update( $existing, $clean ) : self::create( $clean, $opts );
+	}
+
+	/**
+	 * Checks submitted values against the field definitions.
+	 *
+	 * @param array<string,mixed>      $input    Submitted values.
+	 * @param array<string,mixed>|null $existing Current record, null on create.
+	 * @return array<string,string>|WP_Error Normalised values of the submitted fields.
+	 */
+	private static function validate( $input, $existing ) {
+		$types = Uaip_Sm_Types::keys();
+		$type  = isset( $input['type'] ) ? (string) $input['type'] : ( $existing ? (string) $existing['type'] : '' );
+		if ( '' === $type && array() !== $types ) {
+			$type          = $types[0];
+			$input['type'] = $type;
+		}
+
+		$errors = array();
+		$clean  = array();
+		foreach ( Uaip_Sm_Fields::all() as $field ) {
+			$key = $field['key'];
+			if ( 'heading' === $field['type'] || ( ! array_key_exists( $key, $input ) && $existing ) ) {
+				continue;
+			}
+			if ( ! Uaip_Sm_Fields::applies_to( $field, $type ) ) {
+				continue;
+			}
+			$value = Uaip_Sm_Fields::normalize( $field, array_key_exists( $key, $input ) ? $input[ $key ] : '' );
+			if ( is_wp_error( $value ) ) {
+				$errors[ $key ] = $value->get_error_message();
+				continue;
+			}
+			if ( 'status' === $key && '' === $value ) {
+				$value = 'active';
+			}
+			if ( $field['required'] && '' === $value ) {
+				/* translators: %s: field label. */
+				$errors[ $key ] = sprintf( __( '%s is required.', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( $field ) );
+				continue;
+			}
+			if ( $field['unique'] && '' !== $value && self::is_taken( $field, $value, $existing ? (int) $existing['id'] : 0 ) ) {
+				/* translators: %s: field label. */
+				$errors[ $key ] = sprintf( __( 'Another member already has this %s.', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( $field ) );
+				continue;
+			}
+			$clean[ $key ] = $value;
+		}
+
+		// The email address must not belong to some other WordPress account. On create an
+		// account that is not yet a member is linked instead.
+		if ( ! isset( $errors['email'] ) && isset( $clean['email'] ) && '' !== $clean['email'] ) {
+			$owner = (int) email_exists( $clean['email'] );
+			$mine  = $existing ? (int) $existing['user_id'] : 0;
+			if ( $owner && $owner !== $mine && ( $existing || self::find_by_user( $owner ) ) ) {
+				$errors['email'] = __( 'This email address belongs to another WordPress account.', 'uaip-simple-membership' );
+			}
+		}
+
+		if ( array() !== $errors ) {
+			return new WP_Error( 'uaip_sm_invalid', implode( ' ', $errors ), array( 'errors' => $errors ) );
+		}
+		return $clean;
+	}
+
+	/**
+	 * Whether another member already holds a value of a unique field.
+	 *
+	 * @param array<string,mixed> $field Definition.
+	 * @param string              $value Normalised value.
+	 * @param int                 $id    Member to ignore.
+	 * @return bool
+	 */
+	private static function is_taken( $field, $value, $id ) {
+		global $wpdb;
+		if ( 'member_no' === $field['key'] ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live check on our own table.
+			return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE member_no = %s AND id <> %d LIMIT 1', Uaip_Sm_Install::table( 'members' ), $value, $id ) );
+		}
+		if ( Uaip_Sm_Fields::is_column( $field ) ) {
+			return false;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live check on our own table.
+		return (bool) $wpdb->get_var( $wpdb->prepare( 'SELECT member_id FROM %i WHERE field_key = %s AND lookup = %s AND member_id <> %d LIMIT 1', Uaip_Sm_Install::table( 'values' ), $field['key'], Uaip_Sm_Fields::lookup( $field, $value ), $id ) );
+	}
+
+	/**
+	 * Creates a member and its WordPress user.
+	 *
+	 * @param array<string,string> $clean Validated values.
+	 * @param array<string,mixed>  $opts  Options (see save()).
+	 * @return int|WP_Error
+	 */
+	private static function create( $clean, $opts ) {
+		global $wpdb;
+		$email    = isset( $clean['email'] ) ? $clean['email'] : '';
+		$name     = isset( $clean['name'] ) ? $clean['name'] : '';
+		$password = isset( $opts['password'] ) && in_array( $opts['password'], self::PASSWORD_CHOICES, true ) ? $opts['password'] : 'none';
+
+		// First password from a field (e.g. the IC number): its letters and digits only.
+		$secret = '';
+		if ( 'field' === $password ) {
+			$source = (string) Uaip_Sm_Settings::get( 'password_field' );
+			$secret = isset( $clean[ $source ] ) ? preg_replace( '/[^A-Za-z0-9]/', '', $clean[ $source ] ) : '';
+			if ( strlen( $secret ) < 6 ) {
+				return new WP_Error(
+					'uaip_sm_invalid',
+					__( 'The first password is taken from a member field, but that field is empty or too short for this member.', 'uaip-simple-membership' ),
+					array( 'errors' => array( '_password' => __( 'The first password is taken from a member field, but that field is empty or too short for this member.', 'uaip-simple-membership' ) ) )
+				);
+			}
+		}
+
+		$linked  = false;
+		$user_id = $email ? (int) email_exists( $email ) : 0;
+		if ( $user_id ) {
+			$linked = true;
+		} else {
+			self::$syncing = true;
+			$user_id       = wp_insert_user(
+				array(
+					'user_login'   => self::unique_login( $clean['member_no'] ),
+					'user_pass'    => '' !== $secret ? $secret : wp_generate_password( 24, true, true ),
+					'user_email'   => $email,
+					'display_name' => $name,
+					'nickname'     => $name,
+					'role'         => (string) Uaip_Sm_Settings::get( 'member_role' ),
+				)
+			);
+			self::$syncing = false;
+			if ( is_wp_error( $user_id ) ) {
+				return $user_id;
+			}
+		}
+
+		$now = current_time( 'mysql', true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- our own table.
+		$ok = $wpdb->insert(
+			Uaip_Sm_Install::table( 'members' ),
+			array(
+				'user_id'              => $user_id,
+				'member_no'            => $clean['member_no'],
+				'type'                 => isset( $clean['type'] ) ? $clean['type'] : '',
+				'status'               => isset( $clean['status'] ) ? $clean['status'] : 'active',
+				'valid_until'          => ! empty( $clean['valid_until'] ) ? $clean['valid_until'] : null,
+				'joined_on'            => ! empty( $clean['joined_on'] ) ? $clean['joined_on'] : null,
+				'must_change_password' => ( ! $linked && '' !== $secret ) ? 1 : 0,
+				'created_at'           => $now,
+				'updated_at'           => $now,
+			)
+		);
+		if ( ! $ok ) {
+			if ( ! $linked ) {
+				require_once ABSPATH . 'wp-admin/includes/user.php';
+				wp_delete_user( $user_id );
+			}
+			return new WP_Error( 'uaip_sm_db', __( 'The member could not be saved. Please try again.', 'uaip-simple-membership' ) );
+		}
+		$id = (int) $wpdb->insert_id;
+
+		foreach ( $clean as $key => $value ) {
+			if ( ! Uaip_Sm_Fields::is_column( $key ) ) {
+				self::put_value( $id, $key, $value );
+			}
+		}
+		$member = self::get( $id );
+		self::sync_role( $member );
+
+		Uaip_Sm_Log::add( 'member_created', $id, array( 'member_no' => $clean['member_no'] ) );
+		if ( $linked ) {
+			Uaip_Sm_Log::add( 'user_linked', $id, array( 'user_id' => $user_id ) );
+		} elseif ( '' !== $secret ) {
+			Uaip_Sm_Log::add( 'password_from_field', $id );
+		} elseif ( 'link' === $password && '' !== $email ) {
+			wp_new_user_notification( $user_id, null, 'user' );
+			Uaip_Sm_Log::add( 'password_link_sent', $id );
+		}
+		return $id;
+	}
+
+	/**
+	 * Updates a member and its WordPress user.
+	 *
+	 * @param array<string,mixed>  $member Current record.
+	 * @param array<string,string> $clean  Validated values.
+	 * @return int|WP_Error
+	 */
+	private static function update( $member, $clean ) {
+		global $wpdb;
+		$id      = (int) $member['id'];
+		$changes = array();
+		$columns = array();
+		foreach ( $clean as $key => $value ) {
+			$old = self::value( $member, $key );
+			if ( $old === $value ) {
+				continue;
+			}
+			$field           = Uaip_Sm_Fields::get( $key );
+			$sensitive       = $field && ! empty( $field['sensitive'] );
+			$changes[ $key ] = $sensitive ? array( Uaip_Sm_Fields::mask( $old ), Uaip_Sm_Fields::mask( $value ) ) : array( $old, $value );
+			if ( Uaip_Sm_Fields::is_column( $key ) ) {
+				$columns[ $key ] = ( '' === $value && in_array( $key, array( 'valid_until', 'joined_on' ), true ) ) ? null : $value;
+			} else {
+				self::put_value( $id, $key, $value );
+			}
+		}
+		if ( array() === $changes ) {
+			return $id;
+		}
+		$columns['updated_at'] = current_time( 'mysql', true );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$wpdb->update( Uaip_Sm_Install::table( 'members' ), $columns, array( 'id' => $id ) );
+
+		if ( $member['user_id'] && ( isset( $changes['email'] ) || isset( $changes['name'] ) ) ) {
+			$user = array( 'ID' => (int) $member['user_id'] );
+			if ( isset( $changes['email'] ) ) {
+				$user['user_email'] = $clean['email'];
+			}
+			if ( isset( $changes['name'] ) ) {
+				$user['display_name'] = $clean['name'];
+			}
+			self::$syncing = true;
+			$result        = wp_update_user( $user );
+			self::$syncing = false;
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
+		}
+
+		self::sync_role( self::get( $id ) );
+		Uaip_Sm_Log::add( 'member_updated', $id, array( 'changes' => $changes ) );
+		return $id;
+	}
+
+	/**
+	 * Stores (or, when empty, removes) one field value.
+	 *
+	 * @param int    $id    Member id.
+	 * @param string $key   Field key.
+	 * @param string $value Normalised value.
+	 */
+	private static function put_value( $id, $key, $value ) {
+		global $wpdb;
+		$table = Uaip_Sm_Install::table( 'values' );
+		if ( '' === $value ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+			$wpdb->delete(
+				$table,
+				array(
+					'member_id' => $id,
+					'field_key' => $key,
+				)
+			);
+			return;
+		}
+		$field = Uaip_Sm_Fields::get( $key );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$wpdb->replace(
+			$table,
+			array(
+				'member_id' => $id,
+				'field_key' => $key,
+				'value'     => $value,
+				'lookup'    => $field ? Uaip_Sm_Fields::lookup( $field, $value ) : '',
+			)
+		);
+	}
+
+	/**
+	 * Gives the member's WordPress user the member role, or the "expired" role while the
+	 * membership is expired or suspended (when that setting is used).
+	 *
+	 * @param array<string,mixed>|null $member Member record.
+	 */
+	public static function sync_role( $member ) {
+		if ( ! $member || ! $member['user_id'] ) {
+			return;
+		}
+		$user = get_userdata( (int) $member['user_id'] );
+		if ( ! $user ) {
+			return;
+		}
+		$member_role  = (string) Uaip_Sm_Settings::get( 'member_role' );
+		$expired_role = (string) Uaip_Sm_Settings::get( 'expired_role' );
+		$want         = ( '' !== $expired_role && in_array( self::status( $member ), array( 'expired', 'suspended' ), true ) ) ? $expired_role : $member_role;
+		foreach ( array_filter( array( $member_role, $expired_role ) ) as $role ) {
+			if ( $role !== $want && in_array( $role, (array) $user->roles, true ) ) {
+				$user->remove_role( $role );
+			}
+		}
+		if ( ! in_array( $want, (array) $user->roles, true ) ) {
+			$user->add_role( $want );
+		}
+	}
+
+	/**
+	 * A free user_login made from the member number.
+	 *
+	 * @param string $member_no Member number.
+	 * @return string
+	 */
+	private static function unique_login( $member_no ) {
+		$base = substr( strtolower( sanitize_user( (string) $member_no, true ) ), 0, 50 );
+		$base = '' === $base ? 'member' : $base;
+		$try  = $base;
+		for ( $i = 2; username_exists( $try ); $i++ ) {
+			$try = $base . '-' . $i;
+		}
+		return $try;
+	}
+
+	/**
+	 * Deletes a member record. The WordPress user is deleted too when asked, but only when it
+	 * is a member-only account that is not the current user; otherwise it keeps its account
+	 * without the member roles.
+	 *
+	 * @param int  $id          Member id.
+	 * @param bool $delete_user Also delete the WordPress user.
+	 * @return string|WP_Error What happened to the user: deleted, kept or none.
+	 */
+	public static function delete( $id, $delete_user = false ) {
+		$member = self::get( $id );
+		if ( ! $member ) {
+			return new WP_Error( 'uaip_sm_not_found', __( 'That member record no longer exists.', 'uaip-simple-membership' ) );
+		}
+		self::delete_record( $member );
+
+		if ( ! $member['user_id'] ) {
+			return 'none';
+		}
+		$user = get_userdata( (int) $member['user_id'] );
+		if ( ! $user ) {
+			return 'none';
+		}
+		if ( $delete_user && Uaip_Sm_Access::is_member_only( $user ) && get_current_user_id() !== $user->ID ) {
+			require_once ABSPATH . 'wp-admin/includes/user.php';
+			wp_delete_user( $user->ID );
+			return 'deleted';
+		}
+		foreach ( array_filter( array( (string) Uaip_Sm_Settings::get( 'member_role' ), (string) Uaip_Sm_Settings::get( 'expired_role' ) ) ) as $role ) {
+			$user->remove_role( $role );
+		}
+		if ( array() === (array) $user->roles ) {
+			$user->add_role( 'subscriber' );
+		}
+		return 'kept';
+	}
+
+	/**
+	 * Removes a member's rows (record, values, file entries) and logs it.
+	 *
+	 * @param array<string,mixed> $member Member record.
+	 */
+	private static function delete_record( $member ) {
+		global $wpdb;
+		$id = (int) $member['id'];
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own tables.
+		$wpdb->delete( Uaip_Sm_Install::table( 'values' ), array( 'member_id' => $id ) );
+		$wpdb->delete( Uaip_Sm_Install::table( 'files' ), array( 'member_id' => $id ) );
+		$wpdb->delete( Uaip_Sm_Install::table( 'members' ), array( 'id' => $id ) );
+		// phpcs:enable
+		Uaip_Sm_Log::add( 'member_deleted', $id, array( 'member_no' => $member['member_no'] ) );
+	}
+
+	/**
+	 * A WordPress user was deleted elsewhere: remove their member record too.
+	 *
+	 * @param int $user_id Deleted user.
+	 */
+	public static function on_deleted_user( $user_id ) {
+		$member = self::find_by_user( (int) $user_id );
+		if ( $member ) {
+			self::delete_record( $member );
+		}
+	}
+
+	/**
+	 * A WordPress user was edited elsewhere (their profile, Users screen): copy the email and
+	 * display name to the member record.
+	 *
+	 * @param int $user_id User id.
+	 */
+	public static function on_profile_update( $user_id ) {
+		if ( self::$syncing ) {
+			return;
+		}
+		$member = self::find_by_user( (int) $user_id );
+		$user   = get_userdata( (int) $user_id );
+		if ( ! $member || ! $user ) {
+			return;
+		}
+		$changes = array();
+		$email   = strtolower( (string) $user->user_email );
+		if ( $email !== self::value( $member, 'email' ) ) {
+			$changes['email'] = array( self::value( $member, 'email' ), $email );
+			self::put_value( (int) $member['id'], 'email', $email );
+		}
+		$name = (string) $user->display_name;
+		if ( '' !== $name && $name !== self::value( $member, 'name' ) ) {
+			$changes['name'] = array( self::value( $member, 'name' ), $name );
+			self::put_value( (int) $member['id'], 'name', $name );
+		}
+		if ( array() !== $changes ) {
+			Uaip_Sm_Log::add( 'user_synced', (int) $member['id'], array( 'changes' => $changes ) );
+		}
+	}
+
+	/**
+	 * Lists members.
+	 *
+	 * @param array<string,mixed> $args search, type, status (active|expired|expiring|pending|
+	 *                                  suspended), owing (money field key), orderby, order,
+	 *                                  per_page, page.
+	 * @return array{items:array<int,array<string,mixed>>,total:int}
+	 */
+	public static function query( $args = array() ) {
+		global $wpdb;
+		$a = wp_parse_args(
+			$args,
+			array(
+				'search'   => '',
+				'type'     => '',
+				'status'   => '',
+				'owing'    => '',
+				'orderby'  => 'member_no',
+				'order'    => 'ASC',
+				'per_page' => 20,
+				'page'     => 1,
+			)
+		);
+
+		$members = Uaip_Sm_Install::table( 'members' );
+		$values  = Uaip_Sm_Install::table( 'values' );
+		$where   = array( '1=1' );
+		$params  = array();
+
+		$search = trim( (string) $a['search'] );
+		if ( '' !== $search ) {
+			$keys = array();
+			foreach ( Uaip_Sm_Fields::value_fields() as $field ) {
+				if ( $field['searchable'] ) {
+					$keys[] = $field['key'];
+				}
+			}
+			$like    = '%' . $wpdb->esc_like( strtolower( $search ) ) . '%';
+			$clause  = 'm.member_no LIKE %s';
+			$params[] = $like;
+			if ( array() !== $keys ) {
+				$stripped = preg_replace( '/[^a-z0-9]/', '', strtolower( $search ) );
+				$in       = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+				$clause  .= " OR EXISTS (SELECT 1 FROM %i s WHERE s.member_id = m.id AND s.field_key IN ($in) AND (s.lookup LIKE %s OR s.lookup LIKE %s))";
+				$params   = array_merge( $params, array( $values ), $keys, array( $like, '' === $stripped ? $like : '%' . $wpdb->esc_like( $stripped ) . '%' ) );
+			}
+			$where[] = '(' . $clause . ')';
+		}
+
+		if ( '' !== (string) $a['type'] ) {
+			$where[]  = 'm.type = %s';
+			$params[] = (string) $a['type'];
+		}
+
+		$today = current_time( 'Y-m-d' );
+		switch ( (string) $a['status'] ) {
+			case 'active':
+				$where[]  = "m.status = 'active' AND (m.valid_until IS NULL OR m.valid_until >= %s)";
+				$params[] = $today;
+				break;
+			case 'expired':
+				$where[]  = "m.status = 'active' AND m.valid_until < %s";
+				$params[] = $today;
+				break;
+			case 'expiring':
+				$where[]  = "m.status = 'active' AND m.valid_until BETWEEN %s AND %s";
+				$params[] = $today;
+				$params[] = gmdate( 'Y-m-d', strtotime( $today . ' +30 days' ) );
+				break;
+			case 'pending':
+			case 'suspended':
+				$where[]  = 'm.status = %s';
+				$params[] = (string) $a['status'];
+				break;
+		}
+
+		if ( '' !== (string) $a['owing'] ) {
+			$where[]  = 'EXISTS (SELECT 1 FROM %i o WHERE o.member_id = m.id AND o.field_key = %s AND CAST(o.value AS DECIMAL(14,2)) > 0)';
+			$params[] = $values;
+			$params[] = (string) $a['owing'];
+		}
+
+		$orderable = array(
+			'member_no'   => 'm.member_no',
+			'name'        => 'vn.value',
+			'email'       => 've.value',
+			'type'        => 'm.type',
+			'status'      => 'm.status',
+			'valid_until' => 'm.valid_until',
+			'joined_on'   => 'm.joined_on',
+		);
+		$orderby   = isset( $orderable[ $a['orderby'] ] ) ? $orderable[ $a['orderby'] ] : 'm.member_no';
+		$order     = 'DESC' === strtoupper( (string) $a['order'] ) ? 'DESC' : 'ASC';
+		$per_page  = max( 1, min( 500, (int) $a['per_page'] ) );
+		$offset    = ( max( 1, (int) $a['page'] ) - 1 ) * $per_page;
+		$where_sql = implode( ' AND ', $where );
+		$from      = "FROM %i m LEFT JOIN %i vn ON vn.member_id = m.id AND vn.field_key = 'name' LEFT JOIN %i ve ON ve.member_id = m.id AND ve.field_key = 'email' WHERE {$where_sql}";
+		$from_args = array_merge( array( $members, $values, $values ), $params );
+
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $from, $orderby and $order are built from fixed strings above; values go through placeholders.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) {$from}", $from_args ) );
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT m.* {$from} ORDER BY {$orderby} {$order}, m.id {$order} LIMIT %d OFFSET %d", array_merge( $from_args, array( $per_page, $offset ) ) ), ARRAY_A );
+		// phpcs:enable
+
+		$rows   = (array) $rows;
+		$values = self::values_for( wp_list_pluck( $rows, 'id' ) );
+		$items  = array();
+		foreach ( $rows as $row ) {
+			foreach ( array( 'id', 'user_id', 'parent_id', 'is_primary', 'must_change_password' ) as $col ) {
+				$row[ $col ] = null === $row[ $col ] ? null : (int) $row[ $col ];
+			}
+			$row['values'] = $values[ $row['id'] ];
+			$items[]       = $row;
+		}
+		return array(
+			'items' => $items,
+			'total' => $total,
+		);
+	}
+
+	/**
+	 * Member counts per effective status, for the list's status links.
+	 *
+	 * @return array<string,int> all, active, expired, expiring, pending, suspended.
+	 */
+	public static function status_counts() {
+		global $wpdb;
+		$today = current_time( 'Y-m-d' );
+		$soon  = gmdate( 'Y-m-d', strtotime( $today . ' +30 days' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live counts from our own table.
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT COUNT(*) AS all_count,
+					SUM(status = 'active' AND (valid_until IS NULL OR valid_until >= %s)) AS active,
+					SUM(status = 'active' AND valid_until < %s) AS expired,
+					SUM(status = 'active' AND valid_until BETWEEN %s AND %s) AS expiring,
+					SUM(status = 'pending') AS pending,
+					SUM(status = 'suspended') AS suspended
+				FROM %i",
+				$today,
+				$today,
+				$today,
+				$soon,
+				Uaip_Sm_Install::table( 'members' )
+			),
+			ARRAY_A
+		);
+		$out = array( 'all' => (int) $row['all_count'] );
+		foreach ( array( 'active', 'expired', 'expiring', 'pending', 'suspended' ) as $key ) {
+			$out[ $key ] = (int) $row[ $key ];
+		}
+		return $out;
+	}
+}

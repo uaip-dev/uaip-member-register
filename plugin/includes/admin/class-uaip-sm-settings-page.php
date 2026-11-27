@@ -74,6 +74,9 @@ final class Uaip_Sm_Settings_Page {
 		add_settings_field( 'expired_role', __( 'Role when expired', 'uaip-simple-membership' ), array( $this, 'field_role' ), self::SLUG, 'uaip_sm_roles', array( 'key' => 'expired_role', 'label_for' => 'uaip-sm-expired_role' ) );
 		add_settings_field( 'front_only', __( 'Keep members on the site', 'uaip-simple-membership' ), array( $this, 'field_front_only' ), self::SLUG, 'uaip_sm_roles' );
 
+		add_settings_section( 'uaip_sm_display', __( 'Display', 'uaip-simple-membership' ), '__return_false', self::SLUG );
+		add_settings_field( 'currency', __( 'Currency', 'uaip-simple-membership' ), array( $this, 'field_currency' ), self::SLUG, 'uaip_sm_display', array( 'label_for' => 'uaip-sm-currency' ) );
+
 		add_settings_section( 'uaip_sm_data', __( 'Data', 'uaip-simple-membership' ), '__return_false', self::SLUG );
 		add_settings_field( 'delete_data', __( 'Uninstall', 'uaip-simple-membership' ), array( $this, 'field_delete_data' ), self::SLUG, 'uaip_sm_data' );
 	}
@@ -140,8 +143,13 @@ final class Uaip_Sm_Settings_Page {
 				<?php esc_html_e( 'Set the first password from a member field, e.g. the IC number', 'uaip-simple-membership' ); ?>
 			</label>
 			<p>
-				<label for="uaip-sm-password-field"><?php esc_html_e( 'Field key', 'uaip-simple-membership' ); ?></label>
-				<input type="text" class="regular-text code" id="uaip-sm-password-field" name="<?php echo esc_attr( $this->name( 'password_field' ) ); ?>" value="<?php echo esc_attr( $field ); ?>" pattern="[a-z0-9_\-]*" maxlength="64">
+				<label for="uaip-sm-password-field"><?php esc_html_e( 'Field', 'uaip-simple-membership' ); ?></label>
+				<select id="uaip-sm-password-field" name="<?php echo esc_attr( $this->name( 'password_field' ) ); ?>">
+					<option value="" <?php selected( $field, '' ); ?>><?php esc_html_e( '— Choose a field —', 'uaip-simple-membership' ); ?></option>
+					<?php foreach ( Uaip_Sm_Fields::password_source_fields() as $key => $label ) : ?>
+						<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $field, $key ); ?>><?php echo esc_html( $label ); ?></option>
+					<?php endforeach; ?>
+				</select>
 			</p>
 			<p class="description"><?php esc_html_e( 'With a field, the password is set once when the member is added, using only its letters and digits. Members must choose a new password the first time they log in.', 'uaip-simple-membership' ); ?></p>
 		</fieldset>
@@ -225,6 +233,18 @@ final class Uaip_Sm_Settings_Page {
 		echo '<br>';
 		$this->checkbox( 'hide_admin_bar', __( 'Hide the admin bar from members', 'uaip-simple-membership' ) );
 		echo '</fieldset>';
+	}
+
+	/**
+	 * Currency shown before amounts of money.
+	 */
+	public function field_currency() {
+		printf(
+			'<input type="text" class="small-text" id="uaip-sm-currency" name="%s" value="%s" maxlength="8">',
+			esc_attr( $this->name( 'currency' ) ),
+			esc_attr( (string) Uaip_Sm_Settings::get( 'currency' ) )
+		);
+		echo '<p class="description">' . esc_html__( 'Shown before amounts such as outstanding fees, e.g. RM or USD.', 'uaip-simple-membership' ) . '</p>';
 	}
 
 	/**

@@ -34,7 +34,7 @@ async function login(user) {
   check("manager opens Settings", (await page.locator("h1").first().textContent())?.includes("Membership Settings"));
   await page.selectOption("#uaip-sm-login-identifier", "member_no");
   await page.check('input[name="uaip_sm_settings[password_mode]"][value="field"]');
-  await page.fill("#uaip-sm-password-field", "ic_number");
+  await page.selectOption("#uaip-sm-password-field", "ic_number");
   await page.uncheck('input[type=checkbox][name="uaip_sm_settings[hide_admin_bar]"]');
   await Promise.all([page.waitForNavigation(), page.click("#submit")]);
   check("manager saves settings", (await page.locator("#setting-error-settings_updated").count()) > 0, page.url());
@@ -45,7 +45,7 @@ async function login(user) {
   // Put the defaults back.
   await page.selectOption("#uaip-sm-login-identifier", "both");
   await page.check('input[name="uaip_sm_settings[password_mode]"][value="link"]');
-  await page.fill("#uaip-sm-password-field", "");
+  await page.selectOption("#uaip-sm-password-field", "");
   await page.check('input[type=checkbox][name="uaip_sm_settings[hide_admin_bar]"]');
   await Promise.all([page.waitForNavigation(), page.click("#submit")]);
   const res = await page.goto(`${BASE}/wp-admin/options-general.php`);

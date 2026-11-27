@@ -66,6 +66,7 @@ final class Uaip_Sm_Settings {
 			'block_admin'      => true,
 			'hide_admin_bar'   => true,
 			'delete_data'      => false,
+			'currency'         => '',
 		);
 	}
 
@@ -130,7 +131,8 @@ final class Uaip_Sm_Settings {
 		$out['password_mode'] = in_array( $mode, self::PASSWORD_MODES, true ) ? $mode : $d['password_mode'];
 
 		$field                 = isset( $in['password_field'] ) ? sanitize_key( (string) $in['password_field'] ) : '';
-		$out['password_field'] = substr( $field, 0, 64 );
+		$sources               = Uaip_Sm_Fields::password_source_fields();
+		$out['password_field'] = isset( $sources[ $field ] ) ? $field : '';
 		if ( '' === $out['password_field'] ) {
 			// Without a field to take the password from, fall back to emailed links.
 			$out['password_mode'] = 'link';
@@ -144,6 +146,9 @@ final class Uaip_Sm_Settings {
 		$out['member_role']  = isset( $allowed[ $role ] ) ? $role : $d['member_role'];
 		$expired             = isset( $in['expired_role'] ) ? (string) $in['expired_role'] : '';
 		$out['expired_role'] = ( isset( $allowed[ $expired ] ) && $expired !== $out['member_role'] ) ? $expired : '';
+
+		$currency        = isset( $in['currency'] ) ? trim( sanitize_text_field( (string) $in['currency'] ) ) : '';
+		$out['currency'] = substr( $currency, 0, 8 );
 
 		// The settings form sends a hidden "0" before each checkbox, so a missing key means
 		// "not part of this input" (keep the default), never "unticked".

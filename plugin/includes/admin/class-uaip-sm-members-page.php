@@ -1,0 +1,820 @@
+<?php
+/**
+ * Membership → Members (the list, bulk actions, delete confirmation) and the Add / Edit
+ * member screen. Forms post back to their own screen and are handled on its load hook, so
+ * a failed save shows the form again with what was typed.
+ *
+ * @package UaipSimpleMembership
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The Members screens.
+ */
+final class Uaip_Sm_Members_Page {
+
+	const EDIT_SLUG    = 'uaip-sm-member';
+	const SAVE_NONCE   = 'uaip_sm_save_member';
+	const DELETE_NONCE = 'uaip_sm_delete_members';
+
+	/**
+	 * Field errors from the last save (key => message).
+	 *
+	 * @var array<string,string>
+	 */
+	private $errors = array();
+
+	/**
+	 * Submitted values when a save failed.
+	 *
+	 * @var array<string,string>|null
+	 */
+	private $posted = null;
+
+	/**
+	 * The list table, created on the list screen's load hook.
+	 *
+	 * @var Uaip_Sm_Members_Table|null
+	 */
+	private $table = null;
+
+	/**
+	 * Registers hooks.
+	 */
+	public function register_hooks() {
+		add_action( 'admin_menu', array( $this, 'add_pages' ), 10 );
+		add_filter( 'set_screen_option_' . Uaip_Sm_Members_Table::PER_PAGE_OPTION, array( $this, 'save_per_page' ), 10, 3 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+	}
+
+	/**
+	 * URL of the edit screen (0 = add new).
+	 *
+	 * @param int $id Member id.
+	 * @return string
+	 */
+	public static function edit_url( $id = 0 ) {
+		$url = admin_url( 'admin.php?page=' . self::EDIT_SLUG );
+		return $id ? add_query_arg( 'id', (int) $id, $url ) : $url;
+	}
+
+	/**
+	 * URL of the delete confirmation for some members.
+	 *
+	 * @param int[] $ids Member ids.
+	 * @return string
+	 */
+	public static function delete_url( $ids ) {
+		return wp_nonce_url(
+			add_query_arg(
+				array(
+					'view'   => 'delete',
+					'member' => array_map( 'intval', $ids ),
+				),
+				admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG )
+			),
+			self::DELETE_NONCE
+		);
+	}
+
+	/**
+	 * Adds the Members and Add Member screens.
+	 */
+	public function add_pages() {
+		$list = add_menu_page(
+			__( 'Members', 'uaip-simple-membership' ),
+			__( 'Membership', 'uaip-simple-membership' ),
+			Uaip_Sm_Install::CAP_VIEW,
+			Uaip_Sm_Admin_Menu::SLUG,
+			array( $this, 'render_list' ),
+			'dashicons-id-alt',
+			71
+		);
+		add_submenu_page( Uaip_Sm_Admin_Menu::SLUG, __( 'Members', 'uaip-simple-membership' ), __( 'Members', 'uaip-simple-membership' ), Uaip_Sm_Install::CAP_VIEW, Uaip_Sm_Admin_Menu::SLUG, array( $this, 'render_list' ) );
+
+		// Viewers open member records read-only through the same screen, without an
+		// "Add Member" menu item.
+		$can_manage = current_user_can( Uaip_Sm_Install::CAP_MANAGE );
+		$edit       = add_submenu_page(
+			$can_manage ? Uaip_Sm_Admin_Menu::SLUG : '',
+			__( 'Add Member', 'uaip-simple-membership' ),
+			__( 'Add Member', 'uaip-simple-membership' ),
+			Uaip_Sm_Install::CAP_VIEW,
+			self::EDIT_SLUG,
+			array( $this, 'render_edit' )
+		);
+		if ( $list ) {
+			add_action( 'load-' . $list, array( $this, 'load_list' ) );
+		}
+		if ( $edit ) {
+			add_action( 'load-' . $edit, array( $this, 'load_edit' ) );
+		}
+	}
+
+	/**
+	 * Loads the small script of the edit screen.
+	 *
+	 * @param string $hook_suffix Current screen.
+	 */
+	public function enqueue( $hook_suffix ) {
+		$hook_suffix = (string) $hook_suffix;
+		if ( substr( $hook_suffix, -strlen( self::EDIT_SLUG ) ) !== self::EDIT_SLUG ) {
+			return;
+		}
+		$js = 'build/admin/index.js';
+		if ( is_readable( UAIP_SM_DIR . $js ) ) {
+			wp_enqueue_script( 'uaip-sm-admin', UAIP_SM_URL . $js, array(), (string) filemtime( UAIP_SM_DIR . $js ), array( 'in_footer' => true ) );
+		}
+	}
+
+	/**
+	 * Keeps the Screen Options "per page" value.
+	 *
+	 * @param mixed  $status Default (false).
+	 * @param string $option Option name.
+	 * @param mixed  $value  Submitted value.
+	 * @return mixed
+	 */
+	public function save_per_page( $status, $option, $value ) {
+		return Uaip_Sm_Members_Table::PER_PAGE_OPTION === $option ? max( 1, min( 500, (int) $value ) ) : $status;
+	}
+
+	// ----------------------------------------------------------------------------------
+	// List.
+
+	/**
+	 * List screen: screen options, bulk actions and deletions, before any output.
+	 */
+	public function load_list() {
+		$screen = get_current_screen();
+		add_filter(
+			'manage_' . $screen->id . '_columns',
+			static function () {
+				return Uaip_Sm_Members_Table::all_columns();
+			}
+		);
+		add_screen_option(
+			'per_page',
+			array(
+				'default' => 20,
+				'option'  => Uaip_Sm_Members_Table::PER_PAGE_OPTION,
+			)
+		);
+		$this->table = new Uaip_Sm_Members_Table();
+
+		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] && isset( $_POST['uaip_sm_confirm_delete'] ) ) {
+			$this->handle_delete();
+			return;
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked below once an action is present.
+		$action = isset( $_REQUEST['action'] ) ? sanitize_key( wp_unslash( $_REQUEST['action'] ) ) : '-1';
+		if ( '-1' === $action && isset( $_REQUEST['action2'] ) ) {
+			$action = sanitize_key( wp_unslash( $_REQUEST['action2'] ) );
+		}
+		$ids = isset( $_REQUEST['member'] ) ? array_filter( array_map( 'intval', (array) wp_unslash( $_REQUEST['member'] ) ) ) : array();
+		// phpcs:enable
+		if ( '-1' === $action || '' === $action || array() === $ids ) {
+			if ( ! empty( $_GET['_wp_http_referer'] ) && isset( $_SERVER['REQUEST_URI'] ) ) {
+				// Filter submits carry the referer; drop it like core list screens do.
+				wp_safe_redirect( remove_query_arg( array( '_wp_http_referer', '_wpnonce', 'action', 'action2' ), wp_unslash( $_SERVER['REQUEST_URI'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- passed through wp_safe_redirect.
+				exit;
+			}
+			return;
+		}
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to change members.', 'uaip-simple-membership' ), 403 );
+		}
+		check_admin_referer( 'bulk-members' );
+
+		if ( 'delete' === $action ) {
+			wp_safe_redirect( self::delete_url( $ids ) );
+			exit;
+		}
+		$statuses = array(
+			'activate' => 'active',
+			'pending'  => 'pending',
+			'suspend'  => 'suspended',
+		);
+		$done     = 0;
+		foreach ( $ids as $id ) {
+			$member = Uaip_Sm_Members::get( $id );
+			if ( ! $member ) {
+				continue;
+			}
+			if ( isset( $statuses[ $action ] ) ) {
+				$result = Uaip_Sm_Members::save( array( 'status' => $statuses[ $action ] ), $id );
+			} elseif ( 'renew' === $action ) {
+				$until = Uaip_Sm_Types::renewed_until( (string) $member['type'], $member['valid_until'] );
+				if ( null === $until ) {
+					continue;
+				}
+				$result = Uaip_Sm_Members::save( array( 'valid_until' => $until ), $id );
+			} else {
+				continue;
+			}
+			$done += is_wp_error( $result ) ? 0 : 1;
+		}
+		$this->redirect_list( 'renew' === $action ? 'renewed' : 'status', $done );
+	}
+
+	/**
+	 * Back to the list with a message.
+	 *
+	 * @param string $msg   Message code.
+	 * @param int    $count Number of members affected.
+	 */
+	private function redirect_list( $msg, $count ) {
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'uaip_sm_msg' => $msg,
+					'n'           => (int) $count,
+				),
+				admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Deletes the confirmed members.
+	 */
+	private function handle_delete() {
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to delete members.', 'uaip-simple-membership' ), 403 );
+		}
+		check_admin_referer( self::DELETE_NONCE . '_confirm' );
+		$ids         = isset( $_POST['member'] ) ? array_filter( array_map( 'intval', (array) wp_unslash( $_POST['member'] ) ) ) : array();
+		$delete_user = ! empty( $_POST['delete_user'] );
+		$done        = 0;
+		foreach ( $ids as $id ) {
+			$done += is_wp_error( Uaip_Sm_Members::delete( $id, $delete_user ) ) ? 0 : 1;
+		}
+		$this->redirect_list( 'deleted', $done );
+	}
+
+	/**
+	 * Members list (or the delete confirmation).
+	 */
+	public function render_list() {
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_VIEW ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to view members.', 'uaip-simple-membership' ) );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the confirmation is checked below.
+		if ( isset( $_GET['view'] ) && 'delete' === $_GET['view'] ) {
+			$this->render_delete_confirm();
+			return;
+		}
+		$this->table->prepare_items();
+		?>
+		<div class="wrap uaip-sm-wrap">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Members', 'uaip-simple-membership' ); ?></h1>
+			<?php if ( current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) : ?>
+				<a href="<?php echo esc_url( self::edit_url() ); ?>" class="page-title-action"><?php esc_html_e( 'Add Member', 'uaip-simple-membership' ); ?></a>
+			<?php endif; ?>
+			<hr class="wp-header-end">
+			<?php $this->list_notice(); ?>
+			<?php $this->table->views(); ?>
+			<form method="get">
+				<input type="hidden" name="page" value="<?php echo esc_attr( Uaip_Sm_Admin_Menu::SLUG ); ?>">
+				<?php
+				// phpcs:disable WordPress.Security.NonceVerification.Recommended -- keeps the current filter.
+				if ( ! empty( $_GET['member_status'] ) ) {
+					printf( '<input type="hidden" name="member_status" value="%s">', esc_attr( sanitize_key( wp_unslash( $_GET['member_status'] ) ) ) );
+				}
+				// phpcs:enable
+				$this->table->search_box( __( 'Search members', 'uaip-simple-membership' ), 'uaip-sm-search' );
+				$this->table->display();
+				?>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Message after a bulk action or delete.
+	 */
+	private function list_notice() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only.
+		$msg = isset( $_GET['uaip_sm_msg'] ) ? sanitize_key( wp_unslash( $_GET['uaip_sm_msg'] ) ) : '';
+		$n   = isset( $_GET['n'] ) ? (int) $_GET['n'] : 0;
+		// phpcs:enable
+		$texts = array(
+			/* translators: %s: number of members. */
+			'deleted' => _n( '%s member deleted.', '%s members deleted.', $n, 'uaip-simple-membership' ),
+			/* translators: %s: number of members. */
+			'status'  => _n( 'Status changed for %s member.', 'Status changed for %s members.', $n, 'uaip-simple-membership' ),
+			/* translators: %s: number of members. */
+			'renewed' => _n( '%s member renewed.', '%s members renewed.', $n, 'uaip-simple-membership' ),
+		);
+		if ( isset( $texts[ $msg ] ) ) {
+			printf( '<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html( sprintf( $texts[ $msg ], number_format_i18n( $n ) ) ) );
+		}
+	}
+
+	/**
+	 * "Delete these members?" with the choice to delete their WordPress accounts too.
+	 */
+	private function render_delete_confirm() {
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to delete members.', 'uaip-simple-membership' ) );
+		}
+		check_admin_referer( self::DELETE_NONCE );
+		$ids     = isset( $_GET['member'] ) ? array_filter( array_map( 'intval', (array) wp_unslash( $_GET['member'] ) ) ) : array();
+		$members = array_filter( array_map( array( 'Uaip_Sm_Members', 'get' ), $ids ) );
+		?>
+		<div class="wrap uaip-sm-wrap">
+			<h1><?php esc_html_e( 'Delete members', 'uaip-simple-membership' ); ?></h1>
+			<?php if ( array() === $members ) : ?>
+				<p><?php esc_html_e( 'No members selected.', 'uaip-simple-membership' ); ?></p>
+			<?php else : ?>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG ) ); ?>">
+					<?php wp_nonce_field( self::DELETE_NONCE . '_confirm' ); ?>
+					<p><?php echo esc_html( _n( 'This member record will be deleted, with its field values and file entries:', 'These member records will be deleted, with their field values and file entries:', count( $members ), 'uaip-simple-membership' ) ); ?></p>
+					<ul class="ul-disc">
+						<?php foreach ( $members as $m ) : ?>
+							<li>
+								<input type="hidden" name="member[]" value="<?php echo (int) $m['id']; ?>">
+								<strong><?php echo esc_html( $m['member_no'] ); ?></strong> <?php echo esc_html( Uaip_Sm_Members::value( $m, 'name' ) ); ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+					<p>
+						<label><input type="checkbox" name="delete_user" value="1" checked> <?php esc_html_e( 'Also delete their WordPress user accounts', 'uaip-simple-membership' ); ?></label>
+					</p>
+					<p class="description"><?php esc_html_e( 'Accounts that can do more than log in to the member portal (editors, administrators, membership staff) are never deleted here; they only lose the member role.', 'uaip-simple-membership' ); ?></p>
+					<p>
+						<input type="hidden" name="uaip_sm_confirm_delete" value="1">
+						<?php submit_button( __( 'Delete', 'uaip-simple-membership' ), 'primary', 'submit', false ); ?>
+						<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG ) ); ?>"><?php esc_html_e( 'Cancel', 'uaip-simple-membership' ); ?></a>
+					</p>
+				</form>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	// ----------------------------------------------------------------------------------
+	// Add / edit.
+
+	/**
+	 * Saves the member form before output.
+	 */
+	public function load_edit() {
+		if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
+			return;
+		}
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to change members.', 'uaip-simple-membership' ), 403 );
+		}
+		check_admin_referer( self::SAVE_NONCE );
+		$id = isset( $_POST['member_id'] ) ? (int) $_POST['member_id'] : 0;
+
+		$input = array();
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is checked and sanitised by Uaip_Sm_Fields::normalize().
+		$raw = isset( $_POST['uaip_sm'] ) && is_array( $_POST['uaip_sm'] ) ? wp_unslash( $_POST['uaip_sm'] ) : array();
+		foreach ( Uaip_Sm_Fields::all() as $field ) {
+			if ( 'heading' !== $field['type'] && isset( $raw[ $field['key'] ] ) && is_scalar( $raw[ $field['key'] ] ) ) {
+				$input[ $field['key'] ] = (string) $raw[ $field['key'] ];
+			}
+		}
+
+		$opts = array();
+		if ( ! $id ) {
+			$password         = isset( $_POST['first_password'] ) ? sanitize_key( wp_unslash( $_POST['first_password'] ) ) : 'none';
+			$opts['password'] = in_array( $password, Uaip_Sm_Members::PASSWORD_CHOICES, true ) ? $password : 'none';
+			// A new member without an end date gets the type's default validity.
+			if ( empty( $input['valid_until'] ) && isset( $input['type'] ) ) {
+				$from                 = Uaip_Sm_Fields::parse_date( isset( $input['joined_on'] ) ? $input['joined_on'] : '' );
+				$until                = Uaip_Sm_Types::valid_until( $input['type'], $from ? $from : current_time( 'Y-m-d' ) );
+				$input['valid_until'] = null === $until ? '' : $until;
+			}
+		}
+
+		$result = Uaip_Sm_Members::save( $input, $id, $opts );
+		if ( is_wp_error( $result ) ) {
+			$data         = (array) $result->get_error_data();
+			$this->errors = isset( $data['errors'] ) ? (array) $data['errors'] : array( '_' => $result->get_error_message() );
+			$this->posted = $input;
+			return;
+		}
+		wp_safe_redirect( add_query_arg( 'uaip_sm_msg', $id ? 'updated' : 'created', self::edit_url( (int) $result ) ) );
+		exit;
+	}
+
+	/**
+	 * The member form.
+	 */
+	public function render_edit() {
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_VIEW ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to view members.', 'uaip-simple-membership' ) );
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification -- the id only selects which record to show.
+		$id     = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : ( isset( $_POST['member_id'] ) ? (int) $_POST['member_id'] : 0 );
+		$member = $id ? Uaip_Sm_Members::get( $id ) : null;
+		if ( $id && ! $member ) {
+			wp_die( esc_html__( 'That member record no longer exists.', 'uaip-simple-membership' ) );
+		}
+		$can_edit = current_user_can( Uaip_Sm_Install::CAP_MANAGE );
+		if ( ! $member && ! $can_edit ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to add members.', 'uaip-simple-membership' ) );
+		}
+
+		$value = function ( $key ) use ( $member ) {
+			if ( null !== $this->posted ) {
+				return isset( $this->posted[ $key ] ) ? (string) $this->posted[ $key ] : '';
+			}
+			if ( $member ) {
+				return Uaip_Sm_Members::value( $member, $key );
+			}
+			if ( 'joined_on' === $key ) {
+				return current_time( 'Y-m-d' );
+			}
+			if ( 'status' === $key ) {
+				return 'active';
+			}
+			return '';
+		};
+		$type_now = $value( 'type' );
+		$types    = Uaip_Sm_Types::all();
+		if ( '' === $type_now && array() !== $types ) {
+			$type_now = $types[0]['key'];
+		}
+		$title = $member
+			/* translators: %s: membership ID. */
+			? sprintf( $can_edit ? __( 'Edit Member %s', 'uaip-simple-membership' ) : __( 'Member %s', 'uaip-simple-membership' ), $member['member_no'] )
+			: __( 'Add Member', 'uaip-simple-membership' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
+		$msg = isset( $_GET['uaip_sm_msg'] ) ? sanitize_key( wp_unslash( $_GET['uaip_sm_msg'] ) ) : '';
+		?>
+		<div class="wrap uaip-sm-wrap">
+			<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
+			<?php if ( $member && $can_edit ) : ?>
+				<a href="<?php echo esc_url( self::edit_url() ); ?>" class="page-title-action"><?php esc_html_e( 'Add Member', 'uaip-simple-membership' ); ?></a>
+			<?php endif; ?>
+			<hr class="wp-header-end">
+			<?php if ( 'created' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Member added.', 'uaip-simple-membership' ); ?></p></div>
+			<?php elseif ( 'updated' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Member saved.', 'uaip-simple-membership' ); ?></p></div>
+			<?php endif; ?>
+			<?php if ( array() !== $this->errors ) : ?>
+				<div class="notice notice-error" id="uaip-sm-errors" tabindex="-1">
+					<p><?php esc_html_e( 'The member was not saved:', 'uaip-simple-membership' ); ?></p>
+					<ul class="ul-disc">
+						<?php foreach ( $this->errors as $key => $error ) : ?>
+							<li>
+								<?php if ( '_' !== $key[0] ) : ?>
+									<a href="#uaip-sm-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $error ); ?></a>
+								<?php else : ?>
+									<?php echo esc_html( $error ); ?>
+								<?php endif; ?>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				</div>
+			<?php endif; ?>
+
+			<form method="post" action="<?php echo esc_url( $member ? self::edit_url( (int) $member['id'] ) : self::edit_url() ); ?>" novalidate>
+				<?php wp_nonce_field( self::SAVE_NONCE ); ?>
+				<input type="hidden" name="member_id" value="<?php echo $member ? (int) $member['id'] : 0; ?>">
+				<fieldset <?php disabled( ! $can_edit ); ?> class="uaip-sm-member-form">
+				<div id="poststuff">
+					<div id="post-body" class="metabox-holder columns-2">
+						<div id="post-body-content">
+							<?php $this->render_main_fields( $value, $type_now, ! $can_edit ); ?>
+						</div>
+						<div id="postbox-container-1" class="postbox-container">
+							<?php
+							$this->render_membership_box( $member, $value, $type_now, $types, $can_edit );
+							$this->render_account_box( $member, $can_edit );
+							if ( $member ) {
+								$this->render_activity_box( $member );
+							}
+							?>
+						</div>
+					</div>
+				</div>
+				</fieldset>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Fields in the main column, in the order of the Fields screen.
+	 *
+	 * @param callable $value    Value getter.
+	 * @param string   $type_now Selected membership type.
+	 * @param bool     $masked   Mask sensitive values (read-only viewers).
+	 */
+	private function render_main_fields( $value, $type_now, $masked ) {
+		$open = false;
+		foreach ( Uaip_Sm_Fields::all() as $field ) {
+			if ( Uaip_Sm_Fields::is_column( $field ) && 'member_no' !== $field['key'] ) {
+				continue;
+			}
+			$types = implode( ' ', $field['types'] );
+			$shown = Uaip_Sm_Fields::applies_to( $field, $type_now );
+			if ( 'heading' === $field['type'] ) {
+				if ( $open ) {
+					echo '</tbody></table>';
+					$open = false;
+				}
+				printf(
+					'<h2 class="uaip-sm-section" data-types="%1$s"%2$s>%3$s</h2>',
+					esc_attr( $types ),
+					$shown ? '' : ' hidden',
+					esc_html( Uaip_Sm_Fields::label( $field ) )
+				);
+				continue;
+			}
+			if ( ! $open ) {
+				echo '<table class="form-table" role="presentation"><tbody>';
+				$open = true;
+			}
+			printf( '<tr data-types="%1$s"%2$s>', esc_attr( $types ), $shown ? '' : ' hidden' );
+			echo '<th scope="row">';
+			if ( 'checkbox' !== $field['type'] ) {
+				printf( '<label for="uaip-sm-%1$s">%2$s</label>', esc_attr( $field['key'] ), esc_html( Uaip_Sm_Fields::label( $field ) ) );
+			} else {
+				echo esc_html( Uaip_Sm_Fields::label( $field ) );
+			}
+			if ( $field['required'] ) {
+				echo ' <span class="uaip-sm-required" aria-hidden="true">*</span>';
+			}
+			echo '</th><td>';
+			$this->render_input( $field, (string) $value( $field['key'] ), $masked );
+			echo '</td></tr>';
+		}
+		if ( $open ) {
+			echo '</tbody></table>';
+		}
+	}
+
+	/**
+	 * One input.
+	 *
+	 * @param array<string,mixed> $field  Definition.
+	 * @param string              $value  Current value.
+	 * @param bool                $masked Show sensitive values masked (read-only view).
+	 */
+	private function render_input( $field, $value, $masked ) {
+		$key      = $field['key'];
+		$id       = 'uaip-sm-' . $key;
+		$name     = 'uaip_sm[' . $key . ']';
+		$error    = isset( $this->errors[ $key ] ) ? $this->errors[ $key ] : '';
+		$describe = array();
+		if ( '' !== $field['help'] ) {
+			$describe[] = $id . '-help';
+		}
+		if ( '' !== $error ) {
+			$describe[] = $id . '-error';
+		}
+		$aria = ( array() !== $describe ? ' aria-describedby="' . esc_attr( implode( ' ', $describe ) ) . '"' : '' )
+			. ( '' !== $error ? ' aria-invalid="true"' : '' )
+			. ( $field['required'] ? ' aria-required="true"' : '' );
+		if ( $masked && ! empty( $field['sensitive'] ) ) {
+			$value = Uaip_Sm_Fields::mask( $value );
+		}
+
+		switch ( $field['type'] ) {
+			case 'textarea':
+				printf( '<textarea class="large-text" rows="3" id="%1$s" name="%2$s"%3$s>%4$s</textarea>', esc_attr( $id ), esc_attr( $name ), $aria, esc_textarea( $value ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $aria is built from escaped parts.
+				break;
+			case 'select':
+				printf( '<select id="%1$s" name="%2$s"%3$s>', esc_attr( $id ), esc_attr( $name ), $aria ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $aria is built from escaped parts.
+				if ( ! $field['required'] ) {
+					echo '<option value=""></option>';
+				}
+				foreach ( $field['options'] as $opt ) {
+					printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $opt ), selected( $value, $opt, false ), esc_html( $opt ) );
+				}
+				echo '</select>';
+				break;
+			case 'checkbox':
+				printf( '<input type="hidden" name="%s" value="0">', esc_attr( $name ) );
+				printf(
+					'<label><input type="checkbox" id="%1$s" name="%2$s" value="1" %3$s%4$s> %5$s</label>',
+					esc_attr( $id ),
+					esc_attr( $name ),
+					checked( $value, '1', false ),
+					$aria, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+					esc_html__( 'Yes', 'uaip-simple-membership' )
+				);
+				break;
+			default:
+				$types = array(
+					'email'  => 'email',
+					'url'    => 'url',
+					'phone'  => 'tel',
+					'date'   => 'date',
+					'number' => 'number',
+				);
+				$type  = isset( $types[ $field['type'] ] ) ? $types[ $field['type'] ] : 'text';
+				$extra = 'number' === $type ? ' step="any"' : '';
+				if ( 'money' === $field['type'] ) {
+					$extra = ' inputmode="decimal"';
+				}
+				if ( 'id_number' === $field['type'] || 'member_no' === $key ) {
+					$extra = ' autocomplete="off" spellcheck="false"';
+				}
+				$class = in_array( $field['type'], array( 'date', 'number', 'money' ), true ) ? 'regular-text uaip-sm-short' : 'regular-text';
+				printf(
+					'<input type="%1$s" class="%2$s" id="%3$s" name="%4$s" value="%5$s"%6$s%7$s>',
+					esc_attr( $type ),
+					esc_attr( $class ),
+					esc_attr( $id ),
+					esc_attr( $name ),
+					esc_attr( $value ),
+					$extra, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed strings.
+					$aria // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
+				);
+				if ( 'member_no' === $key ) {
+					printf( ' <button type="button" class="button" id="uaip-sm-suggest" hidden>%s</button>', esc_html__( 'Use next number', 'uaip-simple-membership' ) );
+				}
+		}
+		if ( '' !== $error ) {
+			printf( '<p class="uaip-sm-field-error" id="%1$s-error">%2$s</p>', esc_attr( $id ), esc_html( $error ) );
+		}
+		if ( '' !== $field['help'] ) {
+			printf( '<p class="description" id="%1$s-help">%2$s</p>', esc_attr( $id ), esc_html( $field['help'] ) );
+		}
+	}
+
+	/**
+	 * Side box: type, status, dates, save and delete.
+	 *
+	 * @param array<string,mixed>|null        $member   Member, null when adding.
+	 * @param callable                        $value    Value getter.
+	 * @param string                          $type_now Selected type.
+	 * @param array<int,array<string,string>> $types    Membership types.
+	 * @param bool                            $can_edit Whether the user may save.
+	 */
+	private function render_membership_box( $member, $value, $type_now, $types, $can_edit ) {
+		$suggest = array();
+		foreach ( $types as $t ) {
+			$next = Uaip_Sm_Types::suggest_number( $t['key'] );
+			if ( '' !== $next ) {
+				$suggest[ $t['key'] ] = $next;
+			}
+		}
+		$err = function ( $key ) {
+			if ( isset( $this->errors[ $key ] ) ) {
+				printf( '<p class="uaip-sm-field-error" id="uaip-sm-%1$s-error">%2$s</p>', esc_attr( $key ), esc_html( $this->errors[ $key ] ) );
+			}
+		};
+		?>
+		<div class="postbox">
+			<div class="postbox-header"><h2><?php esc_html_e( 'Membership', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="inside uaip-sm-side">
+				<?php if ( $member ) : ?>
+					<p>
+						<?php
+						$status = Uaip_Sm_Members::status( $member );
+						$labels = Uaip_Sm_Fields::status_labels();
+						printf( '<span class="uaip-sm-status is-%1$s">%2$s</span>', esc_attr( $status ), esc_html( $labels[ $status ] ) );
+						?>
+					</p>
+				<?php endif; ?>
+				<p>
+					<label for="uaip-sm-type"><?php echo esc_html( Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'type' ) ) ); ?></label>
+					<select id="uaip-sm-type" name="uaip_sm[type]" class="widefat" data-suggest="<?php echo esc_attr( (string) wp_json_encode( (object) $suggest ) ); ?>">
+						<?php foreach ( $types as $t ) : ?>
+							<option value="<?php echo esc_attr( $t['key'] ); ?>" <?php selected( $type_now, $t['key'] ); ?>><?php echo esc_html( Uaip_Sm_Types::label( $t['key'] ) ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<?php $err( 'type' ); ?>
+				</p>
+				<p>
+					<label for="uaip-sm-status"><?php echo esc_html( Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'status' ) ) ); ?></label>
+					<select id="uaip-sm-status" name="uaip_sm[status]" class="widefat">
+						<?php foreach ( Uaip_Sm_Fields::STATUSES as $s ) : ?>
+							<option value="<?php echo esc_attr( $s ); ?>" <?php selected( $value( 'status' ), $s ); ?>><?php echo esc_html( Uaip_Sm_Fields::status_labels()[ $s ] ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<?php $err( 'status' ); ?>
+				</p>
+				<p>
+					<label for="uaip-sm-valid_until"><?php echo esc_html( Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'valid_until' ) ) ); ?></label>
+					<input type="date" id="uaip-sm-valid_until" name="uaip_sm[valid_until]" class="widefat" value="<?php echo esc_attr( $value( 'valid_until' ) ); ?>" aria-describedby="uaip-sm-valid_until-help">
+					<?php $err( 'valid_until' ); ?>
+					<span class="description" id="uaip-sm-valid_until-help">
+						<?php
+						echo esc_html(
+							$member
+								? __( 'Empty means the membership does not expire.', 'uaip-simple-membership' )
+								: __( 'Leave empty to use the validity of the membership type.', 'uaip-simple-membership' )
+						);
+						?>
+					</span>
+				</p>
+				<p>
+					<label for="uaip-sm-joined_on"><?php echo esc_html( Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'joined_on' ) ) ); ?></label>
+					<input type="date" id="uaip-sm-joined_on" name="uaip_sm[joined_on]" class="widefat" value="<?php echo esc_attr( $value( 'joined_on' ) ); ?>">
+					<?php $err( 'joined_on' ); ?>
+				</p>
+			</div>
+			<?php if ( $can_edit ) : ?>
+				<div class="uaip-sm-side-actions">
+					<?php if ( $member ) : ?>
+						<a class="submitdelete" href="<?php echo esc_url( self::delete_url( array( (int) $member['id'] ) ) ); ?>"><?php esc_html_e( 'Delete', 'uaip-simple-membership' ); ?></a>
+					<?php endif; ?>
+					<?php submit_button( $member ? __( 'Save member', 'uaip-simple-membership' ) : __( 'Add member', 'uaip-simple-membership' ), 'primary', 'submit', false ); ?>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Side box: the WordPress account, or how the new member gets a password.
+	 *
+	 * @param array<string,mixed>|null $member   Member, null when adding.
+	 * @param bool                     $can_edit Whether the user may save.
+	 */
+	private function render_account_box( $member, $can_edit ) {
+		?>
+		<div class="postbox">
+			<div class="postbox-header"><h2><?php esc_html_e( 'Login', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="inside uaip-sm-side">
+				<?php
+				if ( $member ) {
+					$user = $member['user_id'] ? get_userdata( (int) $member['user_id'] ) : false;
+					if ( ! $user ) {
+						echo '<p>' . esc_html__( 'No WordPress account.', 'uaip-simple-membership' ) . '</p>';
+					} else {
+						/* translators: %s: WordPress username. */
+						echo '<p>' . esc_html( sprintf( __( 'WordPress username: %s', 'uaip-simple-membership' ), $user->user_login ) ) . '</p>';
+						if ( $member['must_change_password'] ) {
+							echo '<p>' . esc_html__( 'Still has the first password; asked to choose a new one at the next login.', 'uaip-simple-membership' ) . '</p>';
+						}
+						if ( current_user_can( 'edit_user', $user->ID ) ) {
+							printf( '<p><a href="%1$s">%2$s</a></p>', esc_url( get_edit_user_link( $user->ID ) ), esc_html__( 'Open the WordPress account', 'uaip-simple-membership' ) );
+						}
+					}
+				} elseif ( $can_edit ) {
+					$field   = (string) Uaip_Sm_Settings::get( 'password_field' );
+					$def     = $field ? Uaip_Sm_Fields::get( $field ) : null;
+					$default = ( 'field' === Uaip_Sm_Settings::get( 'password_mode' ) && $def ) ? 'field' : 'link';
+					// phpcs:ignore WordPress.Security.NonceVerification.Missing -- redisplay after a failed, nonce-checked save.
+					$current = isset( $_POST['first_password'] ) ? sanitize_key( wp_unslash( $_POST['first_password'] ) ) : $default;
+					?>
+					<fieldset>
+						<legend><?php esc_html_e( 'First password', 'uaip-simple-membership' ); ?></legend>
+						<?php if ( $def ) : ?>
+							<label><input type="radio" name="first_password" value="field" <?php checked( $current, 'field' ); ?>>
+								<?php
+								/* translators: %s: field label, e.g. IC number. */
+								echo esc_html( sprintf( __( 'From the %s (must be changed at first login)', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( $def ) ) );
+								?>
+							</label><br>
+						<?php endif; ?>
+						<label><input type="radio" name="first_password" value="link" <?php checked( $current, 'link' ); ?>> <?php esc_html_e( 'Email a link to set a password', 'uaip-simple-membership' ); ?></label><br>
+						<label><input type="radio" name="first_password" value="none" <?php checked( $current, 'none' ); ?>> <?php esc_html_e( 'Not now', 'uaip-simple-membership' ); ?></label>
+					</fieldset>
+					<p class="description"><?php esc_html_e( 'A WordPress account is created for the member, or an existing account with the same email address is linked.', 'uaip-simple-membership' ); ?></p>
+					<?php
+				}
+				?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Side box: the latest audit log entries of this member.
+	 *
+	 * @param array<string,mixed> $member Member.
+	 */
+	private function render_activity_box( $member ) {
+		$entries = Uaip_Sm_Log::for_member( (int) $member['id'], 20 );
+		?>
+		<div class="postbox">
+			<div class="postbox-header"><h2><?php esc_html_e( 'Activity', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="inside uaip-sm-side">
+				<?php if ( array() === $entries ) : ?>
+					<p><?php esc_html_e( 'Nothing yet.', 'uaip-simple-membership' ); ?></p>
+				<?php else : ?>
+					<ul class="uaip-sm-activity">
+						<?php foreach ( $entries as $e ) : ?>
+							<?php
+							$actor = $e['actor_id'] ? get_userdata( (int) $e['actor_id'] ) : false;
+							$when  = get_date_from_gmt( $e['created_at'], get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) );
+							?>
+							<li>
+								<span class="uaip-sm-activity-what"><?php echo esc_html( Uaip_Sm_Log::describe( $e ) ); ?></span>
+								<span class="uaip-sm-activity-meta"><?php echo esc_html( $when . ( $actor ? ' · ' . $actor->display_name : '' ) ); ?></span>
+							</li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php
+	}
+}

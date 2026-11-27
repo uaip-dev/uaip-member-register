@@ -66,6 +66,7 @@ function uaip_sm_uninstall_site() {
 	delete_option( 'uaip_sm_fields' );
 	delete_option( 'uaip_sm_types' );
 	delete_option( 'uaip_sm_db_version' );
+	delete_metadata( 'user', 0, 'uaip_sm_members_per_page', '', true );
 }
 
 if ( is_multisite() ) {

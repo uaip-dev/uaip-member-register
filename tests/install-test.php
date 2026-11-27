@@ -3,7 +3,8 @@
  * Phase 1 tests: tables, roles, capabilities, settings sanitising, member-only detection and
  * uninstall. Needs WordPress loaded; run on the dev site:
  *   cd dev && docker compose run --rm -T cli wp eval-file /uaip-tests/install-test.php
- * The uninstall test drops and re-creates the plugin's tables, so only run it on the dev site.
+ * The uninstall test drops and re-creates the plugin's tables (member records are lost; fields,
+ * types, settings and the roles of test users are put back), so only run it on the dev site.
  *
  * @package UaipSimpleMembership
  */
@@ -138,8 +139,8 @@ $uaip_sm_s = Uaip_Sm_Settings::sanitize(
 		'delete_data'    => '1',
 	)
 );
-uaip_sm_check( 'field key is sanitised', 'icnumber', $uaip_sm_s['password_field'] );
-uaip_sm_check( 'field mode kept with a field', 'field', $uaip_sm_s['password_mode'] );
+uaip_sm_check( 'unknown password field is refused', '', $uaip_sm_s['password_field'] );
+uaip_sm_check( 'unknown password field falls back to link', 'link', $uaip_sm_s['password_mode'] );
 uaip_sm_check( 'subscriber allowed as member role', 'subscriber', $uaip_sm_s['member_role'] );
 uaip_sm_check( 'expired role must differ from member role', '', $uaip_sm_s['expired_role'] );
 uaip_sm_check( 'unticked checkbox sticks', false, $uaip_sm_s['block_admin'] );
@@ -179,6 +180,18 @@ foreach ( $uaip_sm_users as $uaip_sm_user ) {
 
 // --- Uninstall ------------------------------------------------------------------------
 $uaip_sm_saved_settings = get_option( Uaip_Sm_Settings::OPTION );
+$uaip_sm_saved_fields   = get_option( 'uaip_sm_fields' );
+$uaip_sm_saved_types    = get_option( 'uaip_sm_types' );
+// Uninstall moves users of the plugin's roles to Subscriber; remember them to put back.
+$uaip_sm_role_users = array();
+foreach ( array( Uaip_Sm_Install::ROLE_MEMBER, Uaip_Sm_Install::ROLE_MANAGER ) as $uaip_sm_role ) {
+	$uaip_sm_role_users[ $uaip_sm_role ] = get_users(
+		array(
+			'role'   => $uaip_sm_role,
+			'fields' => 'ID',
+		)
+	);
+}
 update_option( Uaip_Sm_Settings::OPTION, array( 'delete_data' => false ) );
 define( 'WP_UNINSTALL_PLUGIN', UAIP_SM_BASENAME );
 require UAIP_SM_DIR . 'uninstall.php';
@@ -192,8 +205,21 @@ uaip_sm_check( 'uninstall with delete removes roles', null, get_role( Uaip_Sm_In
 uaip_sm_check( 'uninstall with delete removes settings', false, get_option( Uaip_Sm_Settings::OPTION ) );
 
 Uaip_Sm_Install::install();
-if ( false !== $uaip_sm_saved_settings ) {
-	update_option( Uaip_Sm_Settings::OPTION, $uaip_sm_saved_settings );
+foreach ( array(
+	Uaip_Sm_Settings::OPTION => $uaip_sm_saved_settings,
+	'uaip_sm_fields'         => $uaip_sm_saved_fields,
+	'uaip_sm_types'          => $uaip_sm_saved_types,
+) as $uaip_sm_opt => $uaip_sm_val ) {
+	if ( false !== $uaip_sm_val ) {
+		update_option( $uaip_sm_opt, $uaip_sm_val );
+	}
+}
+foreach ( $uaip_sm_role_users as $uaip_sm_role => $uaip_sm_ids ) {
+	foreach ( $uaip_sm_ids as $uaip_sm_id ) {
+		$uaip_sm_user = new WP_User( (int) $uaip_sm_id );
+		$uaip_sm_user->remove_role( 'subscriber' );
+		$uaip_sm_user->add_role( $uaip_sm_role );
+	}
 }
 uaip_sm_check( 'reinstall restores tables', true, uaip_sm_table_exists( Uaip_Sm_Install::table( 'members' ) ) );
 uaip_sm_check( 'reinstall restores admin caps', true, get_role( 'administrator' )->has_cap( Uaip_Sm_Install::CAP_MANAGE ) );

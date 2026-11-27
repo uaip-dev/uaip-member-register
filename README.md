@@ -13,7 +13,7 @@ Maintained by [UAIP](https://uaip.dev/) (WordPress.org: `uaip`).
 |---|---|
 | `plugin/` | The WordPress plugin (PHP). `plugin/build/` is generated. |
 | `src/admin/` | Admin screen scripts (TypeScript) and styles. |
-| `tests/` | `install-test.php` (runs on the dev site with `wp eval-file`) and Playwright browser checks. |
+| `tests/` | PHP tests that run on the dev site with `wp eval-file`, and Playwright browser checks. |
 | `dev/` | Docker setup for a local WordPress test site. |
 | `scripts/` | Build and packaging scripts. |
 
@@ -44,10 +44,19 @@ Tests:
 
 ```sh
 cd dev
-docker compose run --rm -T cli wp eval-file /uaip-tests/install-test.php
+docker compose run --rm -T cli wp eval-file /uaip-tests/install-test.php   # tables, roles, settings, uninstall
+docker compose run --rm -T cli wp eval-file /uaip-tests/members-test.php   # fields, types, members, user sync
 ```
 
-`tests/install-test.php` drops and re-creates the plugin's tables. Only run it on the dev site.
+`tests/install-test.php` drops and re-creates the plugin's tables, so member records on the
+dev site are lost (fields, types and settings are put back). Only run it on the dev site.
+
+Browser checks (`tests/browser-phase*.mjs`) need `playwright-core` and Microsoft Edge, and log
+in as the test users `smmgr` (Membership Manager) and `smmem` (Member):
+
+```sh
+node tests/browser-phase2.mjs <password-file> <screenshot-folder>
+```
 
 The plugin folder is a bind mount of `plugin/`. Never run `wp plugin uninstall` or
 `wp plugin delete` on the dev site: that would delete the source.
