@@ -279,6 +279,18 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 				esc_html__( 'Delete', 'uaip-simple-membership' )
 			);
 		}
-		return sprintf( '<strong><a class="row-title" href="%1$s">%2$s</a></strong>', esc_url( $edit ), esc_html( $item['member_no'] ) ) . $this->row_actions( $actions );
+		$note = '';
+		if ( $item['parent_id'] ) {
+			$company = Uaip_Sm_Members::parent_of( $item );
+			/* translators: %s: company membership ID. */
+			$note = $company ? sprintf( __( 'Staff of %s', 'uaip-simple-membership' ), $company['member_no'] ) . ( $item['is_primary'] ? ' · ' . __( 'primary contact', 'uaip-simple-membership' ) : '' ) : '';
+		} elseif ( Uaip_Sm_Types::is_company( (string) $item['type'] ) ) {
+			$n = count( Uaip_Sm_Members::staff_of( (int) $item['id'] ) );
+			/* translators: %d: number of staff logins. */
+			$note = sprintf( _n( 'Company · %d staff login', 'Company · %d staff logins', $n, 'uaip-simple-membership' ), $n );
+		}
+		return sprintf( '<strong><a class="row-title" href="%1$s">%2$s</a></strong>', esc_url( $edit ), esc_html( $item['member_no'] ) )
+			. ( '' !== $note ? '<br><span class="uaip-sm-row-note">' . esc_html( $note ) . '</span>' : '' )
+			. $this->row_actions( $actions );
 	}
 }

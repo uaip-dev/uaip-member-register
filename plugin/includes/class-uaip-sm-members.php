@@ -15,6 +15,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Uaip_Sm_Members {
 
+	/**
+	 * SQL for the effective status of `m` (with its company joined as `p`), the same rules as
+	 * status(). Two %s placeholders: today, today.
+	 */
+	const EFFECTIVE_STATUS = "(CASE WHEN m.parent_id IS NULL THEN (CASE WHEN m.status = 'active' AND m.valid_until < %s THEN 'expired' ELSE m.status END) ELSE (CASE WHEN p.id IS NULL THEN 'suspended' WHEN p.status <> 'active' THEN p.status WHEN p.valid_until < %s THEN 'expired' ELSE m.status END) END)";
+
+	/** SQL for the effective valid-until date (staff take the company's). */
+	const EFFECTIVE_UNTIL = '(CASE WHEN m.parent_id IS NULL THEN m.valid_until ELSE p.valid_until END)';
+
 	/** First-password choices when a member is added. */
 	const PASSWORD_CHOICES = array( 'field', 'link', 'none' );
 
@@ -25,6 +34,13 @@ final class Uaip_Sm_Members {
 	 * @var bool
 	 */
 	private static $syncing = false;
+
+	/**
+	 * Company records already read in this request (for staff status).
+	 *
+	 * @var array<int,array<string,mixed>|null>
+	 */
+	private static $parents = array();
 
 	/**
 	 * Registers the user-sync hooks (front end and admin).
@@ -131,10 +147,114 @@ final class Uaip_Sm_Members {
 	 */
 	public static function status( $member ) {
 		$status = (string) $member['status'];
+		if ( ! empty( $member['parent_id'] ) ) {
+			// Staff logins share the company's validity; a staff login can also be suspended
+			// or pending on its own.
+			$company = self::parent_of( $member );
+			$outer   = $company ? self::status( $company ) : 'suspended';
+			return 'active' !== $outer ? $outer : $status;
+		}
 		if ( 'active' === $status && ! empty( $member['valid_until'] ) && $member['valid_until'] < current_time( 'Y-m-d' ) ) {
 			return 'expired';
 		}
 		return $status;
+	}
+
+	/**
+	 * The company record of a staff login (cached for the request).
+	 *
+	 * @param array<string,mixed> $member Staff record.
+	 * @return array<string,mixed>|null
+	 */
+	public static function parent_of( $member ) {
+		$pid = (int) $member['parent_id'];
+		if ( ! $pid ) {
+			return null;
+		}
+		if ( ! array_key_exists( $pid, self::$parents ) ) {
+			self::$parents[ $pid ] = self::get( $pid );
+		}
+		return self::$parents[ $pid ];
+	}
+
+	/**
+	 * What kind of record: "staff" (a login under a company), "company" (a company record
+	 * without a login) or "normal" (a personal membership).
+	 *
+	 * @param string $type      Membership type.
+	 * @param int    $parent_id Company record, 0 for none.
+	 * @return string
+	 */
+	public static function role( $type, $parent_id ) {
+		if ( $parent_id ) {
+			return 'staff';
+		}
+		return Uaip_Sm_Types::is_company( (string) $type ) ? 'company' : 'normal';
+	}
+
+	/**
+	 * The kind of an existing record.
+	 *
+	 * @param array<string,mixed> $member Member.
+	 * @return string
+	 */
+	public static function role_of( $member ) {
+		return self::role( (string) $member['type'], (int) $member['parent_id'] );
+	}
+
+	/**
+	 * Staff logins of a company, primary contact first.
+	 *
+	 * @param int $company_id Company record.
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function staff_of( $company_id ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE parent_id = %d ORDER BY is_primary DESC, member_no ASC', Uaip_Sm_Install::table( 'members' ), (int) $company_id ) );
+		return array_values( array_filter( array_map( array( __CLASS__, 'get' ), array_map( 'intval', (array) $ids ) ) ) );
+	}
+
+	/**
+	 * The next staff login ID of a company: its membership ID plus -01, -02…
+	 *
+	 * @param array<string,mixed> $company Company record.
+	 * @param int                 $after   Also skip numbers up to this one (for batches).
+	 * @return string
+	 */
+	public static function next_staff_number( $company, $after = 0 ) {
+		global $wpdb;
+		$prefix = (string) $company['member_no'] . '-';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live numbers from our own table.
+		$numbers = $wpdb->get_col( $wpdb->prepare( 'SELECT member_no FROM %i WHERE member_no LIKE %s', Uaip_Sm_Install::table( 'members' ), $wpdb->esc_like( $prefix ) . '%' ) );
+		$max     = (int) $after;
+		foreach ( (array) $numbers as $no ) {
+			if ( preg_match( '/^' . preg_quote( $prefix, '/' ) . '(\d+)$/i', (string) $no, $m ) ) {
+				$max = max( $max, (int) $m[1] );
+			}
+		}
+		return $prefix . str_pad( (string) ( $max + 1 ), 2, '0', STR_PAD_LEFT );
+	}
+
+	/**
+	 * Makes a staff login the primary contact of its company (the one who sees fees).
+	 *
+	 * @param int $staff_id Staff record.
+	 * @return bool
+	 */
+	public static function set_primary( $staff_id ) {
+		$staff = self::get( $staff_id );
+		if ( ! $staff || ! $staff['parent_id'] ) {
+			return false;
+		}
+		global $wpdb;
+		$table = Uaip_Sm_Install::table( 'members' );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$wpdb->update( $table, array( 'is_primary' => 0 ), array( 'parent_id' => (int) $staff['parent_id'] ) );
+		$wpdb->update( $table, array( 'is_primary' => 1 ), array( 'id' => (int) $staff['id'] ) );
+		// phpcs:enable
+		Uaip_Sm_Log::add( 'primary_contact_set', (int) $staff['parent_id'], array( 'member_no' => $staff['member_no'] ) );
+		return true;
 	}
 
 	/**
@@ -144,7 +264,8 @@ final class Uaip_Sm_Members {
 	 * @param array<string,mixed> $input Field key => submitted value. Fields left out keep
 	 *                                   their current value (or stay empty on create).
 	 * @param int                 $id    Member id, 0 to create.
-	 * @param array<string,mixed> $opts  On create: `password` (field|link|none). On update:
+	 * @param array<string,mixed> $opts  On create: `password` (field|link|none), `parent_id`
+	 *                                   (company record, for a staff login). On update:
 	 *                                   `log_action` (default member_updated). Both:
 	 *                                   `log_details` added to the log entry.
 	 * @return int|WP_Error Member id, or an error whose data holds `errors` (key => message).
@@ -154,47 +275,72 @@ final class Uaip_Sm_Members {
 		if ( $id && ! $existing ) {
 			return new WP_Error( 'uaip_sm_not_found', __( 'That member record no longer exists.', 'uaip-simple-membership' ) );
 		}
-		$clean = self::validate( (array) $input, $existing );
+		$input     = (array) $input;
+		$parent_id = $existing ? (int) $existing['parent_id'] : ( isset( $opts['parent_id'] ) ? (int) $opts['parent_id'] : 0 );
+		if ( ! $existing && $parent_id && ( ! isset( $input['member_no'] ) || '' === trim( (string) $input['member_no'] ) ) ) {
+			$company = self::get( $parent_id );
+			if ( $company ) {
+				$input['member_no'] = self::next_staff_number( $company );
+			}
+		}
+		$clean = self::validate( $input, $existing, $parent_id );
 		if ( is_wp_error( $clean ) ) {
 			return $clean;
 		}
-		return $existing ? self::update( $existing, $clean, $opts ) : self::create( $clean, $opts );
+		self::$parents = array();
+		return $existing ? self::update( $existing, $clean, $opts ) : self::create( $clean, $opts + array( 'parent_id' => $parent_id ) );
 	}
 
 	/**
 	 * Checks values without saving anything (used by the import dry run).
 	 *
 	 * @param array<string,mixed>      $input    Field key => value.
-	 * @param array<string,mixed>|null $existing Current record, null for a new member.
+	 * @param array<string,mixed>|null $existing  Current record, null for a new member.
+	 * @param int                      $parent_id Company record of a new staff login.
 	 * @return array<string,string>|WP_Error Normalised values, or errors keyed by field.
 	 */
-	public static function check( $input, $existing = null ) {
-		return self::validate( (array) $input, $existing );
+	public static function check( $input, $existing = null, $parent_id = 0 ) {
+		return self::validate( (array) $input, $existing, $existing ? (int) $existing['parent_id'] : (int) $parent_id );
 	}
 
 	/**
 	 * Checks submitted values against the field definitions.
 	 *
-	 * @param array<string,mixed>      $input    Submitted values.
-	 * @param array<string,mixed>|null $existing Current record, null on create.
+	 * @param array<string,mixed>      $input     Submitted values.
+	 * @param array<string,mixed>|null $existing  Current record, null on create.
+	 * @param int                      $parent_id Company record of a staff login.
 	 * @return array<string,string>|WP_Error Normalised values of the submitted fields.
 	 */
-	private static function validate( $input, $existing ) {
-		$types = Uaip_Sm_Types::keys();
-		$type  = isset( $input['type'] ) ? (string) $input['type'] : ( $existing ? (string) $existing['type'] : '' );
-		if ( '' === $type && array() !== $types ) {
-			$type          = $types[0];
-			$input['type'] = $type;
-		}
-
+	private static function validate( $input, $existing, $parent_id = 0 ) {
+		$types  = Uaip_Sm_Types::keys();
 		$errors = array();
-		$clean  = array();
+		if ( $parent_id ) {
+			// A staff login takes its type from the company.
+			$company = self::get( $parent_id );
+			if ( ! $company || $company['parent_id'] || ! Uaip_Sm_Types::is_company( (string) $company['type'] ) ) {
+				return new WP_Error( 'uaip_sm_invalid', __( 'Staff logins can only be added to a company membership.', 'uaip-simple-membership' ), array( 'errors' => array( '_company' => __( 'Staff logins can only be added to a company membership.', 'uaip-simple-membership' ) ) ) );
+			}
+			$type = (string) $company['type'];
+			unset( $input['type'], $input['valid_until'], $input['joined_on'] );
+		} else {
+			$type = isset( $input['type'] ) ? (string) $input['type'] : ( $existing ? (string) $existing['type'] : '' );
+			if ( '' === $type && array() !== $types ) {
+				$type          = $types[0];
+				$input['type'] = $type;
+			}
+			if ( $existing && $type !== (string) $existing['type'] && Uaip_Sm_Types::is_company( $type ) !== Uaip_Sm_Types::is_company( (string) $existing['type'] ) ) {
+				$errors['type'] = __( 'A member cannot be moved between a company membership and a personal one. Add a new record instead.', 'uaip-simple-membership' );
+			}
+		}
+		$role = self::role( $type, $parent_id );
+
+		$clean = array();
 		foreach ( Uaip_Sm_Fields::all() as $field ) {
 			$key = $field['key'];
 			if ( 'heading' === $field['type'] || ( ! array_key_exists( $key, $input ) && $existing ) ) {
 				continue;
 			}
-			if ( ! Uaip_Sm_Fields::applies_to( $field, $type ) ) {
+			if ( ! Uaip_Sm_Fields::applies_to( $field, $type ) || ! Uaip_Sm_Fields::for_record( $field, $role ) || isset( $errors[ $key ] ) ) {
 				continue;
 			}
 			$value = Uaip_Sm_Fields::normalize( $field, array_key_exists( $key, $input ) ? $input[ $key ] : '' );
@@ -220,7 +366,7 @@ final class Uaip_Sm_Members {
 
 		// The email address must not belong to some other WordPress account. On create an
 		// account that is not yet a member is linked instead.
-		if ( ! isset( $errors['email'] ) && isset( $clean['email'] ) && '' !== $clean['email'] ) {
+		if ( 'company' !== $role && ! isset( $errors['email'] ) && isset( $clean['email'] ) && '' !== $clean['email'] ) {
 			$owner = (int) email_exists( $clean['email'] );
 			$mine  = $existing ? (int) $existing['user_id'] : 0;
 			if ( $owner && $owner !== $mine && ( $existing || self::find_by_user( $owner ) ) ) {
@@ -268,9 +414,14 @@ final class Uaip_Sm_Members {
 		$name     = isset( $clean['name'] ) ? $clean['name'] : '';
 		$password = isset( $opts['password'] ) && in_array( $opts['password'], self::PASSWORD_CHOICES, true ) ? $opts['password'] : 'none';
 
-		// First password from a field (e.g. the IC number): its letters and digits only.
+		$parent_id = isset( $opts['parent_id'] ) ? (int) $opts['parent_id'] : 0;
+		$company   = $parent_id ? self::get( $parent_id ) : null;
+		$role      = self::role( $company ? (string) $company['type'] : ( isset( $clean['type'] ) ? $clean['type'] : '' ), $parent_id );
+
+		// First password from a field (e.g. the IC number): its letters and digits only. A
+		// company record has no login of its own.
 		$secret = '';
-		if ( 'field' === $password ) {
+		if ( 'field' === $password && 'company' !== $role ) {
 			$source = (string) Uaip_Sm_Settings::get( 'password_field' );
 			$secret = isset( $clean[ $source ] ) ? preg_replace( '/[^A-Za-z0-9]/', '', $clean[ $source ] ) : '';
 			if ( strlen( $secret ) < 6 ) {
@@ -283,8 +434,10 @@ final class Uaip_Sm_Members {
 		}
 
 		$linked  = false;
-		$user_id = $email ? (int) email_exists( $email ) : 0;
-		if ( $user_id ) {
+		$user_id = ( 'company' !== $role && $email ) ? (int) email_exists( $email ) : 0;
+		if ( 'company' === $role ) {
+			$user_id = null;
+		} elseif ( $user_id ) {
 			$linked = true;
 		} else {
 			self::$syncing = true;
@@ -311,17 +464,19 @@ final class Uaip_Sm_Members {
 			array(
 				'user_id'              => $user_id,
 				'member_no'            => $clean['member_no'],
-				'type'                 => isset( $clean['type'] ) ? $clean['type'] : '',
+				'parent_id'            => $company ? (int) $company['id'] : null,
+				'is_primary'           => ( $company && array() === self::staff_of( (int) $company['id'] ) ) ? 1 : 0,
+				'type'                 => $company ? (string) $company['type'] : ( isset( $clean['type'] ) ? $clean['type'] : '' ),
 				'status'               => isset( $clean['status'] ) ? $clean['status'] : 'active',
-				'valid_until'          => ! empty( $clean['valid_until'] ) ? $clean['valid_until'] : null,
-				'joined_on'            => ! empty( $clean['joined_on'] ) ? $clean['joined_on'] : null,
+				'valid_until'          => ( ! $company && ! empty( $clean['valid_until'] ) ) ? $clean['valid_until'] : null,
+				'joined_on'            => ( ! $company && ! empty( $clean['joined_on'] ) ) ? $clean['joined_on'] : null,
 				'must_change_password' => ( ! $linked && '' !== $secret ) ? 1 : 0,
 				'created_at'           => $now,
 				'updated_at'           => $now,
 			)
 		);
 		if ( ! $ok ) {
-			if ( ! $linked ) {
+			if ( ! $linked && $user_id ) {
 				require_once ABSPATH . 'wp-admin/includes/user.php';
 				wp_delete_user( $user_id );
 			}
@@ -342,7 +497,7 @@ final class Uaip_Sm_Members {
 			Uaip_Sm_Log::add( 'user_linked', $id, array( 'user_id' => $user_id ) );
 		} elseif ( '' !== $secret ) {
 			Uaip_Sm_Log::add( 'password_from_field', $id );
-		} elseif ( 'link' === $password && '' !== $email ) {
+		} elseif ( 'link' === $password && '' !== $email && $user_id ) {
 			wp_new_user_notification( $user_id, null, 'user' );
 			Uaip_Sm_Log::add( 'password_link_sent', $id );
 		}
@@ -399,7 +554,13 @@ final class Uaip_Sm_Members {
 			}
 		}
 
+		self::$parents = array();
 		self::sync_role( self::get( $id ) );
+		if ( isset( $changes['status'] ) || isset( $changes['valid_until'] ) ) {
+			foreach ( self::staff_of( $id ) as $staff ) {
+				self::sync_role( $staff );
+			}
+		}
 		Uaip_Sm_Log::add( isset( $opts['log_action'] ) ? (string) $opts['log_action'] : 'member_updated', $id, array_merge( array( 'changes' => $changes ), isset( $opts['log_details'] ) ? (array) $opts['log_details'] : array() ) );
 		return $id;
 	}
@@ -583,7 +744,12 @@ final class Uaip_Sm_Members {
 		if ( ! $member ) {
 			return new WP_Error( 'uaip_sm_not_found', __( 'That member record no longer exists.', 'uaip-simple-membership' ) );
 		}
+		// A company goes with its staff logins.
+		foreach ( self::staff_of( (int) $member['id'] ) as $staff ) {
+			self::delete( (int) $staff['id'], $delete_user );
+		}
 		self::delete_record( $member );
+		self::$parents = array();
 
 		if ( ! $member['user_id'] ) {
 			return 'none';
@@ -728,25 +894,13 @@ final class Uaip_Sm_Members {
 		}
 
 		$today = current_time( 'Y-m-d' );
-		switch ( (string) $a['status'] ) {
-			case 'active':
-				$where[]  = "m.status = 'active' AND (m.valid_until IS NULL OR m.valid_until >= %s)";
-				$params[] = $today;
-				break;
-			case 'expired':
-				$where[]  = "m.status = 'active' AND m.valid_until < %s";
-				$params[] = $today;
-				break;
-			case 'expiring':
-				$where[]  = "m.status = 'active' AND m.valid_until BETWEEN %s AND %s";
-				$params[] = $today;
-				$params[] = gmdate( 'Y-m-d', strtotime( $today . ' +30 days' ) );
-				break;
-			case 'pending':
-			case 'suspended':
-				$where[]  = 'm.status = %s';
-				$params[] = (string) $a['status'];
-				break;
+		$status = (string) $a['status'];
+		if ( in_array( $status, array( 'active', 'expired', 'pending', 'suspended' ), true ) ) {
+			$where[] = self::EFFECTIVE_STATUS . ' = %s';
+			$params  = array_merge( $params, array( $today, $today, $status ) );
+		} elseif ( 'expiring' === $status ) {
+			$where[] = self::EFFECTIVE_STATUS . " = 'active' AND " . self::EFFECTIVE_UNTIL . ' BETWEEN %s AND %s';
+			$params  = array_merge( $params, array( $today, $today, $today, gmdate( 'Y-m-d', strtotime( $today . ' +30 days' ) ) ) );
 		}
 
 		if ( '' !== (string) $a['owing'] ) {
@@ -769,8 +923,8 @@ final class Uaip_Sm_Members {
 		$per_page  = max( 1, min( 500, (int) $a['per_page'] ) );
 		$offset    = ( max( 1, (int) $a['page'] ) - 1 ) * $per_page;
 		$where_sql = implode( ' AND ', $where );
-		$from      = "FROM %i m LEFT JOIN %i vn ON vn.member_id = m.id AND vn.field_key = 'name' LEFT JOIN %i ve ON ve.member_id = m.id AND ve.field_key = 'email' WHERE {$where_sql}";
-		$from_args = array_merge( array( $members, $values, $values ), $params );
+		$from      = "FROM %i m LEFT JOIN %i p ON p.id = m.parent_id LEFT JOIN %i vn ON vn.member_id = m.id AND vn.field_key = 'name' LEFT JOIN %i ve ON ve.member_id = m.id AND ve.field_key = 'email' WHERE {$where_sql}";
+		$from_args = array_merge( array( $members, $members, $values, $values ), $params );
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $from, $orderby and $order are built from fixed strings above; values go through placeholders.
 		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) {$from}", $from_args ) );
@@ -802,27 +956,19 @@ final class Uaip_Sm_Members {
 		global $wpdb;
 		$today = current_time( 'Y-m-d' );
 		$soon  = gmdate( 'Y-m-d', strtotime( $today . ' +30 days' ) );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live counts from our own table.
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT COUNT(*) AS all_count,
-					SUM(status = 'active' AND (valid_until IS NULL OR valid_until >= %s)) AS active,
-					SUM(status = 'active' AND valid_until < %s) AS expired,
-					SUM(status = 'active' AND valid_until BETWEEN %s AND %s) AS expiring,
-					SUM(status = 'pending') AS pending,
-					SUM(status = 'suspended') AS suspended
-				FROM %i",
-				$today,
-				$today,
-				$today,
-				$soon,
-				Uaip_Sm_Install::table( 'members' )
-			),
-			ARRAY_A
-		);
-		$out = array( 'all' => (int) $row['all_count'] );
-		foreach ( array( 'active', 'expired', 'expiring', 'pending', 'suspended' ) as $key ) {
-			$out[ $key ] = (int) $row[ $key ];
+		$table = Uaip_Sm_Install::table( 'members' );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the status expression is a class constant with placeholders.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT ' . self::EFFECTIVE_STATUS . ' AS st, ' . self::EFFECTIVE_UNTIL . ' AS vu, COUNT(*) AS n FROM %i m LEFT JOIN %i p ON p.id = m.parent_id GROUP BY st, vu', $today, $today, $table, $table ), ARRAY_A );
+		$out  = array_fill_keys( array( 'all', 'active', 'expired', 'expiring', 'pending', 'suspended' ), 0 );
+		foreach ( (array) $rows as $r ) {
+			$n           = (int) $r['n'];
+			$out['all'] += $n;
+			if ( isset( $out[ $r['st'] ] ) ) {
+				$out[ $r['st'] ] += $n;
+			}
+			if ( 'active' === $r['st'] && ! empty( $r['vu'] ) && $r['vu'] >= $today && $r['vu'] <= $soon ) {
+				$out['expiring'] += $n;
+			}
 		}
 		return $out;
 	}

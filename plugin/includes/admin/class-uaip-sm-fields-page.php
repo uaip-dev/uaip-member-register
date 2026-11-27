@@ -70,8 +70,9 @@ final class Uaip_Sm_Fields_Page {
 		$types = array();
 		foreach ( Uaip_Sm_Types::all() as $type ) {
 			$types[] = array(
-				'key'   => $type['key'],
-				'label' => Uaip_Sm_Types::label( $type['key'] ),
+				'key'     => $type['key'],
+				'label'   => Uaip_Sm_Types::label( $type['key'] ),
+				'company' => ! empty( $type['company'] ),
 			);
 		}
 		return array_merge(
@@ -113,6 +114,12 @@ final class Uaip_Sm_Fields_Page {
 					'sensitive'           => __( 'Sensitive (masked)', 'uaip-simple-membership' ),
 					'searchable'          => __( 'Searchable', 'uaip-simple-membership' ),
 					'inList'              => __( 'Column in member list', 'uaip-simple-membership' ),
+					'scope'               => __( 'In company memberships', 'uaip-simple-membership' ),
+					'scope_person'        => __( 'Each staff person has their own', 'uaip-simple-membership' ),
+					'scope_company'       => __( 'Belongs to the company (all staff see it)', 'uaip-simple-membership' ),
+					'scope_company_primary' => __( 'Belongs to the company (only the primary contact sees it)', 'uaip-simple-membership' ),
+					'scopeShort_company'  => __( 'Company', 'uaip-simple-membership' ),
+					'scopeShort_company_primary' => __( 'Company, primary contact', 'uaip-simple-membership' ),
 					'appliesTo'           => __( 'Membership types', 'uaip-simple-membership' ),
 					'appliesToHelp'       => __( 'Leave all unticked to use the field for every type.', 'uaip-simple-membership' ),
 					'values'              => __( 'Values', 'uaip-simple-membership' ),

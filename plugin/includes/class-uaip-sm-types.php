@@ -34,6 +34,7 @@ final class Uaip_Sm_Types {
 					'label'    => '',
 					'validity' => '12',
 					'pattern'  => '',
+					'company'  => false,
 				),
 			);
 		}
@@ -107,7 +108,7 @@ final class Uaip_Sm_Types {
 	 * Sanitises one type.
 	 *
 	 * @param array<string,mixed> $type Raw type.
-	 * @return array<string,string>
+	 * @return array<string,mixed>
 	 */
 	public static function clean( $type ) {
 		$validity = isset( $type['validity'] ) ? (string) $type['validity'] : '12';
@@ -116,7 +117,34 @@ final class Uaip_Sm_Types {
 			'label'    => isset( $type['label'] ) ? substr( trim( sanitize_text_field( (string) $type['label'] ) ), 0, 100 ) : '',
 			'validity' => in_array( $validity, self::VALIDITY, true ) ? $validity : '12',
 			'pattern'  => isset( $type['pattern'] ) ? substr( trim( sanitize_text_field( (string) $type['pattern'] ) ), 0, 60 ) : '',
+			// A company membership: the record has no login; its staff have their own.
+			'company'  => ! empty( $type['company'] ),
 		);
+	}
+
+	/**
+	 * Whether a type is a company membership (staff logins under one company record).
+	 *
+	 * @param string $key Type key.
+	 * @return bool
+	 */
+	public static function is_company( $key ) {
+		$type = self::get( (string) $key );
+		return $type && ! empty( $type['company'] );
+	}
+
+	/**
+	 * Whether any type is a company membership.
+	 *
+	 * @return bool
+	 */
+	public static function has_company() {
+		foreach ( self::all() as $type ) {
+			if ( ! empty( $type['company'] ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -166,6 +194,17 @@ final class Uaip_Sm_Types {
 		}
 		if ( array() === $out ) {
 			return new WP_Error( 'uaip_sm_invalid_type', __( 'Keep at least one membership type.', 'uaip-simple-membership' ) );
+		}
+		$before = array();
+		foreach ( self::all() as $type ) {
+			$before[ $type['key'] ] = ! empty( $type['company'] );
+		}
+		foreach ( $out as $type ) {
+			$n = isset( self::counts()[ $type['key'] ] ) ? self::counts()[ $type['key'] ] : 0;
+			if ( $n > 0 && isset( $before[ $type['key'] ] ) && $before[ $type['key'] ] !== $type['company'] ) {
+				/* translators: %s: type name. */
+				return new WP_Error( 'uaip_sm_type_in_use', sprintf( __( 'The type "%s" already has members, so it cannot be switched between a company and a personal membership.', 'uaip-simple-membership' ), self::label( $type['key'] ) ) );
+			}
 		}
 		foreach ( self::counts() as $key => $n ) {
 			if ( $n > 0 && '' !== $key && ! isset( $seen[ $key ] ) ) {

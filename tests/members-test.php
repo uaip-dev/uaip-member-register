@@ -141,6 +141,8 @@ $r = Uaip_Sm_Types::save(
 		array( 'key' => 'individual', 'label' => 'Individual', 'validity' => '12', 'pattern' => 'TST-I-{####}' ),
 		array( 'key' => 'corporate', 'label' => 'Corporate', 'validity' => 'calendar', 'pattern' => '' ),
 		array( 'key' => 'honorary', 'label' => 'Honorary', 'validity' => '0', 'pattern' => '' ),
+		// Other members on the dev site may use the default type.
+		array( 'key' => 'member', 'label' => '', 'validity' => '12', 'pattern' => '' ),
 	)
 );
 t_check( 'types save', true, $r );

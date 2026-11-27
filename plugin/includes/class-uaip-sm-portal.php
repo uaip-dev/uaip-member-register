@@ -322,20 +322,48 @@ final class Uaip_Sm_Portal {
 	}
 
 	/**
-	 * Fields a member may see in the portal, for their membership type.
+	 * Fields a member may see in the portal, for their membership type. Each carries
+	 * `_source`, the record its value is read from: a staff login sees its own personal
+	 * fields and the company's fields (those marked "primary contact only" only when it is
+	 * the primary contact), and the company's type and dates.
 	 *
 	 * @param array<string,mixed> $member Member.
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function visible_fields( $member ) {
-		return array_values(
-			array_filter(
-				Uaip_Sm_Fields::all(),
-				static function ( $f ) use ( $member ) {
-					return 'admin' !== $f['visibility'] && Uaip_Sm_Fields::applies_to( $f, (string) $member['type'] );
+		$company = $member['parent_id'] ? Uaip_Sm_Members::parent_of( $member ) : null;
+		$out     = array();
+		foreach ( Uaip_Sm_Fields::all() as $f ) {
+			if ( 'admin' === $f['visibility'] || ! Uaip_Sm_Fields::applies_to( $f, (string) $member['type'] ) ) {
+				continue;
+			}
+			$from_company = false;
+			if ( $company ) {
+				if ( in_array( $f['key'], array( 'type', 'valid_until', 'joined_on' ), true ) ) {
+					$from_company = true;
+				} elseif ( empty( $f['core'] ) && 'person' !== $f['scope'] ) {
+					if ( 'company_primary' === $f['scope'] && ! $member['is_primary'] ) {
+						continue;
+					}
+					$from_company = true;
 				}
-			)
-		);
+			}
+			$f['_source']  = $from_company ? $company : $member;
+			$f['_company'] = $from_company;
+			$out[]         = $f;
+		}
+		return $out;
+	}
+
+	/**
+	 * The record that holds a member's type and dates: the company for a staff login.
+	 *
+	 * @param array<string,mixed> $member Member.
+	 * @return array<string,mixed>
+	 */
+	private static function holder( $member ) {
+		$company = $member['parent_id'] ? Uaip_Sm_Members::parent_of( $member ) : null;
+		return $company ? $company : $member;
 	}
 
 	/**
@@ -349,7 +377,7 @@ final class Uaip_Sm_Portal {
 			array_filter(
 				self::visible_fields( $member ),
 				static function ( $f ) {
-					return 'member_edit' === $f['visibility'] && 'heading' !== $f['type'] && empty( $f['sensitive'] ) && ( ! $f['core'] || 'email' === $f['key'] );
+					return ! $f['_company'] && 'member_edit' === $f['visibility'] && 'heading' !== $f['type'] && empty( $f['sensitive'] ) && ( ! $f['core'] || 'email' === $f['key'] );
 				}
 			)
 		);
@@ -582,10 +610,23 @@ final class Uaip_Sm_Portal {
 	 * @return string HTML.
 	 */
 	private function render_head( $member ) {
-		$name = Uaip_Sm_Members::value( $member, 'name' );
+		$name    = Uaip_Sm_Members::value( $member, 'name' );
+		$company = $member['parent_id'] ? Uaip_Sm_Members::parent_of( $member ) : null;
+		$id_text = $company ? __( 'Login ID', 'uaip-simple-membership' ) : Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'member_no' ) );
+		$sub     = '<p class="uaip-sm-sub">' . esc_html( $id_text . ': ' . $member['member_no'] ) . '</p>';
+		if ( $company ) {
+			$sub .= '<p class="uaip-sm-sub">' . esc_html(
+				sprintf(
+					/* translators: 1: company name, 2: company membership ID. */
+					$member['is_primary'] ? __( 'Primary contact of %1$s (%2$s)', 'uaip-simple-membership' ) : __( 'Staff of %1$s (%2$s)', 'uaip-simple-membership' ),
+					Uaip_Sm_Members::value( $company, 'name' ),
+					$company['member_no']
+				)
+			) . '</p>';
+		}
 		return self::flash()
 			. '<header class="uaip-sm-head"><div><h2 class="uaip-sm-name">' . esc_html( $name ) . '</h2>'
-			. '<p class="uaip-sm-sub">' . esc_html( Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'member_no' ) ) . ': ' . $member['member_no'] ) . '</p></div>'
+			. $sub . '</div>'
 			. '<a class="uaip-sm-logout" href="' . esc_url( wp_logout_url() ) . '">' . esc_html__( 'Log out', 'uaip-simple-membership' ) . '</a></header>';
 	}
 
@@ -600,7 +641,8 @@ final class Uaip_Sm_Portal {
 		$labels = Uaip_Sm_Fields::status_labels();
 		$badge  = $labels[ $status ];
 		$today  = current_time( 'Y-m-d' );
-		$days   = $member['valid_until'] ? (int) floor( ( strtotime( $member['valid_until'] ) - strtotime( $today ) ) / DAY_IN_SECONDS ) : null;
+		$holder = self::holder( $member );
+		$days   = $holder['valid_until'] ? (int) floor( ( strtotime( $holder['valid_until'] ) - strtotime( $today ) ) / DAY_IN_SECONDS ) : null;
 		if ( 'active' === $status && null !== $days && $days <= 30 ) {
 			$status = 'expiring';
 			/* translators: %d: number of days. */
@@ -616,7 +658,7 @@ final class Uaip_Sm_Portal {
 			if ( ! $field || 'admin' === $field['visibility'] ) {
 				continue;
 			}
-			$value = Uaip_Sm_Members::value( $member, $key );
+			$value = Uaip_Sm_Members::value( $holder, $key );
 			if ( 'valid_until' === $key && '' === $value ) {
 				$text = __( 'No expiry', 'uaip-simple-membership' );
 			} else {
@@ -629,7 +671,7 @@ final class Uaip_Sm_Portal {
 
 		$owing = array();
 		foreach ( self::visible_fields( $member ) as $field ) {
-			$value = Uaip_Sm_Members::value( $member, $field['key'] );
+			$value = Uaip_Sm_Members::value( $field['_source'], $field['key'] );
 			if ( 'number' === $field['type'] && '' !== $value ) {
 				$rows[] = array( Uaip_Sm_Fields::label( $field ), esc_html( Uaip_Sm_Fields::display( $field, $value ) ) );
 			}
@@ -642,7 +684,7 @@ final class Uaip_Sm_Portal {
 		$note = '';
 		if ( 'expired' === $status ) {
 			/* translators: %s: date. */
-			$note = sprintf( __( 'Your membership expired on %s. Please contact us to renew it.', 'uaip-simple-membership' ), Uaip_Sm_Fields::display( Uaip_Sm_Fields::get( 'valid_until' ), (string) $member['valid_until'] ) );
+			$note = sprintf( __( 'Your membership expired on %s. Please contact us to renew it.', 'uaip-simple-membership' ), Uaip_Sm_Fields::display( Uaip_Sm_Fields::get( 'valid_until' ), (string) $holder['valid_until'] ) );
 		} elseif ( 'expiring' === $status ) {
 			$note = __( 'Your membership is due for renewal soon.', 'uaip-simple-membership' );
 		} elseif ( 'pending' === $status ) {
@@ -687,6 +729,13 @@ final class Uaip_Sm_Portal {
 			return $html . '<div class="uaip-sm-notice is-warning"><p>' . esc_html__( 'Your certificates are available again once your membership is active.', 'uaip-simple-membership' ) . '</p></div>';
 		}
 		$files = Uaip_Sm_Files::for_member( (int) $member['id'] );
+		if ( $member['parent_id'] ) {
+			// Staff also get the company's certificates.
+			foreach ( Uaip_Sm_Files::for_member( (int) $member['parent_id'] ) as $file ) {
+				$file['_company'] = true;
+				$files[]          = $file;
+			}
+		}
 		if ( array() === $files ) {
 			return $html . '<p>' . esc_html__( 'There are no certificates for you yet.', 'uaip-simple-membership' ) . '</p>';
 		}
@@ -714,6 +763,9 @@ final class Uaip_Sm_Portal {
 				) . ( $expired ? ' <span class="uaip-sm-status is-expired">' . esc_html__( 'Expired', 'uaip-simple-membership' ) . '</span>' : '' );
 			}
 			$kind  = 'application/pdf' === $file['mime'] ? 'PDF' : strtoupper( (string) pathinfo( (string) $file['path'], PATHINFO_EXTENSION ) );
+			if ( ! empty( $file['_company'] ) ) {
+				$facts[] = esc_html__( 'Company certificate', 'uaip-simple-membership' );
+			}
 			$html .= '<li><div><strong>' . esc_html( $file['title'] ) . '</strong>'
 				. ( array() !== $facts ? '<span class="uaip-sm-file-facts">' . implode( ' · ', $facts ) . '</span>' : '' ) . '</div>'
 				. '<a class="wp-element-button" href="' . esc_url( Uaip_Sm_Files::url( (int) $file['id'] ) ) . '" download>'
@@ -735,10 +787,18 @@ final class Uaip_Sm_Portal {
 		$html     = '<h3>' . esc_html__( 'My details', 'uaip-simple-membership' ) . '</h3>' . self::error_box( 'details' );
 		$list     = '';
 		$inputs   = '';
+		$company  = '';
 		foreach ( self::visible_fields( $member ) as $field ) {
 			$key = $field['key'];
 			if ( in_array( $key, array( 'type', 'status', 'valid_until', 'joined_on' ), true ) ) {
 				continue; // On the Overview tab.
+			}
+			if ( $field['_company'] ) {
+				if ( 'heading' !== $field['type'] ) {
+					$text     = Uaip_Sm_Fields::display( $field, Uaip_Sm_Members::value( $field['_source'], $key ), true );
+					$company .= '<div><dt>' . esc_html( Uaip_Sm_Fields::label( $field ) ) . '</dt><dd>' . ( '' === $text ? '–' : esc_html( $text ) ) . '</dd></div>';
+				}
+				continue;
 			}
 			if ( 'heading' === $field['type'] ) {
 				$list .= '</dl><h4>' . esc_html( Uaip_Sm_Fields::label( $field ) ) . '</h4><dl class="uaip-sm-summary">';
@@ -753,6 +813,9 @@ final class Uaip_Sm_Portal {
 			$list .= '<div><dt>' . esc_html( Uaip_Sm_Fields::label( $field ) ) . '</dt><dd>' . ( '' === $text ? '<span aria-hidden="true">–</span><span class="screen-reader-text">' . esc_html__( 'none', 'uaip-simple-membership' ) . '</span>' : esc_html( $text ) ) . '</dd></div>';
 		}
 		$html .= str_replace( '<dl class="uaip-sm-summary"></dl>', '', '<dl class="uaip-sm-summary">' . $list . '</dl>' );
+		if ( '' !== $company ) {
+			$html .= '<h4>' . esc_html__( 'Company', 'uaip-simple-membership' ) . '</h4><dl class="uaip-sm-summary">' . $company . '</dl>';
+		}
 
 		if ( '' !== $inputs ) {
 			$html .= '<form class="uaip-sm-form" method="post" action="' . esc_url( self::here( array( 'tab' => 'details' ) ) ) . '">'

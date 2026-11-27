@@ -25,6 +25,12 @@ final class Uaip_Sm_Importer {
 	const MAX_ISSUES = 500;
 	const TTL        = DAY_IN_SECONDS;
 
+	/** Mapping key of the "company membership ID" column (staff logins). */
+	const COMPANY_COLUMN = '_company';
+
+	/** Column titles that mean the company membership ID. */
+	const COMPANY_ALIASES = array( 'companymembershipid', 'companymemberno', 'companymembernumber', 'companyid', 'company', 'syarikat', 'noahlisyarikat', 'idsyarikat' );
+
 	/** Rows per request: checking is quick, creating accounts hashes passwords. */
 	const BATCH = array(
 		'check' => 250,
@@ -195,6 +201,14 @@ final class Uaip_Sm_Importer {
 				}
 			}
 		}
+		if ( Uaip_Sm_Types::has_company() ) {
+			foreach ( self::COMPANY_ALIASES as $alias ) {
+				if ( ! isset( $names[ $alias ] ) ) {
+					$names[ $alias ] = self::COMPANY_COLUMN;
+				}
+			}
+			$names[ self::norm( __( 'Company membership ID', 'uaip-simple-membership' ) ) ] = self::COMPANY_COLUMN;
+		}
 		$used = array();
 		$out  = array();
 		foreach ( $headers as $i => $title ) {
@@ -227,7 +241,11 @@ final class Uaip_Sm_Importer {
 		$clean = array();
 		foreach ( array_keys( $state['meta']['headers'] ) as $i ) {
 			$key = isset( $mapping[ $i ] ) ? sanitize_key( (string) $mapping[ $i ] ) : '';
-			if ( '' !== $key ) {
+			if ( self::COMPANY_COLUMN === $key ) {
+				if ( isset( $keys[ $key ] ) || ! Uaip_Sm_Types::has_company() ) {
+					$key = '';
+				}
+			} elseif ( '' !== $key ) {
 				$field = Uaip_Sm_Fields::get( $key );
 				if ( ! $field || 'heading' === $field['type'] ) {
 					$key = '';
@@ -396,8 +414,33 @@ final class Uaip_Sm_Importer {
 			}
 		}
 
+		// Staff logins: the company named in the "company membership ID" column.
+		$company = null;
+		$col     = array_search( self::COMPANY_COLUMN, $state['mapping'], true );
+		$co_no   = false !== $col && isset( $cells[ $col ] ) ? trim( (string) $cells[ $col ] ) : '';
+		if ( '' !== $co_no ) {
+			$company = Uaip_Sm_Members::find_by_member_no( $co_no );
+			if ( ! $company || $company['parent_id'] || ! Uaip_Sm_Types::is_company( (string) $company['type'] ) ) {
+				return array(
+					'outcome' => 'errors',
+					'id'      => isset( $input['member_no'] ) ? (string) $input['member_no'] : $co_no,
+					/* translators: %s: membership ID. */
+					'message' => sprintf( __( 'There is no company membership with the ID %s.', 'uaip-simple-membership' ), $co_no ),
+				);
+			}
+			unset( $input['type'], $input['valid_until'], $input['joined_on'] );
+		}
+
 		$match = 'email' === $o['match'] ? 'email' : 'member_no';
 		$id    = isset( $input[ $match ] ) ? (string) $input[ $match ] : '';
+		if ( '' === $id && $company && 'member_no' === $match ) {
+			// A new staff login without a login ID of its own: number it from the company.
+			$last               = isset( $seen['_staffno'][ $company['id'] ] ) ? (int) $seen['_staffno'][ $company['id'] ] : 0;
+			$number             = Uaip_Sm_Members::next_staff_number( $company, $last );
+			$seen['_staffno'][ $company['id'] ] = (int) substr( $number, strrpos( $number, '-' ) + 1 );
+			$input['member_no'] = $number;
+			$id                 = $number;
+		}
 		$fail  = static function ( $message ) use ( $id ) {
 			return array(
 				'outcome' => 'errors',
@@ -414,6 +457,10 @@ final class Uaip_Sm_Importer {
 		}
 
 		$existing = 'email' === $match ? self::find_by_email( $id ) : Uaip_Sm_Members::find_by_member_no( $id );
+		if ( $existing && $company && (int) $existing['parent_id'] !== (int) $company['id'] ) {
+			/* translators: %s: company membership ID. */
+			return $fail( sprintf( __( 'This member already exists and is not a staff login of %s.', 'uaip-simple-membership' ), $company['member_no'] ) );
+		}
 		if ( $existing && 'skip' === $o['existing'] ) {
 			return array(
 				'outcome' => 'skipped',
@@ -421,7 +468,7 @@ final class Uaip_Sm_Importer {
 				'message' => '',
 			);
 		}
-		if ( ! $existing ) {
+		if ( ! $existing && ! $company ) {
 			if ( empty( $input['type'] ) ) {
 				$input['type'] = $o['default_type'];
 			}
@@ -432,7 +479,7 @@ final class Uaip_Sm_Importer {
 			}
 		}
 
-		$clean = Uaip_Sm_Members::check( $input, $existing );
+		$clean = Uaip_Sm_Members::check( $input, $existing, $company ? (int) $company['id'] : 0 );
 		if ( is_wp_error( $clean ) ) {
 			$data = (array) $clean->get_error_data();
 			return $fail( implode( ' ', isset( $data['errors'] ) ? array_values( (array) $data['errors'] ) : array( $clean->get_error_message() ) ) );
@@ -451,7 +498,8 @@ final class Uaip_Sm_Importer {
 			}
 		}
 
-		if ( ! $existing && 'field' === $o['password'] ) {
+		$is_company_record = ! $company && ! $existing && Uaip_Sm_Types::is_company( isset( $input['type'] ) ? (string) $input['type'] : '' );
+		if ( ! $existing && 'field' === $o['password'] && ! $is_company_record ) {
 			$source = Uaip_Sm_Members::initial_password_field();
 			$secret = isset( $clean[ $source ] ) ? preg_replace( '/[^A-Za-z0-9]/', '', $clean[ $source ] ) : '';
 			if ( strlen( (string) $secret ) < 6 ) {
@@ -477,6 +525,7 @@ final class Uaip_Sm_Importer {
 				$existing ? (int) $existing['id'] : 0,
 				array(
 					'password'    => $o['password'],
+					'parent_id'   => $company ? (int) $company['id'] : 0,
 					'log_details' => array( 'via' => 'import' ),
 				)
 			);

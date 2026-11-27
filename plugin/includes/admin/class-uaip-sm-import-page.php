@@ -343,6 +343,9 @@ final class Uaip_Sm_Import_Page {
 									<?php foreach ( $fields as $field ) : ?>
 										<option value="<?php echo esc_attr( $field['key'] ); ?>" <?php selected( $current, $field['key'] ); ?>><?php echo esc_html( Uaip_Sm_Fields::label( $field ) ); ?></option>
 									<?php endforeach; ?>
+									<?php if ( Uaip_Sm_Types::has_company() ) : ?>
+										<option value="<?php echo esc_attr( Uaip_Sm_Importer::COMPANY_COLUMN ); ?>" <?php selected( $current, Uaip_Sm_Importer::COMPANY_COLUMN ); ?>><?php esc_html_e( 'Company membership ID (for staff logins)', 'uaip-simple-membership' ); ?></option>
+									<?php endif; ?>
 								</select>
 							</td>
 						</tr>

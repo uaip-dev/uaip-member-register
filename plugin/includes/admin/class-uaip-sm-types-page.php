@@ -87,6 +87,7 @@ final class Uaip_Sm_Types_Page {
 				'label'    => isset( $row['label'] ) ? (string) $row['label'] : '',
 				'validity' => isset( $row['validity'] ) ? (string) $row['validity'] : '12',
 				'pattern'  => isset( $row['pattern'] ) ? (string) $row['pattern'] : '',
+				'company'  => ! empty( $row['company'] ),
 			);
 		}
 
@@ -117,6 +118,7 @@ final class Uaip_Sm_Types_Page {
 			'label'    => '',
 			'validity' => '12',
 			'pattern'  => '',
+			'company'  => false,
 		);
 		?>
 		<div class="wrap uaip-sm-wrap">
@@ -136,6 +138,7 @@ final class Uaip_Sm_Types_Page {
 							<th scope="col"><?php esc_html_e( 'Key', 'uaip-simple-membership' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Validity', 'uaip-simple-membership' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Number pattern', 'uaip-simple-membership' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Company with staff logins', 'uaip-simple-membership' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Members', 'uaip-simple-membership' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Remove', 'uaip-simple-membership' ); ?></th>
 						</tr>
@@ -174,6 +177,12 @@ final class Uaip_Sm_Types_Page {
 									<label class="screen-reader-text" for="uaip-sm-type-pattern-<?php echo (int) $i; ?>"><?php esc_html_e( 'Number pattern', 'uaip-simple-membership' ); ?></label>
 									<input type="text" class="code" id="uaip-sm-type-pattern-<?php echo (int) $i; ?>" name="<?php echo esc_attr( $name ); ?>[pattern]" value="<?php echo esc_attr( $row['pattern'] ); ?>" maxlength="60" placeholder="ABC-{YYYY}-{####}">
 								</td>
+								<td>
+									<label>
+										<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[company]" value="1" <?php checked( ! empty( $row['company'] ) ); ?>>
+										<span class="screen-reader-text"><?php esc_html_e( 'Company membership with staff logins', 'uaip-simple-membership' ); ?></span>
+									</label>
+								</td>
 								<td><?php echo '' === $row['key'] ? '' : esc_html( number_format_i18n( $count ) ); ?></td>
 								<td>
 									<?php if ( '' !== $row['key'] ) : ?>
@@ -188,6 +197,7 @@ final class Uaip_Sm_Types_Page {
 					</tbody>
 				</table>
 				<p class="description"><?php esc_html_e( 'Pattern tokens: {YYYY} year, {YY} short year, {MM} month, {####} running number with that many digits. Fill in the empty last row to add a type.', 'uaip-simple-membership' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Company with staff logins: the company record holds the membership (validity, invoice, fees, certificates) and has no login of its own. Each staff person gets a login of their own, numbered from the company\'s membership ID (e.g. ABC-0003-01), and sees the company\'s membership in the portal. Choose this before adding members of the type.', 'uaip-simple-membership' ); ?></p>
 				<?php submit_button( __( 'Save types', 'uaip-simple-membership' ) ); ?>
 			</form>
 		</div>

@@ -52,7 +52,7 @@ if ( ! $page || 'publish' !== get_post_status( $page ) ) {
 $s = (array) get_option( 'uaip_sm_settings', array() );
 $s = array_merge( $s, array( 'password_mode' => 'field', 'password_field' => 'ic_number', 'portal_page' => $page, 'portal_details' => true, 'portal_password' => true, 'currency' => 'RM', 'pay_instructions' => 'Bank transfer to Contoh Bank 1234-5678.', 'lockout_attempts' => 5, 'login_identifier' => 'both' ) );
 update_option( 'uaip_sm_settings', $s );
-Uaip_Sm_Members::save( array( 'member_no' => 'BT-P-1', 'name' => 'Nurul Contoh', 'email' => 'nurul@bt.example.com', 'ic_number' => '850505-08-1234', 'phone' => '012-111 2222', 'outstanding_fees' => '120', 'ceu_points' => '14', 'valid_until' => '2099-12-31' ), 0, array( 'password' => 'field' ) );
+Uaip_Sm_Members::save( array( 'member_no' => 'BT-P-1', 'name' => 'Nurul Contoh', 'email' => 'nurul@bt.example.com', 'ic_number' => '840404-04-1234', 'phone' => '012-111 2222', 'outstanding_fees' => '120', 'ceu_points' => '14', 'valid_until' => '2099-12-31' ), 0, array( 'password' => 'field' ) );
 echo get_permalink( $page );
 `);
 
@@ -91,17 +91,17 @@ const text = async (page, sel) => ((await page.locator(sel).first().textContent(
   check("wrong password: generic error", (await text(page, ".uaip-sm-notice.is-error")).startsWith("The login details are not correct."));
   check("typed ID kept", (await page.inputValue('input[name="log"]')) === "BT-P-1");
 
-  await portalLogin(page, "bt-p-1", "850505081234");
+  await portalLogin(page, "bt-p-1", "840404041234");
   check("first login asks for a new password", (await page.locator('input[name="new_password"]').count()) === 1 && (await page.locator(".uaip-sm-tabs").count()) === 0);
   await page.screenshot({ path: `${shots}/sm-portal-first.png`, fullPage: true });
 
-  await page.fill("#uaip-sm-current-password", "850505081234");
-  await page.fill("#uaip-sm-new-password", "850505-08-1234");
-  await page.fill("#uaip-sm-confirm-password", "850505-08-1234");
+  await page.fill("#uaip-sm-current-password", "840404041234");
+  await page.fill("#uaip-sm-new-password", "840404-04-1234");
+  await page.fill("#uaip-sm-confirm-password", "840404-04-1234");
   await Promise.all([page.waitForNavigation(), page.click('form button[type="submit"]')]);
   check("IC as new password refused", (await page.getAttribute("#uaip-sm-new-password", "aria-invalid")) === "true");
 
-  await page.fill("#uaip-sm-current-password", "850505081234");
+  await page.fill("#uaip-sm-current-password", "840404041234");
   await page.fill("#uaip-sm-new-password", "Kata-Laluan-2026");
   await page.fill("#uaip-sm-confirm-password", "Kata-Laluan-2026");
   await Promise.all([page.waitForNavigation(), page.click('form button[type="submit"]')]);
@@ -131,7 +131,7 @@ const text = async (page, sel) => ((await page.locator(sel).first().textContent(
     wp(`$m = Uaip_Sm_Members::find_by_member_no( 'BT-P-1' ); echo wp_json_encode( array( $m['status'], $m['values']['ic_number'], $m['values']['outstanding_fees'], $m['values']['phone'] ) );`),
   );
   check("phone changed", after[3] === "019-876 5432", JSON.stringify(after));
-  check("status, IC and fees not changeable", after[0] === "active" && after[1] === "850505-08-1234" && after[2] === "120.00", JSON.stringify(after));
+  check("status, IC and fees not changeable", after[0] === "active" && after[1] === "840404-04-1234" && after[2] === "120.00", JSON.stringify(after));
   await page.screenshot({ path: `${shots}/sm-portal-details.png`, fullPage: true });
 
   // Logout lands back on the portal.
@@ -172,7 +172,7 @@ const text = async (page, sel) => ((await page.locator(sel).first().textContent(
 {
   const { ctx, page } = await newPage();
   await page.goto(portalUrl);
-  await portalLogin(page, "BT-P-1", "850505081234");
+  await portalLogin(page, "BT-P-1", "840404041234");
   check("after reset: first password works and must be changed", (await page.locator('input[name="new_password"]').count()) === 1);
   await ctx.close();
 }

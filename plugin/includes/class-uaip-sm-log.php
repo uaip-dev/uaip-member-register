@@ -131,6 +131,9 @@ final class Uaip_Sm_Log {
 				return sprintf( __( 'Certificate downloaded: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
 			case 'certificate_notified':
 				return __( 'Emailed that a certificate is ready', 'uaip-simple-membership' );
+			case 'primary_contact_set':
+				/* translators: %s: staff login ID. */
+				return sprintf( __( 'Primary contact set to %s', 'uaip-simple-membership' ), isset( $d['member_no'] ) ? $d['member_no'] : '' );
 			case 'password_link_sent':
 				return __( 'Set-password link emailed', 'uaip-simple-membership' );
 		}

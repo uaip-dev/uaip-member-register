@@ -75,7 +75,13 @@ final class Uaip_Sm_Exporter {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming the download.
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
-		fputcsv( $out, array_map( array( 'Uaip_Sm_Csv', 'safe_cell' ), array_map( array( 'Uaip_Sm_Fields', 'label' ), $fields ) ), ',', '"', '' );
+		$headers = array_map( array( 'Uaip_Sm_Fields', 'label' ), $fields );
+		$company = Uaip_Sm_Types::has_company();
+		if ( $company ) {
+			// Staff logins name their company, so the file can be imported again.
+			$headers[] = __( 'Company membership ID', 'uaip-simple-membership' );
+		}
+		fputcsv( $out, array_map( array( 'Uaip_Sm_Csv', 'safe_cell' ), $headers ), ',', '"', '' );
 
 		$count = 0;
 		if ( ! $template ) {
@@ -99,6 +105,10 @@ final class Uaip_Sm_Exporter {
 							$value = Uaip_Sm_Types::label( $value );
 						}
 						$row[] = Uaip_Sm_Csv::safe_cell( $value );
+					}
+					if ( $company ) {
+						$parent = $member['parent_id'] ? Uaip_Sm_Members::parent_of( $member ) : null;
+						$row[]  = $parent ? Uaip_Sm_Csv::safe_cell( (string) $parent['member_no'] ) : '';
 					}
 					fputcsv( $out, $row, ',', '"', '' );
 					++$count;

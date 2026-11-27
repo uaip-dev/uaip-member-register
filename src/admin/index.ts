@@ -9,9 +9,20 @@ const isNew = (document.querySelector<HTMLInputElement>('input[name="member_id"]
 function applyType(): void {
   if (!typeSelect) return;
   const type = typeSelect.value;
+  let companyTypes: string[] = [];
+  try {
+    companyTypes = JSON.parse(typeSelect.dataset.companyTypes || "[]");
+  } catch {
+    companyTypes = [];
+  }
+  // A company record keeps company fields only; staff personal fields live on staff logins.
+  const isCompany = isNew && companyTypes.includes(type);
   document.querySelectorAll<HTMLElement>(".uaip-sm-member-form [data-types]").forEach((node) => {
     const types = (node.dataset.types || "").split(" ").filter(Boolean);
-    node.hidden = types.length > 0 && !types.includes(type);
+    node.hidden = (types.length > 0 && !types.includes(type)) || (isCompany && node.dataset.scope === "person");
+  });
+  document.querySelectorAll<HTMLElement>("[data-hide-company]").forEach((node) => {
+    node.hidden = isCompany;
   });
   updateSuggestion();
 }

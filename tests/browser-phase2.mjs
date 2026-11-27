@@ -87,6 +87,12 @@ if (!(await page.locator('input[type=hidden][value="individual"]').count())) {
   check("type saved", (await page.locator(".notice-success").count()) === 1);
 }
 check("type listed", (await page.locator('input[type=hidden][value="individual"]').count()) === 1);
+// Other tests may have saved the type without its number pattern: put it back.
+const indRow = page.locator("tr", { has: page.locator('input[type=hidden][value="individual"]') });
+if ((await indRow.locator('input[name$="[pattern]"]').inputValue()) !== "BT-I-{####}") {
+  await indRow.locator('input[name$="[pattern]"]').fill("BT-I-{####}");
+  await Promise.all([page.waitForNavigation(), page.click("#submit")]);
+}
 
 // --- Add member ------------------------------------------------------------------------
 await page.goto(`${BASE}/wp-admin/admin.php?page=uaip-sm-member`);

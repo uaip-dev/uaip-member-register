@@ -35,6 +35,12 @@ final class Uaip_Sm_Fields {
 
 	const VISIBILITY = array( 'admin', 'member_view', 'member_edit' );
 
+	/**
+	 * Where a custom field lives in company memberships: on each staff person, on the company
+	 * record (all staff see it), or on the company record seen only by the primary contact.
+	 */
+	const SCOPES = array( 'person', 'company', 'company_primary' );
+
 	/** Member statuses that are stored. "expired" is never stored: it comes from valid_until. */
 	const STATUSES = array( 'active', 'pending', 'suspended' );
 
@@ -107,6 +113,7 @@ final class Uaip_Sm_Fields {
 			'searchable' => false,
 			'list'       => true,
 			'format'     => '',
+			'scope'      => 'person',
 		);
 		return array(
 			'member_no'   => array_merge(
@@ -269,6 +276,28 @@ final class Uaip_Sm_Fields {
 	 */
 	public static function applies_to( $field, $type ) {
 		return array() === $field['types'] || in_array( (string) $type, $field['types'], true );
+	}
+
+	/**
+	 * Whether a field belongs on a kind of record: "normal" (personal memberships: every
+	 * field), "company" (the company record: core fields and company fields) or "staff" (a
+	 * staff login: personal fields, without the type and dates it takes from the company).
+	 *
+	 * @param array<string,mixed> $field Definition.
+	 * @param string              $role  normal, company or staff.
+	 * @return bool
+	 */
+	public static function for_record( $field, $role ) {
+		if ( 'company' === $role ) {
+			return ! empty( $field['core'] ) || 'person' !== $field['scope'];
+		}
+		if ( 'staff' === $role ) {
+			if ( in_array( $field['key'], array( 'type', 'valid_until', 'joined_on' ), true ) ) {
+				return false;
+			}
+			return ! empty( $field['core'] ) || 'person' === $field['scope'];
+		}
+		return true;
 	}
 
 	/**
@@ -465,6 +494,7 @@ final class Uaip_Sm_Fields {
 				'searchable' => false,
 				'list'       => false,
 				'format'     => '',
+				'scope'      => 'person',
 			);
 
 			// Core labels equal to the translated default are stored empty, so they follow the
@@ -503,6 +533,9 @@ final class Uaip_Sm_Fields {
 					/* translators: %s: field label. */
 					$errors[] = sprintf( __( 'Field "%s" needs at least one choice.', 'uaip-simple-membership' ), $field['label'] );
 				}
+
+				$scope          = isset( $item['scope'] ) ? (string) $item['scope'] : 'person';
+				$field['scope'] = in_array( $scope, self::SCOPES, true ) ? $scope : 'person';
 
 				$format          = isset( $item['format'] ) ? (string) $item['format'] : '';
 				$field['format'] = ( 'id_number' === $field['type'] && 'mykad' === $format ) ? 'mykad' : '';
@@ -790,6 +823,7 @@ final class Uaip_Sm_Fields {
 					'searchable' => false,
 					'list'       => false,
 					'format'     => '',
+					'scope'      => 'person',
 				),
 				$extra
 			);
@@ -809,8 +843,24 @@ final class Uaip_Sm_Fields {
 			$f( 'phone', __( 'Phone number', 'uaip-simple-membership' ), 'phone', array( 'visibility' => 'member_edit' ) ),
 			$f( 'certification_no', __( 'Certification number', 'uaip-simple-membership' ), 'text', array( 'searchable' => true ) ),
 			$f( 'certification_start', __( 'Certification start date', 'uaip-simple-membership' ), 'date' ),
-			$f( 'invoice_no', __( 'Invoice number', 'uaip-simple-membership' ), 'text', array( 'searchable' => true ) ),
-			$f( 'outstanding_fees', __( 'Outstanding fees', 'uaip-simple-membership' ), 'money', array( 'list' => true ) ),
+			$f(
+				'invoice_no',
+				__( 'Invoice number', 'uaip-simple-membership' ),
+				'text',
+				array(
+					'searchable' => true,
+					'scope'      => 'company_primary',
+				)
+			),
+			$f(
+				'outstanding_fees',
+				__( 'Outstanding fees', 'uaip-simple-membership' ),
+				'money',
+				array(
+					'list'  => true,
+					'scope' => 'company_primary',
+				)
+			),
 			$f( 'ceu_points', __( 'CEU points', 'uaip-simple-membership' ), 'number', array( 'list' => true ) ),
 		);
 	}

@@ -88,6 +88,9 @@
   .uaip-sm-editor-field { grid-template-columns: 1fr; }
 }
 
+.uaip-sm-row-note { color: #50575e; font-size: 12px; }
+.uaip-sm-side label.uaip-sm-inline { display: inline; font-weight: 400; }
+
 /* Certificates. */
 .uaip-sm-certificates { margin-top: 1.5rem; max-width: 70rem; }
 .uaip-sm-certificates .postbox-header h2 { margin: 0; padding: 0.6rem 0.75rem; font-size: 14px; }

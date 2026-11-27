@@ -18,6 +18,7 @@ interface Field {
   searchable: boolean;
   list: boolean;
   format: string;
+  scope?: "person" | "company" | "company_primary";
   core?: boolean;
 }
 
@@ -33,7 +34,7 @@ interface Boot {
   fields: Field[];
   counts: Record<string, number>;
   fieldTypes: Record<string, string>;
-  membershipTypes: { key: string; label: string }[];
+  membershipTypes: { key: string; label: string; company: boolean }[];
   preset: Field[];
   i18n: Record<string, string>;
 }
@@ -104,6 +105,7 @@ function start(root: HTMLElement, boot: Boot): void {
         searchable: false,
         list: false,
         format: "",
+        scope: "person",
       },
       originalKey: "",
       keyTouched: false,
@@ -290,6 +292,22 @@ function start(root: HTMLElement, boot: Boot): void {
       wrap.append(rowOf(t("flags"), flags, ""));
     }
 
+    if (!core && f.type !== "heading" && boot.membershipTypes.some((mt) => mt.company)) {
+      const scopes = el("fieldset");
+      scopes.append(el("legend", { className: "screen-reader-text", textContent: t("scope") }));
+      for (const sc of ["person", "company", "company_primary"] as const) {
+        const radio = el("input", { type: "radio", name: "uaip-sm-f-scope", value: sc, checked: (f.scope ?? "person") === sc });
+        radio.addEventListener("change", () => {
+          f.scope = sc;
+          dirty = true;
+        });
+        const l = el("label");
+        l.append(radio, " " + t("scope_" + sc));
+        scopes.append(l, el("br"));
+      }
+      wrap.append(rowOf(t("scope"), scopes, ""));
+    }
+
     if (!core && boot.membershipTypes.length > 1) {
       const types = el("fieldset");
       types.append(el("legend", { className: "screen-reader-text", textContent: t("appliesTo") }));
@@ -385,6 +403,7 @@ function start(root: HTMLElement, boot: Boot): void {
       if (f.sensitive) flags.push(t("sensitive"));
       if (f.searchable) flags.push(t("searchable"));
       if (f.list) flags.push(t("inList"));
+      if (f.scope && f.scope !== "person" && boot.membershipTypes.some((mt) => mt.company)) flags.push(t("scopeShort_" + f.scope));
 
       const actions = el("td", { className: "uaip-sm-actions" });
       const edit = el("button", { type: "button", className: "button-link", textContent: open === i ? t("close") : t("edit") });

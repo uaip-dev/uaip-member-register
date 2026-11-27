@@ -351,6 +351,13 @@ final class Uaip_Sm_Members_Page {
 							<li>
 								<input type="hidden" name="member[]" value="<?php echo (int) $m['id']; ?>">
 								<strong><?php echo esc_html( $m['member_no'] ); ?></strong> <?php echo esc_html( Uaip_Sm_Members::value( $m, 'name' ) ); ?>
+								<?php
+								$n_staff = count( Uaip_Sm_Members::staff_of( (int) $m['id'] ) );
+								if ( $n_staff ) {
+									/* translators: %d: number of staff logins. */
+									echo ' ' . esc_html( sprintf( _n( '(and its %d staff login)', '(and its %d staff logins)', $n_staff, 'uaip-simple-membership' ), $n_staff ) );
+								}
+								?>
 							</li>
 						<?php endforeach; ?>
 					</ul>
@@ -382,6 +389,17 @@ final class Uaip_Sm_Members_Page {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to change members.', 'uaip-simple-membership' ), 403 );
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked inside.
+		if ( ! empty( $_POST['uaip_sm_staff_primary'] ) && ! empty( $_POST['member_id'] ) ) {
+			check_admin_referer( 'uaip_sm_staff' );
+			$company = absint( $_POST['member_id'] );
+			$staff   = Uaip_Sm_Members::get( absint( $_POST['uaip_sm_staff_primary'] ) );
+			if ( $staff && (int) $staff['parent_id'] === $company ) {
+				Uaip_Sm_Members::set_primary( (int) $staff['id'] );
+			}
+			wp_safe_redirect( add_query_arg( 'uaip_sm_msg', 'primary', self::edit_url( $company ) ) . '#uaip-sm-staff' );
+			exit;
+		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- files_action() checks its own nonce.
 		if ( ! empty( $_POST['uaip_sm_files_action'] ) && ! empty( $_POST['member_id'] ) ) {
 			$this->files_action( absint( $_POST['member_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -406,8 +424,9 @@ final class Uaip_Sm_Members_Page {
 
 		$opts = array();
 		if ( ! $id ) {
-			$password         = isset( $_POST['first_password'] ) ? sanitize_key( wp_unslash( $_POST['first_password'] ) ) : 'none';
-			$opts['password'] = in_array( $password, Uaip_Sm_Members::PASSWORD_CHOICES, true ) ? $password : 'none';
+			$password          = isset( $_POST['first_password'] ) ? sanitize_key( wp_unslash( $_POST['first_password'] ) ) : 'none';
+			$opts['password']  = in_array( $password, Uaip_Sm_Members::PASSWORD_CHOICES, true ) ? $password : 'none';
+			$opts['parent_id'] = isset( $_POST['parent_id'] ) ? absint( $_POST['parent_id'] ) : 0;
 			// A new member without an end date gets the type's default validity.
 			if ( empty( $input['valid_until'] ) && isset( $input['type'] ) ) {
 				$from                 = Uaip_Sm_Fields::parse_date( isset( $input['joined_on'] ) ? $input['joined_on'] : '' );
@@ -422,6 +441,10 @@ final class Uaip_Sm_Members_Page {
 			$this->errors = isset( $data['errors'] ) ? (array) $data['errors'] : array( '_' => $result->get_error_message() );
 			$this->posted = $input;
 			return;
+		}
+		$saved = Uaip_Sm_Members::get( (int) $result );
+		if ( $saved && $saved['parent_id'] && ! empty( $_POST['uaip_sm_primary'] ) && ! $saved['is_primary'] ) {
+			Uaip_Sm_Members::set_primary( (int) $saved['id'] );
 		}
 		wp_safe_redirect( add_query_arg( 'uaip_sm_msg', $id ? 'updated' : 'created', self::edit_url( (int) $result ) ) );
 		exit;
@@ -478,13 +501,24 @@ final class Uaip_Sm_Members_Page {
 		if ( ! $member && ! $can_edit ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to add members.', 'uaip-simple-membership' ) );
 		}
+		// The company of a staff login (existing, or the one a new staff login is added to).
+		// phpcs:ignore WordPress.Security.NonceVerification -- only selects the company to show.
+		$company_id = $member ? (int) $member['parent_id'] : ( isset( $_REQUEST['company'] ) ? absint( $_REQUEST['company'] ) : ( isset( $_POST['parent_id'] ) ? absint( $_POST['parent_id'] ) : 0 ) );
+		$company    = $company_id ? Uaip_Sm_Members::get( $company_id ) : null;
+		if ( $company && ( $company['parent_id'] || ! Uaip_Sm_Types::is_company( (string) $company['type'] ) ) ) {
+			$company = null;
+		}
+		$role = $member ? Uaip_Sm_Members::role_of( $member ) : ( $company ? 'staff' : '' );
 
-		$value = function ( $key ) use ( $member ) {
+		$value = function ( $key ) use ( $member, $company ) {
 			if ( null !== $this->posted ) {
 				return isset( $this->posted[ $key ] ) ? (string) $this->posted[ $key ] : '';
 			}
 			if ( $member ) {
 				return Uaip_Sm_Members::value( $member, $key );
+			}
+			if ( $company && 'member_no' === $key ) {
+				return Uaip_Sm_Members::next_staff_number( $company );
 			}
 			if ( 'joined_on' === $key ) {
 				return current_time( 'Y-m-d' );
@@ -494,7 +528,7 @@ final class Uaip_Sm_Members_Page {
 			}
 			return '';
 		};
-		$type_now = $value( 'type' );
+		$type_now = $company ? (string) $company['type'] : $value( 'type' );
 		$types    = Uaip_Sm_Types::all();
 		if ( '' === $type_now && array() !== $types ) {
 			$type_now = $types[0]['key'];
@@ -502,7 +536,10 @@ final class Uaip_Sm_Members_Page {
 		$title = $member
 			/* translators: %s: membership ID. */
 			? sprintf( $can_edit ? __( 'Edit Member %s', 'uaip-simple-membership' ) : __( 'Member %s', 'uaip-simple-membership' ), $member['member_no'] )
-			: __( 'Add Member', 'uaip-simple-membership' );
+			: ( $company
+				/* translators: %s: company name. */
+				? sprintf( __( 'Add Staff Login to %s', 'uaip-simple-membership' ), Uaip_Sm_Members::value( $company, 'name' ) )
+				: __( 'Add Member', 'uaip-simple-membership' ) );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$msg = isset( $_GET['uaip_sm_msg'] ) ? sanitize_key( wp_unslash( $_GET['uaip_sm_msg'] ) ) : '';
 		?>
@@ -526,6 +563,8 @@ final class Uaip_Sm_Members_Page {
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate added. The member can download it in the portal.', 'uaip-simple-membership' ); ?></p></div>
 			<?php elseif ( 'cert_added_notified' === $msg ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate added, and the member was emailed.', 'uaip-simple-membership' ); ?></p></div>
+			<?php elseif ( 'primary' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Primary contact changed.', 'uaip-simple-membership' ); ?></p></div>
 			<?php elseif ( 'cert_deleted' === $msg ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate deleted.', 'uaip-simple-membership' ); ?></p></div>
 			<?php endif; ?>
@@ -549,16 +588,23 @@ final class Uaip_Sm_Members_Page {
 			<form method="post" action="<?php echo esc_url( $member ? self::edit_url( (int) $member['id'] ) : self::edit_url() ); ?>" novalidate>
 				<?php wp_nonce_field( self::SAVE_NONCE ); ?>
 				<input type="hidden" name="member_id" value="<?php echo $member ? (int) $member['id'] : 0; ?>">
+				<?php if ( ! $member && $company ) : ?>
+					<input type="hidden" name="parent_id" value="<?php echo (int) $company['id']; ?>">
+				<?php endif; ?>
 				<fieldset <?php disabled( ! $can_edit ); ?> class="uaip-sm-member-form">
 				<div id="poststuff">
 					<div id="post-body" class="metabox-holder columns-2">
 						<div id="post-body-content">
-							<?php $this->render_main_fields( $value, $type_now, ! $can_edit ); ?>
+							<?php $this->render_main_fields( $value, $type_now, ! $can_edit, $role ); ?>
 						</div>
 						<div id="postbox-container-1" class="postbox-container">
 							<?php
-							$this->render_membership_box( $member, $value, $type_now, $types, $can_edit );
-							$this->render_account_box( $member, $can_edit );
+							if ( 'staff' === $role ) {
+								$this->render_staff_box( $member, $company, $value, $can_edit );
+							} else {
+								$this->render_membership_box( $member, $value, $type_now, $types, $can_edit );
+							}
+							$this->render_account_box( $member, $can_edit, $role );
 							if ( $member ) {
 								$this->render_activity_box( $member );
 							}
@@ -569,10 +615,119 @@ final class Uaip_Sm_Members_Page {
 				</fieldset>
 			</form>
 			<?php
+			if ( $member && 'company' === $role ) {
+				$this->render_staff_panel( $member, $can_edit );
+			}
 			if ( $member ) {
 				$this->render_certificates( $member, $can_edit );
 			}
 			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Side box of a staff login: its company, its own status and the primary contact flag.
+	 *
+	 * @param array<string,mixed>|null $member   Staff record, null when adding.
+	 * @param array<string,mixed>      $company  Company record.
+	 * @param callable                 $value    Value getter.
+	 * @param bool                     $can_edit Whether the user may save.
+	 */
+	private function render_staff_box( $member, $company, $value, $can_edit ) {
+		$labels = Uaip_Sm_Fields::status_labels();
+		?>
+		<div class="postbox">
+			<div class="postbox-header"><h2><?php esc_html_e( 'Staff login', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="inside uaip-sm-side">
+				<p>
+					<?php esc_html_e( 'Company', 'uaip-simple-membership' ); ?>:
+					<a href="<?php echo esc_url( self::edit_url( (int) $company['id'] ) ); ?>"><?php echo esc_html( Uaip_Sm_Members::value( $company, 'name' ) . ' (' . $company['member_no'] . ')' ); ?></a>
+				</p>
+				<?php if ( $member ) : ?>
+					<?php $status = Uaip_Sm_Members::status( $member ); ?>
+					<p><span class="uaip-sm-status is-<?php echo esc_attr( $status ); ?>"><?php echo esc_html( $labels[ $status ] ); ?></span></p>
+				<?php endif; ?>
+				<p class="description"><?php esc_html_e( 'Type and validity come from the company.', 'uaip-simple-membership' ); ?></p>
+				<p>
+					<label for="uaip-sm-status"><?php esc_html_e( 'This login', 'uaip-simple-membership' ); ?></label>
+					<select id="uaip-sm-status" name="uaip_sm[status]" class="widefat">
+						<?php foreach ( Uaip_Sm_Fields::STATUSES as $s ) : ?>
+							<option value="<?php echo esc_attr( $s ); ?>" <?php selected( $value( 'status' ), $s ); ?>><?php echo esc_html( $labels[ $s ] ); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</p>
+				<p>
+					<label class="uaip-sm-inline"><input type="checkbox" name="uaip_sm_primary" value="1" <?php checked( $member && $member['is_primary'] ); ?> <?php disabled( $member && $member['is_primary'] ); ?>> <?php esc_html_e( 'Primary contact (sees fees and invoices)', 'uaip-simple-membership' ); ?></label>
+				</p>
+			</div>
+			<?php if ( $can_edit ) : ?>
+				<div class="uaip-sm-side-actions">
+					<?php if ( $member ) : ?>
+						<a class="submitdelete" href="<?php echo esc_url( self::delete_url( array( (int) $member['id'] ) ) ); ?>"><?php esc_html_e( 'Delete', 'uaip-simple-membership' ); ?></a>
+					<?php endif; ?>
+					<?php submit_button( $member ? __( 'Save staff login', 'uaip-simple-membership' ) : __( 'Add staff login', 'uaip-simple-membership' ), 'primary', 'submit', false ); ?>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Staff logins of a company record.
+	 *
+	 * @param array<string,mixed> $company  Company record.
+	 * @param bool                $can_edit Whether the user may change them.
+	 */
+	private function render_staff_panel( $company, $can_edit ) {
+		$staff  = Uaip_Sm_Members::staff_of( (int) $company['id'] );
+		$labels = Uaip_Sm_Fields::status_labels();
+		?>
+		<div class="postbox uaip-sm-certificates" id="uaip-sm-staff">
+			<div class="postbox-header"><h2><?php esc_html_e( 'Staff logins', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="inside">
+				<p class="description"><?php esc_html_e( 'Each staff person logs in with their own login ID and password and sees this company’s membership. Only the primary contact sees fields marked "primary contact only", such as fees.', 'uaip-simple-membership' ); ?></p>
+				<?php if ( array() === $staff ) : ?>
+					<p><?php esc_html_e( 'No staff logins yet.', 'uaip-simple-membership' ); ?></p>
+				<?php else : ?>
+					<form method="post" action="<?php echo esc_url( self::edit_url( (int) $company['id'] ) ); ?>">
+						<?php wp_nonce_field( 'uaip_sm_staff' ); ?>
+						<input type="hidden" name="member_id" value="<?php echo (int) $company['id']; ?>">
+						<table class="widefat striped">
+							<thead>
+								<tr>
+									<th scope="col"><?php esc_html_e( 'Login ID', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Name', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Email', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Status', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Primary contact', 'uaip-simple-membership' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $staff as $person ) : ?>
+									<?php $st = Uaip_Sm_Members::status( $person ); ?>
+									<tr>
+										<td><a href="<?php echo esc_url( self::edit_url( (int) $person['id'] ) ); ?>"><?php echo esc_html( $person['member_no'] ); ?></a></td>
+										<td><?php echo esc_html( Uaip_Sm_Members::value( $person, 'name' ) ); ?></td>
+										<td><?php echo esc_html( Uaip_Sm_Members::value( $person, 'email' ) ); ?></td>
+										<td><span class="uaip-sm-status is-<?php echo esc_attr( $st ); ?>"><?php echo esc_html( $labels[ $st ] ); ?></span></td>
+										<td>
+											<?php if ( $person['is_primary'] ) : ?>
+												<strong><?php esc_html_e( 'Yes', 'uaip-simple-membership' ); ?></strong>
+											<?php elseif ( $can_edit ) : ?>
+												<button type="submit" class="button-link" name="uaip_sm_staff_primary" value="<?php echo (int) $person['id']; ?>"><?php esc_html_e( 'Make primary contact', 'uaip-simple-membership' ); ?><span class="screen-reader-text"> <?php echo esc_html( $person['member_no'] ); ?></span></button>
+											<?php endif; ?>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</form>
+				<?php endif; ?>
+				<?php if ( $can_edit ) : ?>
+					<p><a class="button" href="<?php echo esc_url( add_query_arg( 'company', (int) $company['id'], self::edit_url() ) ); ?>"><?php esc_html_e( 'Add staff login', 'uaip-simple-membership' ); ?></a></p>
+				<?php endif; ?>
+			</div>
 		</div>
 		<?php
 	}
@@ -709,14 +864,19 @@ final class Uaip_Sm_Members_Page {
 	 * @param callable $value    Value getter.
 	 * @param string   $type_now Selected membership type.
 	 * @param bool     $masked   Mask sensitive values (read-only viewers).
+	 * @param string   $role     staff, company or normal; '' for a new member (the script
+	 *                           hides personal fields when a company type is chosen).
 	 */
-	private function render_main_fields( $value, $type_now, $masked ) {
+	private function render_main_fields( $value, $type_now, $masked, $role = '' ) {
 		$open = false;
 		foreach ( Uaip_Sm_Fields::all() as $field ) {
 			if ( Uaip_Sm_Fields::is_column( $field ) && 'member_no' !== $field['key'] ) {
 				continue;
 			}
-			$types = implode( ' ', $field['types'] );
+			if ( '' !== $role && ! Uaip_Sm_Fields::for_record( $field, $role ) ) {
+				continue;
+			}
+			$types = implode( ' ', 'staff' === $role ? array() : $field['types'] );
 			$shown = Uaip_Sm_Fields::applies_to( $field, $type_now );
 			if ( 'heading' === $field['type'] ) {
 				if ( $open ) {
@@ -735,7 +895,12 @@ final class Uaip_Sm_Members_Page {
 				echo '<table class="form-table" role="presentation"><tbody>';
 				$open = true;
 			}
-			printf( '<tr data-types="%1$s"%2$s>', esc_attr( $types ), $shown ? '' : ' hidden' );
+			printf(
+				'<tr data-types="%1$s"%2$s%3$s>',
+				esc_attr( $types ),
+				empty( $field['core'] ) ? ' data-scope="' . esc_attr( $field['scope'] ) . '"' : '',
+				$shown ? '' : ' hidden'
+			);
 			echo '<th scope="row">';
 			if ( 'checkbox' !== $field['type'] ) {
 				printf( '<label for="uaip-sm-%1$s">%2$s</label>', esc_attr( $field['key'] ), esc_html( Uaip_Sm_Fields::label( $field ) ) );
@@ -881,7 +1046,15 @@ final class Uaip_Sm_Members_Page {
 				<?php endif; ?>
 				<p>
 					<label for="uaip-sm-type"><?php echo esc_html( Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'type' ) ) ); ?></label>
-					<select id="uaip-sm-type" name="uaip_sm[type]" class="widefat" data-suggest="<?php echo esc_attr( (string) wp_json_encode( (object) $suggest ) ); ?>">
+					<?php
+					$company_types = array();
+					foreach ( $types as $t ) {
+						if ( ! empty( $t['company'] ) ) {
+							$company_types[] = $t['key'];
+						}
+					}
+					?>
+					<select id="uaip-sm-type" name="uaip_sm[type]" class="widefat" data-suggest="<?php echo esc_attr( (string) wp_json_encode( (object) $suggest ) ); ?>" data-company-types="<?php echo esc_attr( (string) wp_json_encode( $company_types ) ); ?>">
 						<?php foreach ( $types as $t ) : ?>
 							<option value="<?php echo esc_attr( $t['key'] ); ?>" <?php selected( $type_now, $t['key'] ); ?>><?php echo esc_html( Uaip_Sm_Types::label( $t['key'] ) ); ?></option>
 						<?php endforeach; ?>
@@ -934,10 +1107,17 @@ final class Uaip_Sm_Members_Page {
 	 *
 	 * @param array<string,mixed>|null $member   Member, null when adding.
 	 * @param bool                     $can_edit Whether the user may save.
+	 * @param string                   $role     staff, company, normal or '' (new member).
 	 */
-	private function render_account_box( $member, $can_edit ) {
+	private function render_account_box( $member, $can_edit, $role = '' ) {
+		if ( 'company' === $role ) {
+			echo '<div class="postbox"><div class="postbox-header"><h2>' . esc_html__( 'Login', 'uaip-simple-membership' ) . '</h2></div><div class="inside uaip-sm-side"><p>'
+				. esc_html__( 'A company has no login of its own. Its staff log in with their own staff logins (below).', 'uaip-simple-membership' )
+				. '</p></div></div>';
+			return;
+		}
 		?>
-		<div class="postbox">
+		<div class="postbox" <?php echo ! $member && '' === $role ? 'data-hide-company' : ''; ?>>
 			<div class="postbox-header"><h2><?php esc_html_e( 'Login', 'uaip-simple-membership' ); ?></h2></div>
 			<div class="inside uaip-sm-side">
 				<?php

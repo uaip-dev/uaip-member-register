@@ -260,7 +260,11 @@ final class Uaip_Sm_Files {
 			return true;
 		}
 		$member = Uaip_Sm_Members::find_by_user( $user->ID );
-		return $member && (int) $member['id'] === (int) $file['member_id'] && ! $member['must_change_password'] && self::member_may_download( $member );
+		if ( ! $member || $member['must_change_password'] || ! self::member_may_download( $member ) ) {
+			return false;
+		}
+		// Their own files, and a staff login also its company's.
+		return (int) $member['id'] === (int) $file['member_id'] || ( $member['parent_id'] && (int) $member['parent_id'] === (int) $file['member_id'] );
 	}
 
 	/**
