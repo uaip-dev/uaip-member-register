@@ -1,4 +1,7 @@
 /* Membership admin screens. */
+/* WordPress button styles set display, which would override the hidden attribute. */
+.uaip-sm-wrap [hidden] { display: none !important; }
+
 .uaip-sm-card {
   max-width: 48rem;
   margin-top: 1rem;
@@ -84,6 +87,18 @@
 @media (max-width: 782px) {
   .uaip-sm-editor-field { grid-template-columns: 1fr; }
 }
+
+/* Certificates. */
+.uaip-sm-certificates { margin-top: 1.5rem; max-width: 70rem; }
+.uaip-sm-certificates .postbox-header h2 { margin: 0; padding: 0.6rem 0.75rem; font-size: 14px; }
+.uaip-sm-certificates .uaip-sm-actions { white-space: nowrap; }
+.uaip-sm-upload { margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid #dcdcde; }
+.uaip-sm-upload label { display: block; margin-bottom: 0.2rem; font-weight: 600; }
+.uaip-sm-upload label:has(input[type="checkbox"]) { display: inline; font-weight: 400; }
+.uaip-sm-upload-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0 1rem; max-width: 64rem; }
+.uaip-sm-upload-grid input,
+.uaip-sm-upload-grid select { box-sizing: border-box; width: 100%; max-width: 100%; }
+.uaip-sm-zip-table td.is-unmatched { color: #b32d2e; }
 
 /* Import / export. */
 .uaip-sm-card h2 { margin-top: 0.3em; }

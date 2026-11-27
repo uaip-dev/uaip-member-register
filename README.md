@@ -48,6 +48,7 @@ docker compose run --rm -T cli wp eval-file /uaip-tests/install-test.php   # tab
 docker compose run --rm -T cli wp eval-file /uaip-tests/members-test.php   # fields, types, members, user sync
 docker compose run --rm -T cli wp eval-file /uaip-tests/portal-test.php    # login, lockout, passwords, portal
 docker compose run --rm -T cli wp eval-file /uaip-tests/import-test.php    # CSV import and export
+docker compose run --rm -T cli wp eval-file /uaip-tests/cert-test.php      # certificates and bulk ZIP
 ```
 
 `tests/install-test.php` drops and re-creates the plugin's tables, so member records on the

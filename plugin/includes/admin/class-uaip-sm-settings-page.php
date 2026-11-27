@@ -284,6 +284,10 @@ final class Uaip_Sm_Settings_Page {
 		$this->checkbox( 'portal_details', __( 'My details: the fields shown to members, and the ones they may change', 'uaip-simple-membership' ) );
 		echo '<br>';
 		$this->checkbox( 'portal_password', __( 'Password: members change their own password', 'uaip-simple-membership' ) );
+		echo '<br>';
+		$this->checkbox( 'portal_certificates', __( 'Certificates: members download their certificates', 'uaip-simple-membership' ) );
+		echo '<br>';
+		$this->checkbox( 'cert_hide_expired', __( 'Only while the membership is active (hide certificates when expired, suspended or pending)', 'uaip-simple-membership' ) );
 		echo '</fieldset>';
 	}
 

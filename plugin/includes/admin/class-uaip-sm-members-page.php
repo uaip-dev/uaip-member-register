@@ -382,6 +382,11 @@ final class Uaip_Sm_Members_Page {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to change members.', 'uaip-simple-membership' ), 403 );
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- files_action() checks its own nonce.
+		if ( ! empty( $_POST['uaip_sm_files_action'] ) && ! empty( $_POST['member_id'] ) ) {
+			$this->files_action( absint( $_POST['member_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			return;
+		}
 		check_admin_referer( self::SAVE_NONCE );
 		$id = isset( $_POST['member_id'] ) ? (int) $_POST['member_id'] : 0;
 
@@ -517,6 +522,12 @@ final class Uaip_Sm_Members_Page {
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'A set-password link was emailed to the member.', 'uaip-simple-membership' ); ?></p></div>
 			<?php elseif ( 'unlocked' === $msg ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The member can try to log in again.', 'uaip-simple-membership' ); ?></p></div>
+			<?php elseif ( 'cert_added' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate added. The member can download it in the portal.', 'uaip-simple-membership' ); ?></p></div>
+			<?php elseif ( 'cert_added_notified' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate added, and the member was emailed.', 'uaip-simple-membership' ); ?></p></div>
+			<?php elseif ( 'cert_deleted' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate deleted.', 'uaip-simple-membership' ); ?></p></div>
 			<?php endif; ?>
 			<?php if ( array() !== $this->errors ) : ?>
 				<div class="notice notice-error" id="uaip-sm-errors" tabindex="-1">
@@ -557,8 +568,139 @@ final class Uaip_Sm_Members_Page {
 				</div>
 				</fieldset>
 			</form>
+			<?php
+			if ( $member ) {
+				$this->render_certificates( $member, $can_edit );
+			}
+			?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Certificates of a member: list, delete and upload (a form of its own, below the
+	 * member form, so uploading never submits unsaved member changes).
+	 *
+	 * @param array<string,mixed> $member   Member.
+	 * @param bool                $can_edit Whether the user may change files.
+	 */
+	private function render_certificates( $member, $can_edit ) {
+		$files = Uaip_Sm_Files::for_member( (int) $member['id'] );
+		$date  = Uaip_Sm_Fields::get( 'valid_until' );
+		?>
+		<div class="postbox uaip-sm-certificates" id="uaip-sm-certificates">
+			<div class="postbox-header"><h2><?php esc_html_e( 'Certificates', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="inside">
+				<?php if ( isset( $this->errors['_files'] ) ) : ?>
+					<div class="notice notice-error inline"><p><?php echo esc_html( $this->errors['_files'] ); ?></p></div>
+				<?php endif; ?>
+				<?php if ( array() === $files ) : ?>
+					<p><?php esc_html_e( 'No certificates yet.', 'uaip-simple-membership' ); ?></p>
+				<?php else : ?>
+					<form method="post" action="<?php echo esc_url( self::edit_url( (int) $member['id'] ) ); ?>">
+						<?php wp_nonce_field( 'uaip_sm_files' ); ?>
+						<input type="hidden" name="member_id" value="<?php echo (int) $member['id']; ?>">
+						<input type="hidden" name="uaip_sm_files_action" value="delete">
+						<table class="widefat striped">
+							<thead>
+								<tr>
+									<th scope="col"><?php esc_html_e( 'Title', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Certificate no.', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Issued', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Valid until', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'File', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'uaip-simple-membership' ); ?></span></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $files as $file ) : ?>
+									<tr>
+										<td><?php echo esc_html( $file['title'] ); ?></td>
+										<td><?php echo esc_html( $file['cert_no'] ); ?></td>
+										<td><?php echo esc_html( Uaip_Sm_Fields::display( $date, (string) $file['issued_on'] ) ); ?></td>
+										<td><?php echo esc_html( Uaip_Sm_Fields::display( $date, (string) $file['expires_on'] ) ); ?></td>
+										<td><?php echo esc_html( size_format( (int) $file['size'] ) ); ?></td>
+										<td class="uaip-sm-actions">
+											<a href="<?php echo esc_url( Uaip_Sm_Files::url( (int) $file['id'] ) ); ?>"><?php esc_html_e( 'Download', 'uaip-simple-membership' ); ?><span class="screen-reader-text"> <?php echo esc_html( $file['title'] ); ?></span></a>
+											<?php if ( $can_edit ) : ?>
+												| <button type="submit" class="button-link button-link-delete" name="file_id" value="<?php echo (int) $file['id']; ?>" onclick="return confirm(this.dataset.confirm)" data-confirm="<?php esc_attr_e( 'Delete this certificate? The member can no longer download it.', 'uaip-simple-membership' ); ?>"><?php esc_html_e( 'Delete', 'uaip-simple-membership' ); ?><span class="screen-reader-text"> <?php echo esc_html( $file['title'] ); ?></span></button>
+											<?php endif; ?>
+										</td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</form>
+				<?php endif; ?>
+
+				<?php if ( $can_edit ) : ?>
+					<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( self::edit_url( (int) $member['id'] ) ); ?>" class="uaip-sm-upload">
+						<?php wp_nonce_field( 'uaip_sm_files' ); ?>
+						<input type="hidden" name="member_id" value="<?php echo (int) $member['id']; ?>">
+						<input type="hidden" name="uaip_sm_files_action" value="upload">
+						<h3><?php esc_html_e( 'Add a certificate', 'uaip-simple-membership' ); ?></h3>
+						<p>
+							<label for="uaip-sm-cert-file"><?php esc_html_e( 'File (PDF, JPG or PNG, up to 20 MB)', 'uaip-simple-membership' ); ?></label>
+							<input type="file" id="uaip-sm-cert-file" name="certificate" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
+						</p>
+						<div class="uaip-sm-upload-grid">
+							<p><label for="uaip-sm-cert-title"><?php esc_html_e( 'Title', 'uaip-simple-membership' ); ?></label>
+								<input type="text" id="uaip-sm-cert-title" name="cert[title]" class="regular-text" placeholder="<?php esc_attr_e( 'Certificate', 'uaip-simple-membership' ); ?>"></p>
+							<p><label for="uaip-sm-cert-no"><?php esc_html_e( 'Certificate no.', 'uaip-simple-membership' ); ?></label>
+								<input type="text" id="uaip-sm-cert-no" name="cert[cert_no]" class="regular-text"></p>
+							<p><label for="uaip-sm-cert-issued"><?php esc_html_e( 'Issued on', 'uaip-simple-membership' ); ?></label>
+								<input type="date" id="uaip-sm-cert-issued" name="cert[issued_on]"></p>
+							<p><label for="uaip-sm-cert-expires"><?php esc_html_e( 'Valid until', 'uaip-simple-membership' ); ?></label>
+								<input type="date" id="uaip-sm-cert-expires" name="cert[expires_on]"></p>
+						</div>
+						<p><label><input type="checkbox" name="notify" value="1"> <?php esc_html_e( 'Email the member that a certificate is ready (with a link to the portal, not the file)', 'uaip-simple-membership' ); ?></label></p>
+						<?php submit_button( __( 'Upload certificate', 'uaip-simple-membership' ), 'secondary', 'submit', false ); ?>
+					</form>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Upload or delete a certificate from the member screen.
+	 *
+	 * @param int $id Member id.
+	 */
+	private function files_action( $id ) {
+		check_admin_referer( 'uaip_sm_files' );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- checked just above.
+		$action = isset( $_POST['uaip_sm_files_action'] ) ? sanitize_key( wp_unslash( $_POST['uaip_sm_files_action'] ) ) : '';
+		$msg    = '';
+		if ( 'delete' === $action && ! empty( $_POST['file_id'] ) ) {
+			$file = Uaip_Sm_Files::get( absint( $_POST['file_id'] ) );
+			if ( $file && (int) $file['member_id'] === $id ) {
+				Uaip_Sm_Files::delete( (int) $file['id'] );
+				$msg = 'cert_deleted';
+			}
+		} elseif ( 'upload' === $action ) {
+			if ( empty( $_FILES['certificate']['tmp_name'] ) || ! empty( $_FILES['certificate']['error'] ) ) {
+				$this->errors = array( '_files' => __( 'Choose a file to upload. It may also be larger than this server accepts.', 'uaip-simple-membership' ) );
+				return;
+			}
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised by Uaip_Sm_Files::clean_meta().
+			$meta = isset( $_POST['cert'] ) && is_array( $_POST['cert'] ) ? wp_unslash( $_POST['cert'] ) : array();
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a temporary path from PHP itself.
+			$tmp    = (string) $_FILES['certificate']['tmp_name'];
+			$name   = isset( $_FILES['certificate']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['certificate']['name'] ) ) : '';
+			$result = Uaip_Sm_Files::add( $id, $tmp, $name, $meta );
+			if ( is_wp_error( $result ) ) {
+				$this->errors = array( '_files' => $result->get_error_message() );
+				return;
+			}
+			$msg = 'cert_added';
+			if ( ! empty( $_POST['notify'] ) && Uaip_Sm_Files::notify( $id ) ) {
+				$msg = 'cert_added_notified';
+			}
+		}
+		// phpcs:enable
+		wp_safe_redirect( add_query_arg( 'uaip_sm_msg', $msg, self::edit_url( $id ) ) . '#uaip-sm-certificates' );
+		exit;
 	}
 
 	/**

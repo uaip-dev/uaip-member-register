@@ -614,6 +614,7 @@ final class Uaip_Sm_Members {
 	private static function delete_record( $member ) {
 		global $wpdb;
 		$id = (int) $member['id'];
+		Uaip_Sm_Files::delete_for_member( $id );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own tables.
 		$wpdb->delete( Uaip_Sm_Install::table( 'values' ), array( 'member_id' => $id ) );
 		$wpdb->delete( Uaip_Sm_Install::table( 'files' ), array( 'member_id' => $id ) );

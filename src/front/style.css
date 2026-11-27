@@ -76,6 +76,12 @@
   .uaip-sm-summary dt { padding-bottom: 0; border-bottom: 0; }
 }
 
+/* Certificates. */
+.uaip-sm-files { margin: 0; padding: 0; list-style: none; }
+.uaip-sm-files li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.5rem; padding: 0.9rem 0; border-bottom: 1px solid var(--uaip-sm-border); }
+.uaip-sm-file-facts { display: block; margin-top: 0.2rem; font-size: 0.9em; color: var(--uaip-sm-muted); }
+.uaip-sm-file-size { font-size: 0.85em; opacity: 0.85; }
+
 /* Editor placeholder. */
 .uaip-sm-block-placeholder { padding: 1.25rem; border: 1px dashed currentColor; border-radius: 4px; }
 .uaip-sm-block-placeholder p { margin: 0.4rem 0 0; }

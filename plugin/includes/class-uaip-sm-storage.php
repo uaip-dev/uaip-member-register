@@ -77,8 +77,19 @@ final class Uaip_Sm_Storage {
 			return;
 		}
 		foreach ( (array) glob( $dir . '*' ) as $file ) {
-			if ( is_file( $file ) && ! in_array( basename( $file ), array( 'index.php', '.htaccess', 'web.config' ), true ) && filemtime( $file ) < time() - $max_age ) {
+			if ( in_array( basename( $file ), array( 'index.php', '.htaccess', 'web.config' ), true ) || filemtime( $file ) >= time() - $max_age ) {
+				continue;
+			}
+			if ( is_file( $file ) ) {
 				wp_delete_file( $file );
+			} elseif ( is_dir( $file ) ) {
+				// Unpacked certificate ZIPs: one level of files.
+				foreach ( (array) glob( trailingslashit( $file ) . '*' ) as $inner ) {
+					if ( is_file( $inner ) ) {
+						wp_delete_file( $inner );
+					}
+				}
+				rmdir( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- our own folder.
 			}
 		}
 	}

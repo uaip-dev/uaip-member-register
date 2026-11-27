@@ -541,6 +541,9 @@ final class Uaip_Sm_Portal {
 		if ( Uaip_Sm_Settings::get( 'portal_details' ) ) {
 			$tabs['details'] = __( 'My details', 'uaip-simple-membership' );
 		}
+		if ( Uaip_Sm_Settings::get( 'portal_certificates' ) ) {
+			$tabs['certificates'] = __( 'Certificates', 'uaip-simple-membership' );
+		}
 		if ( Uaip_Sm_Settings::get( 'portal_password' ) ) {
 			$tabs['password'] = __( 'Password', 'uaip-simple-membership' );
 		}
@@ -562,6 +565,8 @@ final class Uaip_Sm_Portal {
 
 		if ( 'details' === $tab ) {
 			$panel = $this->render_details( $member );
+		} elseif ( 'certificates' === $tab ) {
+			$panel = $this->render_certificates( $member );
 		} elseif ( 'password' === $tab ) {
 			$panel = '<h3>' . esc_html__( 'Change your password', 'uaip-simple-membership' ) . '</h3>' . $this->render_password_form( $member, false );
 		} else {
@@ -668,6 +673,55 @@ final class Uaip_Sm_Portal {
 			$html .= '</section>';
 		}
 		return $html;
+	}
+
+	/**
+	 * The member's certificates with download links.
+	 *
+	 * @param array<string,mixed> $member Member.
+	 * @return string HTML.
+	 */
+	private function render_certificates( $member ) {
+		$html = '<h3>' . esc_html__( 'Certificates', 'uaip-simple-membership' ) . '</h3>';
+		if ( ! Uaip_Sm_Files::member_may_download( $member ) ) {
+			return $html . '<div class="uaip-sm-notice is-warning"><p>' . esc_html__( 'Your certificates are available again once your membership is active.', 'uaip-simple-membership' ) . '</p></div>';
+		}
+		$files = Uaip_Sm_Files::for_member( (int) $member['id'] );
+		if ( array() === $files ) {
+			return $html . '<p>' . esc_html__( 'There are no certificates for you yet.', 'uaip-simple-membership' ) . '</p>';
+		}
+		$date  = Uaip_Sm_Fields::get( 'valid_until' );
+		$today = current_time( 'Y-m-d' );
+		$html .= '<ul class="uaip-sm-files">';
+		foreach ( $files as $file ) {
+			$facts = array();
+			if ( '' !== (string) $file['cert_no'] ) {
+				/* translators: %s: certificate number. */
+				$facts[] = esc_html( sprintf( __( 'No. %s', 'uaip-simple-membership' ), $file['cert_no'] ) );
+			}
+			if ( ! empty( $file['issued_on'] ) ) {
+				/* translators: %s: date. */
+				$facts[] = esc_html( sprintf( __( 'Issued %s', 'uaip-simple-membership' ), Uaip_Sm_Fields::display( $date, (string) $file['issued_on'] ) ) );
+			}
+			if ( ! empty( $file['expires_on'] ) ) {
+				$expired = $file['expires_on'] < $today;
+				$facts[] = esc_html(
+					sprintf(
+						/* translators: %s: date. */
+						$expired ? __( 'Expired %s', 'uaip-simple-membership' ) : __( 'Valid until %s', 'uaip-simple-membership' ),
+						Uaip_Sm_Fields::display( $date, (string) $file['expires_on'] )
+					)
+				) . ( $expired ? ' <span class="uaip-sm-status is-expired">' . esc_html__( 'Expired', 'uaip-simple-membership' ) . '</span>' : '' );
+			}
+			$kind  = 'application/pdf' === $file['mime'] ? 'PDF' : strtoupper( (string) pathinfo( (string) $file['path'], PATHINFO_EXTENSION ) );
+			$html .= '<li><div><strong>' . esc_html( $file['title'] ) . '</strong>'
+				. ( array() !== $facts ? '<span class="uaip-sm-file-facts">' . implode( ' · ', $facts ) . '</span>' : '' ) . '</div>'
+				. '<a class="wp-element-button" href="' . esc_url( Uaip_Sm_Files::url( (int) $file['id'] ) ) . '" download>'
+				. esc_html__( 'Download', 'uaip-simple-membership' )
+				. '<span class="screen-reader-text"> ' . esc_html( $file['title'] ) . '</span>'
+				. ' <span class="uaip-sm-file-size">(' . esc_html( $kind . ', ' . size_format( (int) $file['size'] ) ) . ')</span></a></li>';
+		}
+		return $html . '</ul>';
 	}
 
 	/**

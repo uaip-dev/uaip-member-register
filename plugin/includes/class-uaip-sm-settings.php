@@ -56,21 +56,23 @@ final class Uaip_Sm_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'login_identifier' => 'both',
-			'password_mode'    => 'link',
-			'password_field'   => '',
-			'lockout_attempts' => 5,
-			'lockout_minutes'  => 15,
-			'member_role'      => Uaip_Sm_Install::ROLE_MEMBER,
-			'expired_role'     => '',
-			'block_admin'      => true,
-			'hide_admin_bar'   => true,
-			'delete_data'      => false,
-			'currency'         => '',
-			'portal_page'      => 0,
-			'portal_details'   => true,
-			'portal_password'  => true,
-			'pay_instructions' => '',
+			'login_identifier'    => 'both',
+			'password_mode'       => 'link',
+			'password_field'      => '',
+			'lockout_attempts'    => 5,
+			'lockout_minutes'     => 15,
+			'member_role'         => Uaip_Sm_Install::ROLE_MEMBER,
+			'expired_role'        => '',
+			'block_admin'         => true,
+			'hide_admin_bar'      => true,
+			'delete_data'         => false,
+			'currency'            => '',
+			'portal_page'         => 0,
+			'portal_details'      => true,
+			'portal_password'     => true,
+			'portal_certificates' => true,
+			'cert_hide_expired'   => false,
+			'pay_instructions'    => '',
 		);
 	}
 
@@ -162,7 +164,7 @@ final class Uaip_Sm_Settings {
 
 		// The settings form sends a hidden "0" before each checkbox, so a missing key means
 		// "not part of this input" (keep the default), never "unticked".
-		foreach ( array( 'block_admin', 'hide_admin_bar', 'delete_data', 'portal_details', 'portal_password' ) as $flag ) {
+		foreach ( array( 'block_admin', 'hide_admin_bar', 'delete_data', 'portal_details', 'portal_password', 'portal_certificates', 'cert_hide_expired' ) as $flag ) {
 			$out[ $flag ] = array_key_exists( $flag, $in ) ? (bool) $in[ $flag ] : $d[ $flag ];
 		}
 

@@ -120,6 +120,17 @@ final class Uaip_Sm_Log {
 				}
 				/* translators: %s: list of field names. */
 				return sprintf( __( 'Member updated %s in the portal', 'uaip-simple-membership' ), implode( ', ', $keys ) );
+			case 'file_added':
+				/* translators: %s: certificate title. */
+				return sprintf( __( 'Certificate added: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
+			case 'file_deleted':
+				/* translators: %s: certificate title. */
+				return sprintf( __( 'Certificate deleted: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
+			case 'file_downloaded':
+				/* translators: %s: certificate title. */
+				return sprintf( __( 'Certificate downloaded: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
+			case 'certificate_notified':
+				return __( 'Emailed that a certificate is ready', 'uaip-simple-membership' );
 			case 'password_link_sent':
 				return __( 'Set-password link emailed', 'uaip-simple-membership' );
 		}
