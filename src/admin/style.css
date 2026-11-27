@@ -1,0 +1,15 @@
+/* Membership admin screens. */
+.uaip-sm-card {
+  max-width: 48rem;
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+}
+
+.uaip-sm-stat {
+  margin: 0 0 0.5rem;
+  font-size: 1.5em;
+  font-weight: 600;
+}

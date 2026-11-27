@@ -1,0 +1,84 @@
+<?php
+/**
+ * Uninstall. Administrators always lose the plugin's capabilities. The member register
+ * (tables, files, settings and the plugin's roles) is removed only when the site owner
+ * turned on "Delete all members… when the plugin is deleted". Members' WordPress user
+ * accounts are never deleted here.
+ *
+ * @package UaipSimpleMembership
+ */
+
+if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+	exit;
+}
+
+/**
+ * Removes this plugin's data for the current site.
+ */
+function uaip_sm_uninstall_site() {
+	global $wpdb;
+
+	$admin = get_role( 'administrator' );
+	if ( $admin ) {
+		$admin->remove_cap( 'uaip_sm_manage' );
+		$admin->remove_cap( 'uaip_sm_view' );
+	}
+
+	$settings = get_option( 'uaip_sm_settings', array() );
+	if ( ! is_array( $settings ) || empty( $settings['delete_data'] ) ) {
+		return;
+	}
+
+	foreach ( array( 'uaip_sm_members', 'uaip_sm_values', 'uaip_sm_files', 'uaip_sm_log' ) as $table ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- dropping our own tables on uninstall.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $table ) );
+	}
+
+	// Members keep their accounts; move them to Subscriber so they are not left without a role.
+	foreach ( array( 'uaip_sm_member', 'uaip_sm_manager' ) as $role ) {
+		$users = get_users(
+			array(
+				'role'   => $role,
+				'fields' => 'ID',
+			)
+		);
+		foreach ( $users as $user_id ) {
+			$user = new WP_User( (int) $user_id );
+			$user->remove_role( $role );
+			if ( array() === $user->roles ) {
+				$user->add_role( 'subscriber' );
+			}
+		}
+		remove_role( $role );
+	}
+
+	$uploads = wp_upload_dir( null, false );
+	$private = trailingslashit( $uploads['basedir'] ) . 'uaip-sm-private';
+	if ( is_dir( $private ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		if ( WP_Filesystem() ) {
+			global $wp_filesystem;
+			$wp_filesystem->delete( $private, true );
+		}
+	}
+
+	delete_option( 'uaip_sm_settings' );
+	delete_option( 'uaip_sm_fields' );
+	delete_option( 'uaip_sm_types' );
+	delete_option( 'uaip_sm_db_version' );
+}
+
+if ( is_multisite() ) {
+	foreach ( get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	) as $uaip_sm_site_id ) {
+		switch_to_blog( (int) $uaip_sm_site_id );
+		uaip_sm_uninstall_site();
+		restore_current_blog();
+	}
+} else {
+	uaip_sm_uninstall_site();
+}

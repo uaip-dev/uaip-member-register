@@ -1,0 +1,259 @@
+<?php
+/**
+ * Membership → Settings, on the Settings API. Saving needs uaip_sm_manage (not
+ * manage_options), so a Membership Manager who is not a WordPress admin can use it.
+ *
+ * @package UaipSimpleMembership
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renders and registers the settings screen.
+ */
+final class Uaip_Sm_Settings_Page {
+
+	const SLUG  = 'uaip-sm-settings';
+	const GROUP = 'uaip_sm_settings_group';
+
+	/**
+	 * Registers hooks.
+	 */
+	public function register_hooks() {
+		add_action( 'admin_menu', array( $this, 'add_page' ), 30 );
+		add_action( 'admin_init', array( $this, 'register' ) );
+		add_filter( 'option_page_capability_' . self::GROUP, array( $this, 'capability' ) );
+	}
+
+	/**
+	 * Capability needed to save the settings group.
+	 *
+	 * @return string
+	 */
+	public function capability() {
+		return Uaip_Sm_Install::CAP_MANAGE;
+	}
+
+	/**
+	 * Adds the submenu page.
+	 */
+	public function add_page() {
+		add_submenu_page(
+			Uaip_Sm_Admin_Menu::SLUG,
+			__( 'Membership Settings', 'uaip-simple-membership' ),
+			__( 'Settings', 'uaip-simple-membership' ),
+			Uaip_Sm_Install::CAP_MANAGE,
+			self::SLUG,
+			array( $this, 'render' )
+		);
+	}
+
+	/**
+	 * Registers the option, sections and fields.
+	 */
+	public function register() {
+		register_setting(
+			self::GROUP,
+			Uaip_Sm_Settings::OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( 'Uaip_Sm_Settings', 'sanitize' ),
+				'default'           => Uaip_Sm_Settings::defaults(),
+			)
+		);
+
+		add_settings_section( 'uaip_sm_login', __( 'Login and passwords', 'uaip-simple-membership' ), '__return_false', self::SLUG );
+		add_settings_field( 'login_identifier', __( 'Members log in with', 'uaip-simple-membership' ), array( $this, 'field_login_identifier' ), self::SLUG, 'uaip_sm_login', array( 'label_for' => 'uaip-sm-login-identifier' ) );
+		add_settings_field( 'password_mode', __( 'First password', 'uaip-simple-membership' ), array( $this, 'field_password_mode' ), self::SLUG, 'uaip_sm_login' );
+		add_settings_field( 'lockout', __( 'Failed logins', 'uaip-simple-membership' ), array( $this, 'field_lockout' ), self::SLUG, 'uaip_sm_login' );
+
+		add_settings_section( 'uaip_sm_roles', __( 'Roles and access', 'uaip-simple-membership' ), array( $this, 'section_roles' ), self::SLUG );
+		add_settings_field( 'member_role', __( 'Member role', 'uaip-simple-membership' ), array( $this, 'field_role' ), self::SLUG, 'uaip_sm_roles', array( 'key' => 'member_role', 'label_for' => 'uaip-sm-member_role' ) );
+		add_settings_field( 'expired_role', __( 'Role when expired', 'uaip-simple-membership' ), array( $this, 'field_role' ), self::SLUG, 'uaip_sm_roles', array( 'key' => 'expired_role', 'label_for' => 'uaip-sm-expired_role' ) );
+		add_settings_field( 'front_only', __( 'Keep members on the site', 'uaip-simple-membership' ), array( $this, 'field_front_only' ), self::SLUG, 'uaip_sm_roles' );
+
+		add_settings_section( 'uaip_sm_data', __( 'Data', 'uaip-simple-membership' ), '__return_false', self::SLUG );
+		add_settings_field( 'delete_data', __( 'Uninstall', 'uaip-simple-membership' ), array( $this, 'field_delete_data' ), self::SLUG, 'uaip_sm_data' );
+	}
+
+	/**
+	 * Name attribute for a setting.
+	 *
+	 * @param string $key Setting key.
+	 * @return string
+	 */
+	private function name( $key ) {
+		return Uaip_Sm_Settings::OPTION . '[' . $key . ']';
+	}
+
+	/**
+	 * A checkbox that always submits a value (hidden "0" first), so unticking sticks.
+	 *
+	 * @param string $key   Setting key.
+	 * @param string $label Label text.
+	 */
+	private function checkbox( $key, $label ) {
+		$value = (bool) Uaip_Sm_Settings::get( $key );
+		printf( '<input type="hidden" name="%s" value="0">', esc_attr( $this->name( $key ) ) );
+		printf(
+			'<label><input type="checkbox" name="%1$s" value="1" %2$s> %3$s</label>',
+			esc_attr( $this->name( $key ) ),
+			checked( $value, true, false ),
+			esc_html( $label )
+		);
+	}
+
+	/**
+	 * Login identifier select.
+	 */
+	public function field_login_identifier() {
+		$value   = (string) Uaip_Sm_Settings::get( 'login_identifier' );
+		$choices = array(
+			'both'      => __( 'Membership ID or email address', 'uaip-simple-membership' ),
+			'member_no' => __( 'Membership ID only', 'uaip-simple-membership' ),
+			'email'     => __( 'Email address only', 'uaip-simple-membership' ),
+		);
+		printf( '<select id="uaip-sm-login-identifier" name="%s">', esc_attr( $this->name( 'login_identifier' ) ) );
+		foreach ( $choices as $key => $label ) {
+			printf( '<option value="%s" %s>%s</option>', esc_attr( $key ), selected( $value, $key, false ), esc_html( $label ) );
+		}
+		echo '</select>';
+	}
+
+	/**
+	 * First-password mode and source field.
+	 */
+	public function field_password_mode() {
+		$mode  = (string) Uaip_Sm_Settings::get( 'password_mode' );
+		$field = (string) Uaip_Sm_Settings::get( 'password_field' );
+		?>
+		<fieldset>
+			<legend class="screen-reader-text"><?php esc_html_e( 'First password', 'uaip-simple-membership' ); ?></legend>
+			<label>
+				<input type="radio" name="<?php echo esc_attr( $this->name( 'password_mode' ) ); ?>" value="link" <?php checked( $mode, 'link' ); ?>>
+				<?php esc_html_e( 'Email each new member a link to set their own password (recommended)', 'uaip-simple-membership' ); ?>
+			</label><br>
+			<label>
+				<input type="radio" name="<?php echo esc_attr( $this->name( 'password_mode' ) ); ?>" value="field" <?php checked( $mode, 'field' ); ?>>
+				<?php esc_html_e( 'Set the first password from a member field, e.g. the IC number', 'uaip-simple-membership' ); ?>
+			</label>
+			<p>
+				<label for="uaip-sm-password-field"><?php esc_html_e( 'Field key', 'uaip-simple-membership' ); ?></label>
+				<input type="text" class="regular-text code" id="uaip-sm-password-field" name="<?php echo esc_attr( $this->name( 'password_field' ) ); ?>" value="<?php echo esc_attr( $field ); ?>" pattern="[a-z0-9_\-]*" maxlength="64">
+			</p>
+			<p class="description"><?php esc_html_e( 'With a field, the password is set once when the member is added, using only its letters and digits. Members must choose a new password the first time they log in.', 'uaip-simple-membership' ); ?></p>
+		</fieldset>
+		<?php
+	}
+
+	/**
+	 * Lockout numbers.
+	 */
+	public function field_lockout() {
+		$attempts = (int) Uaip_Sm_Settings::get( 'lockout_attempts' );
+		$minutes  = (int) Uaip_Sm_Settings::get( 'lockout_minutes' );
+		$attempts_input = sprintf(
+			'<input type="number" class="small-text" min="3" max="20" name="%s" value="%d" aria-label="%s">',
+			esc_attr( $this->name( 'lockout_attempts' ) ),
+			$attempts,
+			esc_attr__( 'Failed attempts', 'uaip-simple-membership' )
+		);
+		$minutes_input  = sprintf(
+			'<input type="number" class="small-text" min="1" max="1440" name="%s" value="%d" aria-label="%s">',
+			esc_attr( $this->name( 'lockout_minutes' ) ),
+			$minutes,
+			esc_attr__( 'Minutes', 'uaip-simple-membership' )
+		);
+		echo wp_kses(
+			sprintf(
+				/* translators: 1: number input for failed attempts, 2: number input for minutes. */
+				__( 'After %1$s failed attempts, block that login for %2$s minutes.', 'uaip-simple-membership' ),
+				$attempts_input,
+				$minutes_input
+			),
+			array(
+				'input' => array(
+					'type'       => true,
+					'class'      => true,
+					'min'        => true,
+					'max'        => true,
+					'name'       => true,
+					'value'      => true,
+					'aria-label' => true,
+				),
+			)
+		);
+	}
+
+	/**
+	 * Roles section intro.
+	 */
+	public function section_roles() {
+		echo '<p>' . esc_html__( 'Every member is a WordPress user. Only roles that can do nothing more than read the site can be given to members.', 'uaip-simple-membership' ) . '</p>';
+	}
+
+	/**
+	 * Member role / expired role select.
+	 *
+	 * @param array{key:string} $args Field args.
+	 */
+	public function field_role( $args ) {
+		$key   = $args['key'];
+		$value = (string) Uaip_Sm_Settings::get( $key );
+		$roles = Uaip_Sm_Settings::member_roles();
+		printf( '<select id="%s" name="%s">', esc_attr( 'uaip-sm-' . $key ), esc_attr( $this->name( $key ) ) );
+		if ( 'expired_role' === $key ) {
+			printf( '<option value="" %s>%s</option>', selected( $value, '', false ), esc_html__( 'Keep the member role', 'uaip-simple-membership' ) );
+		}
+		foreach ( $roles as $slug => $label ) {
+			printf( '<option value="%s" %s>%s</option>', esc_attr( $slug ), selected( $value, $slug, false ), esc_html( $label ) );
+		}
+		echo '</select>';
+		if ( 'expired_role' === $key ) {
+			echo '<p class="description">' . esc_html__( 'Optional. Expired or suspended members are moved to this role and moved back when they renew, so other plugins that check roles stay in step.', 'uaip-simple-membership' ) . '</p>';
+		}
+	}
+
+	/**
+	 * wp-admin and admin bar toggles.
+	 */
+	public function field_front_only() {
+		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Keep members on the site', 'uaip-simple-membership' ) . '</legend>';
+		$this->checkbox( 'block_admin', __( 'Send members who open the WordPress dashboard back to the site', 'uaip-simple-membership' ) );
+		echo '<br>';
+		$this->checkbox( 'hide_admin_bar', __( 'Hide the admin bar from members', 'uaip-simple-membership' ) );
+		echo '</fieldset>';
+	}
+
+	/**
+	 * Delete-on-uninstall toggle.
+	 */
+	public function field_delete_data() {
+		$this->checkbox( 'delete_data', __( 'Delete all members, fields, files and settings when the plugin is deleted', 'uaip-simple-membership' ) );
+		echo '<p class="description">' . esc_html__( 'Off by default, so removing the plugin by mistake never loses your member register. WordPress user accounts of members are kept either way.', 'uaip-simple-membership' ) . '</p>';
+	}
+
+	/**
+	 * Renders the screen.
+	 */
+	public function render() {
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to change membership settings.', 'uaip-simple-membership' ) );
+		}
+		?>
+		<div class="wrap uaip-sm-wrap">
+			<h1><?php esc_html_e( 'Membership Settings', 'uaip-simple-membership' ); ?></h1>
+			<?php settings_errors(); ?>
+			<form action="options.php" method="post">
+				<?php
+				settings_fields( self::GROUP );
+				do_settings_sections( self::SLUG );
+				submit_button();
+				?>
+			</form>
+		</div>
+		<?php
+	}
+}

@@ -1,0 +1,21 @@
+{
+  "name": "uaip-simple-membership",
+  "private": true,
+  "version": "0.1.0",
+  "description": "UAIP Simple Membership for WordPress: member register and member portal for associations, NGOs and professional bodies.",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "check": "tsc --noEmit -p src/admin",
+    "zip": "node scripts/build.mjs && node scripts/make-zip.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
+  }
+}
