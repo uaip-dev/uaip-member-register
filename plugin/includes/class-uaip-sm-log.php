@@ -91,6 +91,18 @@ final class Uaip_Sm_Log {
 				return __( 'Linked to an existing WordPress account', 'uaip-simple-membership' );
 			case 'password_from_field':
 				return __( 'First password set from a member field', 'uaip-simple-membership' );
+			case 'password_reset_initial':
+				return __( 'Password set back to the first password', 'uaip-simple-membership' );
+			case 'password_changed':
+				return __( 'Member changed their password', 'uaip-simple-membership' );
+			case 'member_self_updated':
+				$keys = array();
+				foreach ( isset( $d['changes'] ) ? array_keys( (array) $d['changes'] ) : array() as $key ) {
+					$field  = Uaip_Sm_Fields::get( (string) $key );
+					$keys[] = $field ? Uaip_Sm_Fields::label( $field ) : (string) $key;
+				}
+				/* translators: %s: list of field names. */
+				return sprintf( __( 'Member updated %s in the portal', 'uaip-simple-membership' ), implode( ', ', $keys ) );
 			case 'password_link_sent':
 				return __( 'Set-password link emailed', 'uaip-simple-membership' );
 		}

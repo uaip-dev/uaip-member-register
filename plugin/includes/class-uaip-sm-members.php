@@ -144,7 +144,8 @@ final class Uaip_Sm_Members {
 	 * @param array<string,mixed> $input Field key => submitted value. Fields left out keep
 	 *                                   their current value (or stay empty on create).
 	 * @param int                 $id    Member id, 0 to create.
-	 * @param array<string,mixed> $opts  On create: `password` (field|link|none).
+	 * @param array<string,mixed> $opts  On create: `password` (field|link|none). On update:
+	 *                                   `log_action` (default member_updated).
 	 * @return int|WP_Error Member id, or an error whose data holds `errors` (key => message).
 	 */
 	public static function save( $input, $id = 0, $opts = array() ) {
@@ -156,7 +157,7 @@ final class Uaip_Sm_Members {
 		if ( is_wp_error( $clean ) ) {
 			return $clean;
 		}
-		return $existing ? self::update( $existing, $clean ) : self::create( $clean, $opts );
+		return $existing ? self::update( $existing, $clean, $opts ) : self::create( $clean, $opts );
 	}
 
 	/**
@@ -341,9 +342,10 @@ final class Uaip_Sm_Members {
 	 *
 	 * @param array<string,mixed>  $member Current record.
 	 * @param array<string,string> $clean  Validated values.
+	 * @param array<string,mixed>  $opts   `log_action` overrides the log entry name.
 	 * @return int|WP_Error
 	 */
-	private static function update( $member, $clean ) {
+	private static function update( $member, $clean, $opts = array() ) {
 		global $wpdb;
 		$id      = (int) $member['id'];
 		$changes = array();
@@ -386,7 +388,7 @@ final class Uaip_Sm_Members {
 		}
 
 		self::sync_role( self::get( $id ) );
-		Uaip_Sm_Log::add( 'member_updated', $id, array( 'changes' => $changes ) );
+		Uaip_Sm_Log::add( isset( $opts['log_action'] ) ? (string) $opts['log_action'] : 'member_updated', $id, array( 'changes' => $changes ) );
 		return $id;
 	}
 
@@ -422,6 +424,83 @@ final class Uaip_Sm_Members {
 				'lookup'    => $field ? Uaip_Sm_Fields::lookup( $field, $value ) : '',
 			)
 		);
+	}
+
+	/**
+	 * Sets or clears "must choose a new password at the next login".
+	 *
+	 * @param int  $id   Member id.
+	 * @param bool $must Flag.
+	 */
+	public static function set_must_change( $id, $must ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+		$wpdb->update( Uaip_Sm_Install::table( 'members' ), array( 'must_change_password' => $must ? 1 : 0 ), array( 'id' => (int) $id ) );
+	}
+
+	/**
+	 * The first password a member gets from the configured field (letters and digits of its
+	 * value), or '' when there is no such field or value.
+	 *
+	 * @param array<string,mixed> $member Member record.
+	 * @return string
+	 */
+	public static function initial_password( $member ) {
+		$source = (string) Uaip_Sm_Settings::get( 'password_field' );
+		if ( '' === $source ) {
+			return '';
+		}
+		$secret = preg_replace( '/[^A-Za-z0-9]/', '', self::value( $member, $source ) );
+		return strlen( $secret ) >= 6 ? $secret : '';
+	}
+
+	/**
+	 * Sets the member's password back to the first password from the field, logs them out
+	 * everywhere and makes them choose a new one at the next login.
+	 *
+	 * @param int $id Member id.
+	 * @return true|WP_Error
+	 */
+	public static function reset_to_initial( $id ) {
+		$member = self::get( $id );
+		if ( ! $member || ! $member['user_id'] || ! get_userdata( (int) $member['user_id'] ) ) {
+			return new WP_Error( 'uaip_sm_no_account', __( 'This member has no WordPress account.', 'uaip-simple-membership' ) );
+		}
+		$secret = self::initial_password( $member );
+		if ( '' === $secret ) {
+			return new WP_Error( 'uaip_sm_no_initial', __( 'There is no first-password field set in Settings, or this member has no value in it.', 'uaip-simple-membership' ) );
+		}
+		Uaip_Sm_Login::$setting_initial = true;
+		wp_set_password( $secret, (int) $member['user_id'] );
+		Uaip_Sm_Login::$setting_initial = false;
+		WP_Session_Tokens::get_instance( (int) $member['user_id'] )->destroy_all();
+		Uaip_Sm_Login::clear_account( (int) $member['user_id'] );
+		self::set_must_change( (int) $member['id'], true );
+		Uaip_Sm_Log::add( 'password_reset_initial', (int) $member['id'] );
+		return true;
+	}
+
+	/**
+	 * Emails the member WordPress's "set your password" link.
+	 *
+	 * @param int $id Member id.
+	 * @return true|WP_Error
+	 */
+	public static function send_password_link( $id ) {
+		$member = self::get( $id );
+		$user   = $member && $member['user_id'] ? get_userdata( (int) $member['user_id'] ) : false;
+		if ( ! $user ) {
+			return new WP_Error( 'uaip_sm_no_account', __( 'This member has no WordPress account.', 'uaip-simple-membership' ) );
+		}
+		if ( '' === (string) $user->user_email ) {
+			return new WP_Error( 'uaip_sm_no_email', __( 'This member has no email address.', 'uaip-simple-membership' ) );
+		}
+		$result = retrieve_password( $user->user_login );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		Uaip_Sm_Log::add( 'password_link_sent', (int) $member['id'] );
+		return true;
 	}
 
 	/**

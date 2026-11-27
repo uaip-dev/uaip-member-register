@@ -25,6 +25,7 @@ final class Uaip_Sm_Settings_Page {
 		add_action( 'admin_menu', array( $this, 'add_page' ), 30 );
 		add_action( 'admin_init', array( $this, 'register' ) );
 		add_filter( 'option_page_capability_' . self::GROUP, array( $this, 'capability' ) );
+		add_action( 'admin_post_uaip_sm_create_portal', array( $this, 'create_portal' ) );
 	}
 
 	/**
@@ -68,6 +69,11 @@ final class Uaip_Sm_Settings_Page {
 		add_settings_field( 'login_identifier', __( 'Members log in with', 'uaip-simple-membership' ), array( $this, 'field_login_identifier' ), self::SLUG, 'uaip_sm_login', array( 'label_for' => 'uaip-sm-login-identifier' ) );
 		add_settings_field( 'password_mode', __( 'First password', 'uaip-simple-membership' ), array( $this, 'field_password_mode' ), self::SLUG, 'uaip_sm_login' );
 		add_settings_field( 'lockout', __( 'Failed logins', 'uaip-simple-membership' ), array( $this, 'field_lockout' ), self::SLUG, 'uaip_sm_login' );
+
+		add_settings_section( 'uaip_sm_portal', __( 'Member portal', 'uaip-simple-membership' ), array( $this, 'section_portal' ), self::SLUG );
+		add_settings_field( 'portal_page', __( 'Portal page', 'uaip-simple-membership' ), array( $this, 'field_portal_page' ), self::SLUG, 'uaip_sm_portal', array( 'label_for' => 'uaip-sm-portal-page' ) );
+		add_settings_field( 'portal_tabs', __( 'Portal tabs', 'uaip-simple-membership' ), array( $this, 'field_portal_tabs' ), self::SLUG, 'uaip_sm_portal' );
+		add_settings_field( 'pay_instructions', __( 'How to pay', 'uaip-simple-membership' ), array( $this, 'field_pay_instructions' ), self::SLUG, 'uaip_sm_portal', array( 'label_for' => 'uaip-sm-pay-instructions' ) );
 
 		add_settings_section( 'uaip_sm_roles', __( 'Roles and access', 'uaip-simple-membership' ), array( $this, 'section_roles' ), self::SLUG );
 		add_settings_field( 'member_role', __( 'Member role', 'uaip-simple-membership' ), array( $this, 'field_role' ), self::SLUG, 'uaip_sm_roles', array( 'key' => 'member_role', 'label_for' => 'uaip-sm-member_role' ) );
@@ -236,6 +242,64 @@ final class Uaip_Sm_Settings_Page {
 	}
 
 	/**
+	 * Portal section intro.
+	 */
+	public function section_portal() {
+		echo '<p>' . esc_html__( 'Members log in and see their membership on one page. Put the Member Portal block or the [uaip_member_portal] shortcode on a page and choose it here; logged-out visitors see the login form there.', 'uaip-simple-membership' ) . '</p>';
+	}
+
+	/**
+	 * Portal page select, with a button to create one.
+	 */
+	public function field_portal_page() {
+		$page = (int) Uaip_Sm_Settings::get( 'portal_page' );
+		wp_dropdown_pages(
+			array(
+				'name'              => esc_attr( $this->name( 'portal_page' ) ),
+				'id'                => 'uaip-sm-portal-page',
+				'selected'          => $page, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- an integer.
+				'show_option_none'  => esc_html__( '— Choose a page —', 'uaip-simple-membership' ),
+				'option_none_value' => '0',
+				'post_status'       => array( 'publish', 'draft', 'private' ),
+			)
+		);
+		if ( $page && get_post( $page ) ) {
+			printf( ' <a href="%1$s">%2$s</a>', esc_url( (string) get_permalink( $page ) ), esc_html__( 'View', 'uaip-simple-membership' ) );
+		}
+		if ( ! $page ) {
+			printf(
+				'<p><a class="button" href="%1$s">%2$s</a></p>',
+				esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=uaip_sm_create_portal' ), 'uaip_sm_create_portal' ) ),
+				esc_html__( 'Create a Member Portal page', 'uaip-simple-membership' )
+			);
+		}
+	}
+
+	/**
+	 * Which portal tabs are shown.
+	 */
+	public function field_portal_tabs() {
+		echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Portal tabs', 'uaip-simple-membership' ) . '</legend>';
+		echo '<label><input type="checkbox" checked disabled> ' . esc_html__( 'Overview (always shown)', 'uaip-simple-membership' ) . '</label><br>';
+		$this->checkbox( 'portal_details', __( 'My details: the fields shown to members, and the ones they may change', 'uaip-simple-membership' ) );
+		echo '<br>';
+		$this->checkbox( 'portal_password', __( 'Password: members change their own password', 'uaip-simple-membership' ) );
+		echo '</fieldset>';
+	}
+
+	/**
+	 * How-to-pay text shown with outstanding amounts.
+	 */
+	public function field_pay_instructions() {
+		printf(
+			'<textarea class="large-text" rows="4" id="uaip-sm-pay-instructions" name="%1$s">%2$s</textarea>',
+			esc_attr( $this->name( 'pay_instructions' ) ),
+			esc_textarea( (string) Uaip_Sm_Settings::get( 'pay_instructions' ) )
+		);
+		echo '<p class="description">' . esc_html__( 'Shown in the portal when a member has an amount above 0 in a money field, e.g. bank account details and who to send the payment slip to.', 'uaip-simple-membership' ) . '</p>';
+	}
+
+	/**
 	 * Currency shown before amounts of money.
 	 */
 	public function field_currency() {
@@ -275,5 +339,31 @@ final class Uaip_Sm_Settings_Page {
 			</form>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Creates a published page with the Member Portal block and selects it.
+	 */
+	public function create_portal() {
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) || ! current_user_can( 'publish_pages' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to create pages.', 'uaip-simple-membership' ), 403 );
+		}
+		check_admin_referer( 'uaip_sm_create_portal' );
+		$page = wp_insert_post(
+			array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => __( 'Member Portal', 'uaip-simple-membership' ),
+				'post_content' => '<!-- wp:uaip-simple-membership/portal /-->',
+			),
+			true
+		);
+		if ( ! is_wp_error( $page ) ) {
+			$settings                = (array) get_option( Uaip_Sm_Settings::OPTION, array() );
+			$settings['portal_page'] = (int) $page;
+			update_option( Uaip_Sm_Settings::OPTION, $settings );
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&settings-updated=true' ) );
+		exit;
 	}
 }

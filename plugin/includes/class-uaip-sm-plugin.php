@@ -53,6 +53,8 @@ final class Uaip_Sm_Plugin {
 		Uaip_Sm_Install::register_hooks();
 		( new Uaip_Sm_Access() )->register_hooks();
 		Uaip_Sm_Members::register_hooks();
+		( new Uaip_Sm_Login() )->register_hooks();
+		( new Uaip_Sm_Portal() )->register_hooks();
 		( new Uaip_Sm_Rest() )->register_hooks();
 
 		if ( is_admin() ) {

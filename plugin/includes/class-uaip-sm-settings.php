@@ -67,6 +67,10 @@ final class Uaip_Sm_Settings {
 			'hide_admin_bar'   => true,
 			'delete_data'      => false,
 			'currency'         => '',
+			'portal_page'      => 0,
+			'portal_details'   => true,
+			'portal_password'  => true,
+			'pay_instructions' => '',
 		);
 	}
 
@@ -147,12 +151,18 @@ final class Uaip_Sm_Settings {
 		$expired             = isset( $in['expired_role'] ) ? (string) $in['expired_role'] : '';
 		$out['expired_role'] = ( isset( $allowed[ $expired ] ) && $expired !== $out['member_role'] ) ? $expired : '';
 
+		$page               = isset( $in['portal_page'] ) ? absint( $in['portal_page'] ) : 0;
+		$out['portal_page'] = ( $page && 'page' === get_post_type( $page ) ) ? $page : 0;
+
+		$pay                     = isset( $in['pay_instructions'] ) ? wp_kses_post( (string) $in['pay_instructions'] ) : '';
+		$out['pay_instructions'] = substr( trim( $pay ), 0, 3000 );
+
 		$currency        = isset( $in['currency'] ) ? trim( sanitize_text_field( (string) $in['currency'] ) ) : '';
 		$out['currency'] = substr( $currency, 0, 8 );
 
 		// The settings form sends a hidden "0" before each checkbox, so a missing key means
 		// "not part of this input" (keep the default), never "unticked".
-		foreach ( array( 'block_admin', 'hide_admin_bar', 'delete_data' ) as $flag ) {
+		foreach ( array( 'block_admin', 'hide_admin_bar', 'delete_data', 'portal_details', 'portal_password' ) as $flag ) {
 			$out[ $flag ] = array_key_exists( $flag, $in ) ? (bool) $in[ $flag ] : $d[ $flag ];
 		}
 
@@ -174,5 +184,18 @@ final class Uaip_Sm_Settings {
 			return $fallback;
 		}
 		return min( $max, max( $min, (int) $in[ $key ] ) );
+	}
+
+	/**
+	 * URL of the member portal page, or '' when none is set.
+	 *
+	 * @return string
+	 */
+	public static function portal_url() {
+		$page = (int) self::get( 'portal_page' );
+		if ( ! $page || 'publish' !== get_post_status( $page ) ) {
+			return '';
+		}
+		return (string) get_permalink( $page );
 	}
 }

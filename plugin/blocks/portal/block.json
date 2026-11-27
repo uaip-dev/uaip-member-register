@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "uaip-simple-membership/portal",
+	"title": "Member Portal",
+	"category": "widgets",
+	"icon": "id-alt",
+	"description": "Members log in here and see their membership status, details and password. Logged-out visitors see the login form.",
+	"keywords": [ "member", "membership", "login", "account" ],
+	"textdomain": "uaip-simple-membership",
+	"supports": {
+		"html": false,
+		"multiple": false,
+		"align": [ "wide" ]
+	},
+	"editorScript": "uaip-sm-blocks",
+	"style": "uaip-sm-front"
+}

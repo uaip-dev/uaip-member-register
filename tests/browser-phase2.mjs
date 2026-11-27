@@ -11,6 +11,19 @@ import { fileURLToPath } from "node:url";
 const [pwFile, shots] = process.argv.slice(2);
 const PW = readFileSync(pwFile, "utf8").trim();
 const BASE = "http://localhost:8098";
+
+// wp-login.php moves focus to the username box shortly after it loads, which can race with
+// typing; fill once the page has settled and check both values before submitting.
+async function wpLogin(page, user, pass) {
+  await page.goto(`${BASE}/wp-login.php`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 3; i++) {
+    await page.fill("#user_login", user);
+    await page.fill("#user_pass", pass);
+    if ((await page.inputValue("#user_login")) === user && (await page.inputValue("#user_pass")) === pass) break;
+  }
+  await Promise.all([page.waitForNavigation(), page.click("#wp-submit")]);
+}
 const devDir = process.env.UAIP_SM_DEV || join(dirname(fileURLToPath(import.meta.url)), "..", "dev");
 
 function wp(...args) {
@@ -29,14 +42,14 @@ const check = (name, ok, extra = "") => {
 };
 
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+await ctx.route((url) => !["localhost", "127.0.0.1"].includes(url.hostname), (route) => route.abort()); // No outside requests (e.g. avatars).
 const page = await ctx.newPage();
+// The dev site can be slow on the first admin load (update checks).
+ctx.setDefaultNavigationTimeout(90000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(page.url() + " :: " + String(e)));
 page.on("dialog", (d) => d.accept());
-await page.goto(`${BASE}/wp-login.php`);
-await page.fill("#user_login", "smmgr");
-await page.fill("#user_pass", PW);
-await Promise.all([page.waitForNavigation(), page.click("#wp-submit")]);
+await wpLogin(page, "smmgr", PW);
 
 // --- Fields ----------------------------------------------------------------------------
 await page.goto(`${BASE}/wp-admin/admin.php?page=uaip-sm-fields`);

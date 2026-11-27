@@ -207,6 +207,8 @@ final class Uaip_Sm_Members_Page {
 			}
 			if ( isset( $statuses[ $action ] ) ) {
 				$result = Uaip_Sm_Members::save( array( 'status' => $statuses[ $action ] ), $id );
+			} elseif ( 'send_link' === $action ) {
+				$result = Uaip_Sm_Members::send_password_link( $id );
 			} elseif ( 'renew' === $action ) {
 				$until = Uaip_Sm_Types::renewed_until( (string) $member['type'], $member['valid_until'] );
 				if ( null === $until ) {
@@ -218,7 +220,11 @@ final class Uaip_Sm_Members_Page {
 			}
 			$done += is_wp_error( $result ) ? 0 : 1;
 		}
-		$this->redirect_list( 'renew' === $action ? 'renewed' : 'status', $done );
+		$codes = array(
+			'renew'     => 'renewed',
+			'send_link' => 'links',
+		);
+		$this->redirect_list( isset( $codes[ $action ] ) ? $codes[ $action ] : 'status', $done );
 	}
 
 	/**
@@ -310,6 +316,8 @@ final class Uaip_Sm_Members_Page {
 			'status'  => _n( 'Status changed for %s member.', 'Status changed for %s members.', $n, 'uaip-simple-membership' ),
 			/* translators: %s: number of members. */
 			'renewed' => _n( '%s member renewed.', '%s members renewed.', $n, 'uaip-simple-membership' ),
+			/* translators: %s: number of members. */
+			'links'   => _n( 'Set-password link emailed to %s member.', 'Set-password link emailed to %s members.', $n, 'uaip-simple-membership' ),
 		);
 		if ( isset( $texts[ $msg ] ) ) {
 			printf( '<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html( sprintf( $texts[ $msg ], number_format_i18n( $n ) ) ) );
@@ -374,6 +382,11 @@ final class Uaip_Sm_Members_Page {
 		check_admin_referer( self::SAVE_NONCE );
 		$id = isset( $_POST['member_id'] ) ? (int) $_POST['member_id'] : 0;
 
+		if ( $id && ! empty( $_POST['uaip_sm_account'] ) ) {
+			$this->account_action( $id, sanitize_key( wp_unslash( $_POST['uaip_sm_account'] ) ) );
+			return;
+		}
+
 		$input = array();
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is checked and sanitised by Uaip_Sm_Fields::normalize().
 		$raw = isset( $_POST['uaip_sm'] ) && is_array( $_POST['uaip_sm'] ) ? wp_unslash( $_POST['uaip_sm'] ) : array();
@@ -403,6 +416,40 @@ final class Uaip_Sm_Members_Page {
 			return;
 		}
 		wp_safe_redirect( add_query_arg( 'uaip_sm_msg', $id ? 'updated' : 'created', self::edit_url( (int) $result ) ) );
+		exit;
+	}
+
+	/**
+	 * Login buttons of the edit screen: back to the first password, email a link, unlock.
+	 *
+	 * @param int    $id     Member id.
+	 * @param string $action Button value.
+	 */
+	private function account_action( $id, $action ) {
+		$member = Uaip_Sm_Members::get( $id );
+		if ( ! $member ) {
+			return;
+		}
+		if ( 'reset_initial' === $action ) {
+			$result = Uaip_Sm_Members::reset_to_initial( $id );
+		} elseif ( 'send_link' === $action ) {
+			$result = Uaip_Sm_Members::send_password_link( $id );
+		} elseif ( 'unlock' === $action && $member['user_id'] ) {
+			Uaip_Sm_Login::clear_account( (int) $member['user_id'] );
+			$result = true;
+		} else {
+			return;
+		}
+		if ( is_wp_error( $result ) ) {
+			$this->errors = array( '_account' => $result->get_error_message() );
+			return;
+		}
+		$codes = array(
+			'reset_initial' => 'reset',
+			'send_link'     => 'link',
+			'unlock'        => 'unlocked',
+		);
+		wp_safe_redirect( add_query_arg( 'uaip_sm_msg', $codes[ $action ], self::edit_url( $id ) ) );
 		exit;
 	}
 
@@ -461,6 +508,12 @@ final class Uaip_Sm_Members_Page {
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Member added.', 'uaip-simple-membership' ); ?></p></div>
 			<?php elseif ( 'updated' === $msg ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Member saved.', 'uaip-simple-membership' ); ?></p></div>
+			<?php elseif ( 'reset' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The password is back to the first password. The member was logged out and must choose a new password at the next login.', 'uaip-simple-membership' ); ?></p></div>
+			<?php elseif ( 'link' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'A set-password link was emailed to the member.', 'uaip-simple-membership' ); ?></p></div>
+			<?php elseif ( 'unlocked' === $msg ) : ?>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The member can try to log in again.', 'uaip-simple-membership' ); ?></p></div>
 			<?php endif; ?>
 			<?php if ( array() !== $this->errors ) : ?>
 				<div class="notice notice-error" id="uaip-sm-errors" tabindex="-1">
@@ -753,6 +806,9 @@ final class Uaip_Sm_Members_Page {
 						if ( $member['must_change_password'] ) {
 							echo '<p>' . esc_html__( 'Still has the first password; asked to choose a new one at the next login.', 'uaip-simple-membership' ) . '</p>';
 						}
+						if ( $can_edit ) {
+							$this->render_account_buttons( $member, $user );
+						}
 						if ( current_user_can( 'edit_user', $user->ID ) ) {
 							printf( '<p><a href="%1$s">%2$s</a></p>', esc_url( get_edit_user_link( $user->ID ) ), esc_html__( 'Open the WordPress account', 'uaip-simple-membership' ) );
 						}
@@ -784,6 +840,37 @@ final class Uaip_Sm_Members_Page {
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Buttons of the Login box.
+	 *
+	 * @param array<string,mixed> $member Member.
+	 * @param WP_User             $user   The member's account.
+	 */
+	private function render_account_buttons( $member, $user ) {
+		if ( isset( $this->errors['_account'] ) ) {
+			echo '<p class="uaip-sm-field-error" role="alert">' . esc_html( $this->errors['_account'] ) . '</p>';
+		}
+		$locked = Uaip_Sm_Login::locked_minutes( $user->user_login );
+		if ( $locked > 0 ) {
+			echo '<p>' . esc_html(
+				sprintf(
+					/* translators: %d: minutes. */
+					_n( 'Login blocked for %d more minute after failed attempts.', 'Login blocked for %d more minutes after failed attempts.', $locked, 'uaip-simple-membership' ),
+					$locked
+				)
+			) . '</p>';
+			echo '<p><button type="submit" class="button" name="uaip_sm_account" value="unlock" formnovalidate>' . esc_html__( 'Unblock login', 'uaip-simple-membership' ) . '</button></p>';
+		}
+		echo '<p class="uaip-sm-account-buttons">';
+		if ( '' !== Uaip_Sm_Members::initial_password( $member ) ) {
+			echo '<button type="submit" class="button" name="uaip_sm_account" value="reset_initial" formnovalidate>' . esc_html__( 'Reset to first password', 'uaip-simple-membership' ) . '</button> ';
+		}
+		if ( '' !== (string) $user->user_email ) {
+			echo '<button type="submit" class="button" name="uaip_sm_account" value="send_link" formnovalidate>' . esc_html__( 'Email a set-password link', 'uaip-simple-membership' ) . '</button>';
+		}
+		echo '</p>';
 	}
 
 	/**

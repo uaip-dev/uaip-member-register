@@ -8,19 +8,30 @@ import { readFileSync } from "node:fs";
 const [pwFile, shots] = process.argv.slice(2);
 const PW = readFileSync(pwFile, "utf8").trim();
 const BASE = "http://localhost:8098";
+
+// wp-login.php moves focus to the username box shortly after it loads, which can race with
+// typing; fill once the page has settled and check both values before submitting.
+async function wpLogin(page, user, pass) {
+  await page.goto(`${BASE}/wp-login.php`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 3; i++) {
+    await page.fill("#user_login", user);
+    await page.fill("#user_pass", pass);
+    if ((await page.inputValue("#user_login")) === user && (await page.inputValue("#user_pass")) === pass) break;
+  }
+  await Promise.all([page.waitForNavigation(), page.click("#wp-submit")]);
+}
 const browser = await chromium.launch({ executablePath: "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" });
 let fails = 0;
 const check = (name, ok, extra = "") => { console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); if (!ok) fails++; };
 
 async function login(user) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.route((url) => !["localhost", "127.0.0.1"].includes(url.hostname), (route) => route.abort()); // No outside requests (e.g. avatars).
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(page.url() + " :: " + String(e) + " :: " + (e.stack || "").split(String.fromCharCode(10)).slice(0, 3).join(" / ")));
-  await page.goto(`${BASE}/wp-login.php`);
-  await page.fill("#user_login", user);
-  await page.fill("#user_pass", PW);
-  await Promise.all([page.waitForNavigation(), page.click("#wp-submit")]);
+  await wpLogin(page, user, PW);
   return { ctx, page, errors };
 }
 

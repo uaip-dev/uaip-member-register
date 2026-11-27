@@ -46,6 +46,7 @@ Tests:
 cd dev
 docker compose run --rm -T cli wp eval-file /uaip-tests/install-test.php   # tables, roles, settings, uninstall
 docker compose run --rm -T cli wp eval-file /uaip-tests/members-test.php   # fields, types, members, user sync
+docker compose run --rm -T cli wp eval-file /uaip-tests/portal-test.php    # login, lockout, passwords, portal
 ```
 
 `tests/install-test.php` drops and re-creates the plugin's tables, so member records on the
@@ -55,8 +56,12 @@ Browser checks (`tests/browser-phase*.mjs`) need `playwright-core` and Microsoft
 in as the test users `smmgr` (Membership Manager) and `smmem` (Member):
 
 ```sh
-node tests/browser-phase2.mjs <password-file> <screenshot-folder>
+node tests/browser-phase3.mjs dev/.data/test-users-password.txt <screenshot-folder>
 ```
+
+When running a copy from another folder, set `UAIP_SM_DEV` to the `dev` folder as a Windows
+path (in Git Bash: `UAIP_SM_DEV="$(pwd -W)/dev"`). The checks block every request that is not to
+localhost.
 
 The plugin folder is a bind mount of `plugin/`. Never run `wp plugin uninstall` or
 `wp plugin delete` on the dev site: that would delete the source.

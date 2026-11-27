@@ -1,5 +1,7 @@
 // Builds the plugin's scripts and styles into plugin/build/:
 //   admin/   admin screens (index.js: member edit, fields.js: Fields screen, style.css)
+//   blocks/  editor script of the Member Portal and Member Login blocks
+//   front/   login form and portal styles
 // Usage: node scripts/build.mjs [--watch]
 import * as esbuild from "esbuild";
 import { existsSync, mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -32,6 +34,17 @@ const configs = [
     },
     outdir: join(out, "admin"),
     format: "iife",
+  },
+  {
+    ...common,
+    entryPoints: { editor: join(root, "src", "blocks", "editor.ts") },
+    outdir: join(out, "blocks"),
+    format: "iife",
+  },
+  {
+    ...common,
+    entryPoints: { style: join(root, "src", "front", "style.css") },
+    outdir: join(out, "front"),
   },
 ];
 

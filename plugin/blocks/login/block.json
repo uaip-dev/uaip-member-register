@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "uaip-simple-membership/login",
+	"title": "Member Login",
+	"category": "widgets",
+	"icon": "lock",
+	"description": "A login form for members. Logged-in members see a link to the member portal.",
+	"keywords": [ "member", "login", "sign in" ],
+	"textdomain": "uaip-simple-membership",
+	"supports": {
+		"html": false,
+		"multiple": false
+	},
+	"editorScript": "uaip-sm-blocks",
+	"style": "uaip-sm-front"
+}
