@@ -621,7 +621,9 @@ final class Uaip_Sm_Fields {
 				return $value;
 			case 'url':
 				$url = esc_url_raw( $value, array( 'http', 'https' ) );
-				if ( '' === $url || ! wp_http_validate_url( $url ) ) {
+				// A format check only: wp_http_validate_url() would look the host up in DNS.
+				$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+				if ( '' === $url || ! preg_match( '#^https?://#i', $url ) || ! preg_match( '/^[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+$/u', $host ) ) {
 					/* translators: %s: field label. */
 					return new WP_Error( 'invalid', sprintf( __( '%s must be a web address starting with https://.', 'uaip-simple-membership' ), $label ) );
 				}

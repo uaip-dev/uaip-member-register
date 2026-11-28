@@ -40,6 +40,18 @@ sh setup.sh       # installs WordPress 7.1.3, activates the plugin and Plugin Ch
 Site: http://localhost:8098 (user `admin`, password in `dev/.data/admin-password.txt`).
 Sample data is always fictional: made-up members and ID numbers, never real member data.
 
+Demo data (a fictional association with members in every status, certificates, two corporate
+members with staff logins and some activity) replaces all members on the site:
+
+```sh
+cd dev
+docker compose run --rm -T cli wp eval-file /uaip-dev/seed-demo.php <demo-password>
+```
+
+Every demo login (e.g. `PPC-0001`, `PPC-C001-01`) gets `<demo-password>`, except `PPC-0004`,
+whose first password is the IC number `900114036602` and must be changed. The PHP tests
+replace the membership types, so run them on a site without demo members and seed again after.
+
 Tests:
 
 ```sh

@@ -133,6 +133,12 @@ t_check( 'date d/m/Y is accepted', '2026-03-31', Uaip_Sm_Fields::normalize( $dat
 t_check( 'impossible date is refused', true, is_wp_error( Uaip_Sm_Fields::normalize( $date, '2026-02-30' ) ) );
 t_check( 'email is lower-cased', 'ali@tst.example.com', Uaip_Sm_Fields::normalize( Uaip_Sm_Fields::get( 'email' ), 'Ali@TST.example.com' ) );
 t_check( 'unknown status is refused', true, is_wp_error( Uaip_Sm_Fields::normalize( Uaip_Sm_Fields::get( 'status' ), 'expired' ) ) );
+// Web addresses are checked by format only (no DNS lookup), so made-up or intranet hosts pass.
+$url = array( 'key' => 'site', 'label' => 'Website', 'type' => 'url', 'format' => '', 'options' => array() );
+t_check( 'url with an unresolvable host is accepted', 'https://nothing-here.invalid/a?b=1', Uaip_Sm_Fields::normalize( $url, 'https://nothing-here.invalid/a?b=1' ) );
+t_check( 'url without a scheme gets http://', 'http://tst.example.com', Uaip_Sm_Fields::normalize( $url, 'tst.example.com' ) );
+t_check( 'url with another scheme is refused', true, is_wp_error( Uaip_Sm_Fields::normalize( $url, 'ftp://tst.example.com' ) ) );
+t_check( 'url without a dotted host is refused', true, is_wp_error( Uaip_Sm_Fields::normalize( $url, 'https://localhost' ) ) );
 t_check( 'points keep decimals only when needed', '12', Uaip_Sm_Fields::normalize( Uaip_Sm_Fields::get( 'ceu_points' ), '12.00' ) );
 
 // --- Types ----------------------------------------------------------------------------
