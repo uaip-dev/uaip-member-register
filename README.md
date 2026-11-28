@@ -64,6 +64,7 @@ docker compose run --rm -T cli wp eval-file /uaip-tests/cert-test.php      # cer
 docker compose run --rm -T cli wp eval-file /uaip-tests/staff-test.php     # company memberships, staff logins
 docker compose run --rm -T cli wp eval-file /uaip-tests/email-test.php     # emails and the daily check
 docker compose run --rm -T cli wp eval-file /uaip-tests/privacy-test.php   # encryption, privacy tools
+docker compose run --rm -T cli wp eval-file /uaip-tests/reset-test.php     # Settings → Start over
 ```
 
 `tests/install-test.php` drops and re-creates the plugin's tables, so member records on the

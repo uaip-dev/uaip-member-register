@@ -26,6 +26,7 @@ final class Uaip_Sm_Settings_Page {
 		add_action( 'admin_init', array( $this, 'register' ) );
 		add_filter( 'option_page_capability_' . self::GROUP, array( $this, 'capability' ) );
 		add_action( 'admin_post_uaip_sm_create_portal', array( $this, 'create_portal' ) );
+		add_action( 'admin_post_uaip_sm_reset', array( $this, 'reset' ) );
 	}
 
 	/**
@@ -351,7 +352,10 @@ final class Uaip_Sm_Settings_Page {
 		?>
 		<div class="wrap uaip-sm-wrap">
 			<h1><?php esc_html_e( 'Membership Settings', 'uaip-simple-membership' ); ?></h1>
-			<?php settings_errors(); ?>
+			<?php
+			settings_errors();
+			$this->reset_notice();
+			?>
 			<form action="options.php" method="post">
 				<?php
 				settings_fields( self::GROUP );
@@ -359,8 +363,107 @@ final class Uaip_Sm_Settings_Page {
 				submit_button();
 				?>
 			</form>
+			<?php $this->render_reset(); ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Result of a reset, after the redirect.
+	 */
+	private function reset_notice() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only.
+		if ( isset( $_GET['uaip_sm_reset'] ) && 'done' === $_GET['uaip_sm_reset'] ) {
+			$members = isset( $_GET['members'] ) ? absint( $_GET['members'] ) : 0;
+			$files   = isset( $_GET['files'] ) ? absint( $_GET['files'] ) : 0;
+			$text    = sprintf(
+				/* translators: 1: number of member records, 2: number of certificate files. */
+				__( 'Membership was reset to a fresh install: %1$s member records and %2$s certificate files were deleted. Their WordPress accounts were kept as Subscribers.', 'uaip-simple-membership' ),
+				number_format_i18n( $members ),
+				number_format_i18n( $files )
+			);
+			echo '<div class="notice notice-success"><p>' . esc_html( $text ) . '</p></div>';
+		} elseif ( isset( $_GET['uaip_sm_reset'] ) && 'confirm' === $_GET['uaip_sm_reset'] ) {
+			/* translators: %s: the word to type, RESET. */
+			$text = sprintf( __( 'Nothing was reset: type %s in the box to confirm.', 'uaip-simple-membership' ), Uaip_Sm_Reset::CONFIRM_WORD );
+			echo '<div class="notice notice-error"><p>' . esc_html( $text ) . '</p></div>';
+		}
+		// phpcs:enable
+	}
+
+	/**
+	 * The "Start over" section (administrators only).
+	 */
+	private function render_reset() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$c = Uaip_Sm_Reset::counts();
+		?>
+		<hr>
+		<h2 id="uaip-sm-reset-title"><?php esc_html_e( 'Start over', 'uaip-simple-membership' ); ?></h2>
+		<p><?php esc_html_e( 'Puts the membership plugin back to a fresh install, for example after trying it out with test data.', 'uaip-simple-membership' ); ?></p>
+		<ul class="ul-disc">
+			<li>
+				<?php
+				echo esc_html(
+					sprintf(
+						/* translators: 1: number of members, 2: number of staff logins, 3: number of certificate files. */
+						__( 'Deletes all member records (%1$s members, %2$s staff logins), their certificates (%3$s files) and the activity log.', 'uaip-simple-membership' ),
+						number_format_i18n( $c['members'] ),
+						number_format_i18n( $c['staff'] ),
+						number_format_i18n( $c['files'] )
+					)
+				);
+				?>
+			</li>
+			<li><?php esc_html_e( 'Puts fields, membership types, these settings and the email texts back to their defaults.', 'uaip-simple-membership' ); ?></li>
+			<li><?php esc_html_e( 'Keeps the WordPress user accounts of members (they become Subscribers), Membership Managers and your pages, including the portal page.', 'uaip-simple-membership' ); ?></li>
+		</ul>
+		<p><strong><?php esc_html_e( 'This cannot be undone. Export your members first if you may need them again.', 'uaip-simple-membership' ); ?></strong></p>
+		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" aria-labelledby="uaip-sm-reset-title">
+			<input type="hidden" name="action" value="uaip_sm_reset">
+			<?php wp_nonce_field( 'uaip_sm_reset' ); ?>
+			<p>
+				<label for="uaip-sm-reset-confirm">
+					<?php
+					/* translators: %s: the word to type, RESET. */
+					echo esc_html( sprintf( __( 'Type %s to confirm', 'uaip-simple-membership' ), Uaip_Sm_Reset::CONFIRM_WORD ) );
+					?>
+				</label><br>
+				<input type="text" id="uaip-sm-reset-confirm" name="confirm" class="regular-text" autocomplete="off" spellcheck="false" required>
+			</p>
+			<?php submit_button( __( 'Reset to a fresh install', 'uaip-simple-membership' ), 'secondary uaip-sm-danger', 'uaip-sm-reset-submit', false ); ?>
+		</form>
+		<?php
+	}
+
+	/**
+	 * Handles the reset form.
+	 */
+	public function reset() {
+		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) || ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to reset the membership plugin.', 'uaip-simple-membership' ), 403 );
+		}
+		check_admin_referer( 'uaip_sm_reset' );
+		$back    = admin_url( 'admin.php?page=' . self::SLUG );
+		$confirm = isset( $_POST['confirm'] ) ? strtoupper( trim( sanitize_text_field( wp_unslash( $_POST['confirm'] ) ) ) ) : '';
+		if ( Uaip_Sm_Reset::CONFIRM_WORD !== $confirm ) {
+			wp_safe_redirect( add_query_arg( 'uaip_sm_reset', 'confirm', $back ) . '#uaip-sm-reset-title' );
+			exit;
+		}
+		$counts = Uaip_Sm_Reset::run();
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'uaip_sm_reset' => 'done',
+					'members'       => $counts['members'] + $counts['staff'],
+					'files'         => $counts['files'],
+				),
+				$back
+			)
+		);
+		exit;
 	}
 
 	/**

@@ -1,43 +1,39 @@
-# Bahasa Melayu translation of UAIP Simple Membership.
-# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: UAIP Simple Membership
-"
-"Report-Msgid-Bugs-To: https://github.com/uaip-dev/uaip-simple-membership/issues
-"
-"Language-Team: UAIP
-"
-"Language: ms_MY
-"
-"MIME-Version: 1.0
-"
-"Content-Type: text/plain; charset=UTF-8
-"
-"Content-Transfer-Encoding: 8bit
-"
-"Plural-Forms: nplurals=1; plural=0;
-"
-"X-Domain: uaip-simple-membership
-"
+"Project-Id-Version: UAIP Simple Membershi\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-28T11:18:04+00:00\n"
+"PO-Revision-Date: 2026-11-28T11:18:04+00:00\n"
+"Language: \n"
+"https: //github.com/uaip-dev/uaip-simple-membership/issuesUAIPms_MY1.0text/plain; charset=UTF-88bitnplurals=1; plural=0;uaip-simple-membership\n"
 
+#. Plugin Name of the plugin
 #: uaip-simple-membership.php
 #: includes/class-uaip-sm-privacy.php:210
 msgid "UAIP Simple Membership"
 msgstr "UAIP Simple Membership"
 
+#. Plugin URI of the plugin
 #: uaip-simple-membership.php
 msgid "https://github.com/uaip-dev/uaip-simple-membership"
 msgstr "https://github.com/uaip-dev/uaip-simple-membership"
 
+#. Description of the plugin
 #: uaip-simple-membership.php
 msgid "Member register and member portal for associations, NGOs and professional bodies: your own member fields, member number login, certificates and validity tracking. Free, with no locked features."
 msgstr "Daftar ahli dan portal ahli untuk persatuan, NGO dan badan profesional: medan ahli anda sendiri, log masuk dengan nombor keahlian, sijil dan pemantauan tempoh sah. Percuma, tanpa ciri berkunci."
 
+#. Author of the plugin
 #: uaip-simple-membership.php
 msgid "UAIP"
 msgstr "UAIP"
 
+#. Author URI of the plugin
 #: uaip-simple-membership.php
 msgid "https://uaip.dev/"
 msgstr "https://uaip.dev/"
@@ -47,7 +43,7 @@ msgid "Some member values are encrypted, but UAIP_SM_KEY in wp-config.php is mis
 msgstr "Sesetengah nilai ahli disulitkan, tetapi UAIP_SM_KEY dalam wp-config.php tiada atau berbeza daripada kunci yang digunakan untuk menyulitkannya. Nilai tersebut kelihatan kosong sehingga kunci asal diletakkan semula."
 
 #: includes/admin/class-uaip-sm-admin-menu.php:78
-#: includes/admin/class-uaip-sm-settings-page.php:47
+#: includes/admin/class-uaip-sm-settings-page.php:48
 msgid "Settings"
 msgstr "Tetapan"
 
@@ -69,25 +65,37 @@ msgstr "Pilih fail ZIP untuk dimuat naik. Fail itu mungkin juga lebih besar dari
 msgid "Sorry, you are not allowed to manage certificates."
 msgstr "Maaf, anda tidak dibenarkan mengurus sijil."
 
+#. translators: %d: number of certificates.
 #: includes/admin/class-uaip-sm-certificates-page.php:158
+#, php-format
 msgid "%d certificate added."
 msgid_plural "%d certificates added."
 msgstr[0] "%d sijil ditambah."
+msgstr[1] ""
 
+#. translators: %d: number of members.
 #: includes/admin/class-uaip-sm-certificates-page.php:162
+#, php-format
 msgid "%d member emailed."
 msgid_plural "%d members emailed."
 msgstr[0] "%d ahli dihantar e-mel."
+msgstr[1] ""
 
+#. translators: %d: number of files.
 #: includes/admin/class-uaip-sm-certificates-page.php:166
+#, php-format
 msgid "%d file had no matching member and was left out."
 msgid_plural "%d files had no matching member and were left out."
 msgstr[0] "%d fail tiada ahli yang sepadan dan tidak dimasukkan."
+msgstr[1] ""
 
+#. translators: %d: number of files.
 #: includes/admin/class-uaip-sm-certificates-page.php:170
+#, php-format
 msgid "%d file could not be added (not a real PDF, JPG or PNG)."
 msgid_plural "%d files could not be added (not real PDF, JPG or PNG files)."
 msgstr[0] "%d fail tidak dapat ditambah (bukan fail PDF, JPG atau PNG yang sebenar)."
+msgstr[1] ""
 
 #: includes/admin/class-uaip-sm-certificates-page.php:175
 #: includes/class-uaip-sm-cert-zip.php:207
@@ -135,7 +143,9 @@ msgstr "Laman ini tidak dapat menguji sama ada fail sijil tertutup daripada web.
 msgid "Check again"
 msgstr "Semak semula"
 
+#. translators: 1: ZIP name, 2: files matched, 3: all files.
 #: includes/admin/class-uaip-sm-certificates-page.php:274
+#, php-format
 msgid "%1$s: %2$d of %3$d files match a member."
 msgstr "%1$s: %2$d daripada %3$d fail sepadan dengan ahli."
 
@@ -204,10 +214,13 @@ msgstr "Gantikan sijil ahli yang mempunyai tajuk yang sama"
 msgid "Email each member that a certificate is ready"
 msgstr "Hantar e-mel kepada setiap ahli bahawa sijil sudah sedia"
 
+#. translators: %d: number of certificates.
 #: includes/admin/class-uaip-sm-certificates-page.php:348
+#, php-format
 msgid "Add %d certificate"
 msgid_plural "Add %d certificates"
 msgstr[0] "Tambah %d sijil"
+msgstr[1] ""
 
 #: includes/admin/class-uaip-sm-certificates-page.php:355
 #: includes/admin/class-uaip-sm-members-page.php:418
@@ -251,7 +264,9 @@ msgstr "Disimpan. E-mel ujian dengan nilai contoh telah dihantar ke alamat anda.
 msgid "Saved, but the test email could not be sent. Check that this site can send email (an SMTP plugin often helps)."
 msgstr "Disimpan, tetapi e-mel ujian tidak dapat dihantar. Pastikan laman ini boleh menghantar e-mel (pemalam SMTP biasanya membantu)."
 
+#. translators: 1: number of reminders, 2: number of expired emails.
 #: includes/admin/class-uaip-sm-emails-page.php:112
+#, php-format
 msgid "Daily check done: %1$d reminders and %2$d \"expired\" emails sent."
 msgstr "Semakan harian selesai: %1$d peringatan dan %2$d e-mel \"tamat tempoh\" dihantar."
 
@@ -267,11 +282,15 @@ msgstr "Semakan harian"
 msgid "Once a day the plugin sends renewal reminders and \"expired\" emails, and moves expired members to the \"role when expired\" (Settings), if you chose one."
 msgstr "Sekali sehari pemalam ini menghantar peringatan pembaharuan dan e-mel \"tamat tempoh\", serta memindahkan ahli yang tamat tempoh ke \"peranan apabila tamat tempoh\" (Tetapan), jika anda memilihnya."
 
+#. translators: %s: date and time.
 #: includes/admin/class-uaip-sm-emails-page.php:133
+#, php-format
 msgid "Next check: %s."
 msgstr "Semakan seterusnya: %s."
 
+#. translators: %s: date and time.
 #: includes/admin/class-uaip-sm-emails-page.php:137
+#, php-format
 msgid "Last check: %s."
 msgstr "Semakan terakhir: %s."
 
@@ -538,19 +557,27 @@ msgstr "Padam"
 msgid "(new field)"
 msgstr "(medan baharu)"
 
+#. translators: %s: field label.
 #: includes/admin/class-uaip-sm-fields-page.php:136
+#, php-format
 msgid "Move %s up"
 msgstr "Alih %s ke atas"
 
+#. translators: %s: field label.
 #: includes/admin/class-uaip-sm-fields-page.php:138
+#, php-format
 msgid "Move %s down"
 msgstr "Alih %s ke bawah"
 
+#. translators: %s: field label.
 #: includes/admin/class-uaip-sm-fields-page.php:140
+#, php-format
 msgid "Delete the field \"%s\"?"
 msgstr "Padam medan \"%s\"?"
 
+#. translators: 1: field label, 2: number of members.
 #: includes/admin/class-uaip-sm-fields-page.php:142
+#, php-format
 msgid "Delete the field \"%1$s\"? %2$d members have a value for it, which will be deleted when you save."
 msgstr "Padam medan \"%1$s\"? %2$d ahli mempunyai nilai untuknya, yang akan dipadam apabila anda simpan."
 
@@ -676,11 +703,14 @@ msgstr "Semua jenis"
 msgid "Download CSV"
 msgstr "Muat turun CSV"
 
+#. translators: 1: file name, 2: number of rows.
 #: includes/admin/class-uaip-sm-import-page.php:306
 #: includes/admin/class-uaip-sm-import-page.php:478
+#, php-format
 msgid "%1$s: %2$s member row."
 msgid_plural "%1$s: %2$s member rows."
 msgstr[0] "%1$s: %2$s baris ahli."
+msgstr[1] ""
 
 #: includes/admin/class-uaip-sm-import-page.php:317
 msgid "1. Which field is in each column?"
@@ -698,7 +728,9 @@ msgstr "Baris pertama"
 msgid "Member field"
 msgstr "Medan ahli"
 
+#. translators: %d: column number.
 #: includes/admin/class-uaip-sm-import-page.php:338
+#, php-format
 msgid "Column %d"
 msgstr "Lajur %d"
 
@@ -758,8 +790,10 @@ msgstr "Digunakan apabila fail tiada lajur jenis atau selnya kosong. \"Sah sehin
 msgid "First password of new members"
 msgstr "Kata laluan pertama ahli baharu"
 
+#. translators: %s: field label, e.g. IC number.
 #: includes/admin/class-uaip-sm-import-page.php:397
 #: includes/admin/class-uaip-sm-members-page.php:1225
+#, php-format
 msgid "From the %s (must be changed at first login)"
 msgstr "Daripada %s (mesti ditukar semasa log masuk pertama)"
 
@@ -792,7 +826,9 @@ msgstr "Menyemak baris…"
 msgid "Importing rows…"
 msgstr "Mengimport baris…"
 
+#. translators: 1: rows done, 2: all rows.
 #: includes/admin/class-uaip-sm-import-page.php:446
+#, php-format
 msgid "%1$d of %2$d rows"
 msgstr "%1$d daripada %2$d baris"
 
@@ -852,7 +888,9 @@ msgstr "Masalah"
 msgid "Only the first 500 problems are listed."
 msgstr "Hanya 500 masalah pertama disenaraikan."
 
+#. translators: %d: number of rows.
 #: includes/admin/class-uaip-sm-import-page.php:463
+#, php-format
 msgid "Import %d rows"
 msgstr "Import %d baris"
 
@@ -912,30 +950,45 @@ msgstr "Maaf, anda tidak dibenarkan melihat ahli."
 msgid "Search members"
 msgstr "Cari ahli"
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-page.php:359
+#, php-format
 msgid "%s member deleted."
 msgid_plural "%s members deleted."
 msgstr[0] "%s ahli dipadam."
+msgstr[1] ""
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-page.php:361
+#, php-format
 msgid "Status changed for %s member."
 msgid_plural "Status changed for %s members."
 msgstr[0] "Status ditukar untuk %s ahli."
+msgstr[1] ""
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-page.php:363
+#, php-format
 msgid "%s member renewed."
 msgid_plural "%s members renewed."
 msgstr[0] "%s ahli diperbaharui."
+msgstr[1] ""
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-page.php:365
+#, php-format
 msgid "Set-password link emailed to %s member."
 msgid_plural "Set-password link emailed to %s members."
 msgstr[0] "Pautan menetapkan kata laluan dihantar kepada %s ahli."
+msgstr[1] ""
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-page.php:367
+#, php-format
 msgid "Added for %s member."
 msgid_plural "Added for %s members."
 msgstr[0] "Ditambah untuk %s ahli."
+msgstr[1] ""
 
 #: includes/admin/class-uaip-sm-members-page.php:370
 msgid "Enter an amount (not 0) and choose a number field."
@@ -953,11 +1006,15 @@ msgstr "Tiada ahli dipilih."
 msgid "This member record will be deleted, with its field values and file entries:"
 msgid_plural "These member records will be deleted, with their field values and file entries:"
 msgstr[0] "Rekod ahli ini akan dipadam, bersama nilai medan dan fail:"
+msgstr[1] ""
 
+#. translators: %d: number of staff logins.
 #: includes/admin/class-uaip-sm-members-page.php:405
+#, php-format
 msgid "(and its %d staff login)"
 msgid_plural "(and its %d staff logins)"
 msgstr[0] "(dan %d log masuk kakitangannya)"
+msgstr[1] ""
 
 #: includes/admin/class-uaip-sm-members-page.php:412
 msgid "Also delete their WordPress user accounts"
@@ -978,15 +1035,21 @@ msgstr "Rekod ahli itu tidak wujud lagi."
 msgid "Sorry, you are not allowed to add members."
 msgstr "Maaf, anda tidak dibenarkan menambah ahli."
 
+#. translators: %s: membership ID.
 #: includes/admin/class-uaip-sm-members-page.php:588
+#, php-format
 msgid "Edit Member %s"
 msgstr "Sunting Ahli %s"
 
+#. translators: %s: membership ID.
 #: includes/admin/class-uaip-sm-members-page.php:588
+#, php-format
 msgid "Member %s"
 msgstr "Ahli %s"
 
+#. translators: %s: company name.
 #: includes/admin/class-uaip-sm-members-page.php:591
+#, php-format
 msgid "Add Staff Login to %s"
 msgstr "Tambah Log Masuk Kakitangan ke %s"
 
@@ -1096,7 +1159,7 @@ msgstr "Wakil utama"
 
 #: includes/admin/class-uaip-sm-members-page.php:787
 #: includes/admin/class-uaip-sm-members-page.php:1041
-#: includes/class-uaip-sm-fields.php:763
+#: includes/class-uaip-sm-fields.php:765
 msgid "Yes"
 msgstr "Ya"
 
@@ -1181,7 +1244,9 @@ msgstr "Syarikat tidak mempunyai log masuk sendiri. Kakitangannya log masuk deng
 msgid "No WordPress account."
 msgstr "Tiada akaun WordPress."
 
+#. translators: %s: WordPress username.
 #: includes/admin/class-uaip-sm-members-page.php:1201
+#, php-format
 msgid "WordPress username: %s"
 msgstr "Nama pengguna WordPress: %s"
 
@@ -1194,8 +1259,8 @@ msgid "Open the WordPress account"
 msgstr "Buka akaun WordPress"
 
 #: includes/admin/class-uaip-sm-members-page.php:1220
-#: includes/admin/class-uaip-sm-settings-page.php:70
-#: includes/admin/class-uaip-sm-settings-page.php:143
+#: includes/admin/class-uaip-sm-settings-page.php:71
+#: includes/admin/class-uaip-sm-settings-page.php:144
 msgid "First password"
 msgstr "Kata laluan pertama"
 
@@ -1211,10 +1276,13 @@ msgstr "Bukan sekarang"
 msgid "A WordPress account is created for the member, or an existing account with the same email address is linked."
 msgstr "Akaun WordPress dicipta untuk ahli, atau akaun sedia ada dengan alamat e-mel yang sama dipautkan."
 
+#. translators: %d: minutes.
 #: includes/admin/class-uaip-sm-members-page.php:1256
+#, php-format
 msgid "Login blocked for %d more minute after failed attempts."
 msgid_plural "Login blocked for %d more minutes after failed attempts."
 msgstr[0] "Log masuk disekat selama %d minit lagi selepas cubaan gagal."
+msgstr[1] ""
 
 #: includes/admin/class-uaip-sm-members-page.php:1260
 msgid "Unblock login"
@@ -1258,27 +1326,39 @@ msgstr "Perbaharui (lanjutkan mengikut tempoh sah jenis)"
 msgid "Export to CSV"
 msgstr "Eksport ke CSV"
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-table.php:144
+#, php-format
 msgid "All <span class=\"count\">(%s)</span>"
 msgstr "Semua <span class=\"count\">(%s)</span>"
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-table.php:146
+#, php-format
 msgid "Active <span class=\"count\">(%s)</span>"
 msgstr "Aktif <span class=\"count\">(%s)</span>"
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-table.php:148
+#, php-format
 msgid "Expiring in 30 days <span class=\"count\">(%s)</span>"
 msgstr "Tamat dalam 30 hari <span class=\"count\">(%s)</span>"
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-table.php:150
+#, php-format
 msgid "Expired <span class=\"count\">(%s)</span>"
 msgstr "Tamat tempoh <span class=\"count\">(%s)</span>"
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-table.php:152
+#, php-format
 msgid "Pending <span class=\"count\">(%s)</span>"
 msgstr "Menunggu <span class=\"count\">(%s)</span>"
 
+#. translators: %s: number of members.
 #: includes/admin/class-uaip-sm-members-table.php:154
+#, php-format
 msgid "Suspended <span class=\"count\">(%s)</span>"
 msgstr "Digantung <span class=\"count\">(%s)</span>"
 
@@ -1294,7 +1374,9 @@ msgstr "Tapis mengikut jumlah"
 msgid "Any amount"
 msgstr "Sebarang jumlah"
 
+#. translators: %s: field label, e.g. Outstanding fees.
 #: includes/admin/class-uaip-sm-members-table.php:207
+#, php-format
 msgid "%s above 0"
 msgstr "%s melebihi 0"
 
@@ -1318,243 +1400,253 @@ msgstr "bagi ahli yang ditanda"
 msgid "No members found."
 msgstr "Tiada ahli ditemui."
 
+#. translators: %s: membership ID.
 #: includes/admin/class-uaip-sm-members-table.php:254
+#, php-format
 msgid "Select %s"
 msgstr "Pilih %s"
 
 #: includes/admin/class-uaip-sm-members-table.php:293
-#: includes/admin/class-uaip-sm-settings-page.php:268
+#: includes/admin/class-uaip-sm-settings-page.php:269
 msgid "View"
 msgstr "Lihat"
 
+#. translators: %s: company membership ID.
 #: includes/admin/class-uaip-sm-members-table.php:307
+#, php-format
 msgid "Staff of %s"
 msgstr "Kakitangan %s"
 
+#. translators: %s: company membership ID.
 #: includes/admin/class-uaip-sm-members-table.php:307
 msgid "primary contact"
 msgstr "wakil utama"
 
+#. translators: %d: number of staff logins.
 #: includes/admin/class-uaip-sm-members-table.php:311
+#, php-format
 msgid "Company · %d staff login"
 msgid_plural "Company · %d staff logins"
 msgstr[0] "Syarikat · %d log masuk kakitangan"
+msgstr[1] ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:46
-#: includes/admin/class-uaip-sm-settings-page.php:353
+#: includes/admin/class-uaip-sm-settings-page.php:47
+#: includes/admin/class-uaip-sm-settings-page.php:354
 msgid "Membership Settings"
 msgstr "Tetapan Keahlian"
 
-#: includes/admin/class-uaip-sm-settings-page.php:68
+#: includes/admin/class-uaip-sm-settings-page.php:69
 msgid "Login and passwords"
 msgstr "Log masuk dan kata laluan"
 
-#: includes/admin/class-uaip-sm-settings-page.php:69
+#: includes/admin/class-uaip-sm-settings-page.php:70
 msgid "Members log in with"
 msgstr "Ahli log masuk dengan"
 
-#: includes/admin/class-uaip-sm-settings-page.php:71
+#: includes/admin/class-uaip-sm-settings-page.php:72
 msgid "Failed logins"
 msgstr "Log masuk gagal"
 
-#: includes/admin/class-uaip-sm-settings-page.php:73
+#: includes/admin/class-uaip-sm-settings-page.php:74
 #: includes/class-uaip-sm-portal.php:587
 msgid "Member portal"
 msgstr "Portal ahli"
 
-#: includes/admin/class-uaip-sm-settings-page.php:74
+#: includes/admin/class-uaip-sm-settings-page.php:75
 msgid "Portal page"
 msgstr "Halaman portal"
 
-#: includes/admin/class-uaip-sm-settings-page.php:75
-#: includes/admin/class-uaip-sm-settings-page.php:283
+#: includes/admin/class-uaip-sm-settings-page.php:76
+#: includes/admin/class-uaip-sm-settings-page.php:284
 msgid "Portal tabs"
 msgstr "Tab portal"
 
-#: includes/admin/class-uaip-sm-settings-page.php:76
+#: includes/admin/class-uaip-sm-settings-page.php:77
 msgid "How to pay"
 msgstr "Cara membayar"
 
-#: includes/admin/class-uaip-sm-settings-page.php:78
+#: includes/admin/class-uaip-sm-settings-page.php:79
 msgid "Roles and access"
 msgstr "Peranan dan akses"
 
-#: includes/admin/class-uaip-sm-settings-page.php:79
+#: includes/admin/class-uaip-sm-settings-page.php:80
 msgid "Member role"
 msgstr "Peranan ahli"
 
-#: includes/admin/class-uaip-sm-settings-page.php:80
+#: includes/admin/class-uaip-sm-settings-page.php:81
 msgid "Role when expired"
 msgstr "Peranan apabila tamat tempoh"
 
-#: includes/admin/class-uaip-sm-settings-page.php:81
-#: includes/admin/class-uaip-sm-settings-page.php:238
+#: includes/admin/class-uaip-sm-settings-page.php:82
+#: includes/admin/class-uaip-sm-settings-page.php:239
 msgid "Keep members on the site"
 msgstr "Kekalkan ahli di laman"
 
-#: includes/admin/class-uaip-sm-settings-page.php:83
+#: includes/admin/class-uaip-sm-settings-page.php:84
 msgid "Display"
 msgstr "Paparan"
 
-#: includes/admin/class-uaip-sm-settings-page.php:84
+#: includes/admin/class-uaip-sm-settings-page.php:85
 msgid "Currency"
 msgstr "Mata wang"
 
-#: includes/admin/class-uaip-sm-settings-page.php:86
+#: includes/admin/class-uaip-sm-settings-page.php:87
 msgid "Data"
 msgstr "Data"
 
-#: includes/admin/class-uaip-sm-settings-page.php:87
+#: includes/admin/class-uaip-sm-settings-page.php:88
 msgid "Encryption"
 msgstr "Penyulitan"
 
-#: includes/admin/class-uaip-sm-settings-page.php:88
+#: includes/admin/class-uaip-sm-settings-page.php:89
 msgid "Uninstall"
 msgstr "Nyahpasang"
 
-#: includes/admin/class-uaip-sm-settings-page.php:124
+#: includes/admin/class-uaip-sm-settings-page.php:125
 #: includes/class-uaip-sm-portal.php:514
 msgid "Membership ID or email address"
 msgstr "No. keahlian atau alamat e-mel"
 
-#: includes/admin/class-uaip-sm-settings-page.php:125
+#: includes/admin/class-uaip-sm-settings-page.php:126
 msgid "Membership ID only"
 msgstr "No. keahlian sahaja"
 
-#: includes/admin/class-uaip-sm-settings-page.php:126
+#: includes/admin/class-uaip-sm-settings-page.php:127
 msgid "Email address only"
 msgstr "Alamat e-mel sahaja"
 
-#: includes/admin/class-uaip-sm-settings-page.php:146
+#: includes/admin/class-uaip-sm-settings-page.php:147
 msgid "Email each new member a link to set their own password (recommended)"
 msgstr "Hantar pautan kepada setiap ahli baharu untuk menetapkan kata laluan sendiri (disyorkan)"
 
-#: includes/admin/class-uaip-sm-settings-page.php:150
+#: includes/admin/class-uaip-sm-settings-page.php:151
 msgid "Set the first password from a member field, e.g. the IC number"
 msgstr "Tetapkan kata laluan pertama daripada medan ahli, cth. nombor kad pengenalan"
 
-#: includes/admin/class-uaip-sm-settings-page.php:153
+#: includes/admin/class-uaip-sm-settings-page.php:154
 msgid "Field"
 msgstr "Medan"
 
-#: includes/admin/class-uaip-sm-settings-page.php:155
+#: includes/admin/class-uaip-sm-settings-page.php:156
 msgid "— Choose a field —"
 msgstr "— Pilih medan —"
 
-#: includes/admin/class-uaip-sm-settings-page.php:161
+#: includes/admin/class-uaip-sm-settings-page.php:162
 msgid "With a field, the password is set once when the member is added, using only its letters and digits. Members must choose a new password the first time they log in."
 msgstr "Dengan medan, kata laluan ditetapkan sekali apabila ahli ditambah, menggunakan huruf dan digitnya sahaja. Ahli mesti memilih kata laluan baharu kali pertama mereka log masuk."
 
-#: includes/admin/class-uaip-sm-settings-page.php:176
+#: includes/admin/class-uaip-sm-settings-page.php:177
 msgid "Failed attempts"
 msgstr "Cubaan gagal"
 
-#: includes/admin/class-uaip-sm-settings-page.php:182
+#: includes/admin/class-uaip-sm-settings-page.php:183
 msgid "Minutes"
 msgstr "Minit"
 
-#: includes/admin/class-uaip-sm-settings-page.php:187
+#. translators: 1: number input for failed attempts, 2: number input for minutes.
+#: includes/admin/class-uaip-sm-settings-page.php:188
+#, php-format
 msgid "After %1$s failed attempts, block that login for %2$s minutes."
 msgstr "Selepas %1$s cubaan gagal, sekat log masuk itu selama %2$s minit."
 
-#: includes/admin/class-uaip-sm-settings-page.php:209
+#: includes/admin/class-uaip-sm-settings-page.php:210
 msgid "Every member is a WordPress user. Only roles that can do nothing more than read the site can be given to members."
 msgstr "Setiap ahli ialah pengguna WordPress. Hanya peranan yang tidak boleh berbuat lebih daripada membaca laman boleh diberikan kepada ahli."
 
-#: includes/admin/class-uaip-sm-settings-page.php:223
+#: includes/admin/class-uaip-sm-settings-page.php:224
 msgid "Keep the member role"
 msgstr "Kekalkan peranan ahli"
 
-#: includes/admin/class-uaip-sm-settings-page.php:230
+#: includes/admin/class-uaip-sm-settings-page.php:231
 msgid "Optional. Expired or suspended members are moved to this role and moved back when they renew, so other plugins that check roles stay in step."
 msgstr "Pilihan. Ahli yang tamat tempoh atau digantung dipindahkan ke peranan ini dan dipindahkan semula apabila mereka memperbaharui keahlian, supaya pemalam lain yang menyemak peranan kekal selaras."
 
-#: includes/admin/class-uaip-sm-settings-page.php:239
+#: includes/admin/class-uaip-sm-settings-page.php:240
 msgid "Send members who open the WordPress dashboard back to the site"
 msgstr "Hantar semula ke laman ahli yang membuka papan pemuka WordPress"
 
-#: includes/admin/class-uaip-sm-settings-page.php:241
+#: includes/admin/class-uaip-sm-settings-page.php:242
 msgid "Hide the admin bar from members"
 msgstr "Sembunyikan bar pentadbir daripada ahli"
 
-#: includes/admin/class-uaip-sm-settings-page.php:249
+#: includes/admin/class-uaip-sm-settings-page.php:250
 msgid "Members log in and see their membership on one page. Put the Member Portal block or the [uaip_member_portal] shortcode on a page and choose it here; logged-out visitors see the login form there."
 msgstr "Ahli log masuk dan melihat keahlian mereka di satu halaman. Letakkan blok Portal Ahli atau kod pendek [uaip_member_portal] pada sebuah halaman dan pilih halaman itu di sini; pelawat yang belum log masuk melihat borang log masuk di situ."
 
-#: includes/admin/class-uaip-sm-settings-page.php:262
+#: includes/admin/class-uaip-sm-settings-page.php:263
 msgid "— Choose a page —"
 msgstr "— Pilih halaman —"
 
-#: includes/admin/class-uaip-sm-settings-page.php:274
+#: includes/admin/class-uaip-sm-settings-page.php:275
 msgid "Create a Member Portal page"
 msgstr "Cipta halaman Portal Ahli"
 
-#: includes/admin/class-uaip-sm-settings-page.php:284
+#: includes/admin/class-uaip-sm-settings-page.php:285
 msgid "Overview (always shown)"
 msgstr "Ringkasan (sentiasa dipaparkan)"
 
-#: includes/admin/class-uaip-sm-settings-page.php:285
+#: includes/admin/class-uaip-sm-settings-page.php:286
 msgid "My details: the fields shown to members, and the ones they may change"
 msgstr "Butiran saya: medan yang dipaparkan kepada ahli, dan yang boleh mereka ubah"
 
-#: includes/admin/class-uaip-sm-settings-page.php:287
+#: includes/admin/class-uaip-sm-settings-page.php:288
 msgid "Password: members change their own password"
 msgstr "Kata laluan: ahli menukar kata laluan sendiri"
 
-#: includes/admin/class-uaip-sm-settings-page.php:289
+#: includes/admin/class-uaip-sm-settings-page.php:290
 msgid "Certificates: members download their certificates"
 msgstr "Sijil: ahli memuat turun sijil mereka"
 
-#: includes/admin/class-uaip-sm-settings-page.php:291
+#: includes/admin/class-uaip-sm-settings-page.php:292
 msgid "Only while the membership is active (hide certificates when expired, suspended or pending)"
 msgstr "Hanya semasa keahlian aktif (sembunyikan sijil apabila tamat tempoh, digantung atau menunggu)"
 
-#: includes/admin/class-uaip-sm-settings-page.php:304
+#: includes/admin/class-uaip-sm-settings-page.php:305
 msgid "Shown in the portal when a member has an amount above 0 in a money field, e.g. bank account details and who to send the payment slip to."
 msgstr "Dipaparkan dalam portal apabila ahli mempunyai jumlah melebihi 0 dalam medan wang, cth. butiran akaun bank dan kepada siapa slip bayaran dihantar."
 
-#: includes/admin/class-uaip-sm-settings-page.php:316
+#: includes/admin/class-uaip-sm-settings-page.php:317
 msgid "Shown before amounts such as outstanding fees, e.g. RM or USD."
 msgstr "Dipaparkan sebelum jumlah seperti yuran tertunggak, cth. RM atau USD."
 
-#: includes/admin/class-uaip-sm-settings-page.php:325
-#: includes/admin/class-uaip-sm-settings-page.php:331
+#: includes/admin/class-uaip-sm-settings-page.php:326
+#: includes/admin/class-uaip-sm-settings-page.php:332
 msgid "Encrypt sensitive fields (such as IC numbers) in the database"
 msgstr "Sulitkan medan sensitif (seperti nombor kad pengenalan) dalam pangkalan data"
 
-#: includes/admin/class-uaip-sm-settings-page.php:326
+#: includes/admin/class-uaip-sm-settings-page.php:327
 msgid "To use this, add a secret key of at least 32 characters to wp-config.php, above the line \"That's all, stop editing!\", for example:"
 msgstr "Untuk menggunakannya, tambah kunci rahsia sekurang-kurangnya 32 aksara dalam wp-config.php, di atas baris \"That's all, stop editing!\", contohnya:"
 
-#: includes/admin/class-uaip-sm-settings-page.php:328
+#: includes/admin/class-uaip-sm-settings-page.php:329
 msgid "This example key was made for you just now and is not saved anywhere."
 msgstr "Kunci contoh ini dijana untuk anda sebentar tadi dan tidak disimpan di mana-mana."
 
-#: includes/admin/class-uaip-sm-settings-page.php:332
+#: includes/admin/class-uaip-sm-settings-page.php:333
 msgid "Keep a copy of UAIP_SM_KEY from wp-config.php somewhere safe. If the key is lost or changed, encrypted values cannot be read again."
 msgstr "Simpan salinan UAIP_SM_KEY daripada wp-config.php di tempat yang selamat. Jika kunci hilang atau ditukar, nilai yang disulitkan tidak boleh dibaca lagi."
 
-#: includes/admin/class-uaip-sm-settings-page.php:333
+#: includes/admin/class-uaip-sm-settings-page.php:334
 msgid "Encrypted fields can still be checked for duplicates and found by searching for the whole value, not part of it."
 msgstr "Medan yang disulitkan masih boleh disemak untuk pendua dan ditemui dengan mencari keseluruhan nilai, bukan sebahagiannya."
 
-#: includes/admin/class-uaip-sm-settings-page.php:340
+#: includes/admin/class-uaip-sm-settings-page.php:341
 msgid "Delete all members, fields, files and settings when the plugin is deleted"
 msgstr "Padam semua ahli, medan, fail dan tetapan apabila pemalam dipadam"
 
-#: includes/admin/class-uaip-sm-settings-page.php:341
+#: includes/admin/class-uaip-sm-settings-page.php:342
 msgid "Off by default, so removing the plugin by mistake never loses your member register. WordPress user accounts of members are kept either way."
 msgstr "Dimatikan secara lalai, supaya membuang pemalam secara tidak sengaja tidak menghilangkan daftar ahli anda. Akaun pengguna WordPress ahli dikekalkan dalam apa jua keadaan."
 
-#: includes/admin/class-uaip-sm-settings-page.php:349
+#: includes/admin/class-uaip-sm-settings-page.php:350
 msgid "Sorry, you are not allowed to change membership settings."
 msgstr "Maaf, anda tidak dibenarkan menukar tetapan keahlian."
 
-#: includes/admin/class-uaip-sm-settings-page.php:371
+#: includes/admin/class-uaip-sm-settings-page.php:474
 msgid "Sorry, you are not allowed to create pages."
 msgstr "Maaf, anda tidak dibenarkan mencipta halaman."
 
-#: includes/admin/class-uaip-sm-settings-page.php:378
+#: includes/admin/class-uaip-sm-settings-page.php:481
 #: build/blocks/editor.js:1
 msgid "Member Portal"
 msgstr "Portal Ahli"
@@ -1680,33 +1772,97 @@ msgstr "Keahlian tamat tempoh"
 msgid "Certificate ready"
 msgstr "Sijil sudah sedia"
 
+#. translators: Email subject. {site_name} is a merge tag: keep it as it is.
 #: includes/class-uaip-sm-emails.php:47
 msgid "[{site_name}] Your member login"
 msgstr "[{site_name}] Log masuk ahli anda"
 
-msgid "Dear {name},\n\nYou can now log in to the member portal of {site_name}:\n{portal_url}\n\nMembership ID: {member_no}\n{password_hint}\n"
-msgstr "Kepada {name},\n\nAnda kini boleh log masuk ke portal ahli {site_name}:\n{portal_url}\n\nNo. keahlian: {member_no}\n{password_hint}\n"
+#. translators: Email body. Words in {braces} are merge tags: keep them as they are.
+#: includes/class-uaip-sm-emails.php:49
+msgid ""
+"Dear {name},\n"
+"\n"
+"You can now log in to the member portal of {site_name}:\n"
+"{portal_url}\n"
+"\n"
+"Membership ID: {member_no}\n"
+"{password_hint}\n"
+""
+msgstr ""
+"Kepada {name},\n"
+"\n"
+"Anda kini boleh log masuk ke portal ahli {site_name}:\n"
+"{portal_url}\n"
+"\n"
+"No. keahlian: {member_no}\n"
+"{password_hint}\n"
+""
 
+#. translators: Email subject. Words in {braces} are merge tags: keep them as they are.
 #: includes/class-uaip-sm-emails.php:54
 msgid "[{site_name}] Your membership expires on {valid_until}"
 msgstr "[{site_name}] Keahlian anda tamat pada {valid_until}"
 
-msgid "Dear {name},\n\nYour membership ({member_no}) is valid until {valid_until}. Please renew it before then.\n\nYou can check your membership in the member portal:\n{portal_url}\n"
-msgstr "Kepada {name},\n\nKeahlian anda ({member_no}) sah sehingga {valid_until}. Sila perbaharuinya sebelum tarikh itu.\n\nAnda boleh menyemak keahlian anda di portal ahli:\n{portal_url}\n"
+#. translators: Email body. Words in {braces} are merge tags: keep them as they are.
+#: includes/class-uaip-sm-emails.php:56
+msgid ""
+"Dear {name},\n"
+"\n"
+"Your membership ({member_no}) is valid until {valid_until}. Please renew it before then.\n"
+"\n"
+"You can check your membership in the member portal:\n"
+"{portal_url}\n"
+""
+msgstr ""
+"Kepada {name},\n"
+"\n"
+"Keahlian anda ({member_no}) sah sehingga {valid_until}. Sila perbaharuinya sebelum tarikh itu.\n"
+"\n"
+"Anda boleh menyemak keahlian anda di portal ahli:\n"
+"{portal_url}\n"
+""
 
+#. translators: Email subject. {site_name} is a merge tag: keep it as it is.
 #: includes/class-uaip-sm-emails.php:61
 msgid "[{site_name}] Your membership has expired"
 msgstr "[{site_name}] Keahlian anda telah tamat tempoh"
 
-msgid "Dear {name},\n\nYour membership ({member_no}) expired on {valid_until}. Please contact us to renew it.\n\n{portal_url}\n"
-msgstr "Kepada {name},\n\nKeahlian anda ({member_no}) telah tamat tempoh pada {valid_until}. Sila hubungi kami untuk memperbaharuinya.\n\n{portal_url}\n"
+#. translators: Email body. Words in {braces} are merge tags: keep them as they are.
+#: includes/class-uaip-sm-emails.php:63
+msgid ""
+"Dear {name},\n"
+"\n"
+"Your membership ({member_no}) expired on {valid_until}. Please contact us to renew it.\n"
+"\n"
+"{portal_url}\n"
+""
+msgstr ""
+"Kepada {name},\n"
+"\n"
+"Keahlian anda ({member_no}) telah tamat tempoh pada {valid_until}. Sila hubungi kami untuk memperbaharuinya.\n"
+"\n"
+"{portal_url}\n"
+""
 
+#. translators: Email subject. {site_name} is a merge tag: keep it as it is.
 #: includes/class-uaip-sm-emails.php:68
 msgid "[{site_name}] Your certificate is ready"
 msgstr "[{site_name}] Sijil anda sudah sedia"
 
-msgid "Dear {name},\n\nA new certificate has been added to your membership. You can download it from the member portal:\n{portal_url}\n"
-msgstr "Kepada {name},\n\nSijil baharu telah ditambah pada keahlian anda. Anda boleh memuat turunnya dari portal ahli:\n{portal_url}\n"
+#. translators: Email body. Words in {braces} are merge tags: keep them as they are.
+#: includes/class-uaip-sm-emails.php:70
+msgid ""
+"Dear {name},\n"
+"\n"
+"A new certificate has been added to your membership. You can download it from the member portal:\n"
+"{portal_url}\n"
+""
+msgstr ""
+"Kepada {name},\n"
+"\n"
+"Sijil baharu telah ditambah pada keahlian anda. Anda boleh memuat turunnya dari portal ahli:\n"
+"{portal_url}\n"
+""
 
 #: includes/class-uaip-sm-emails.php:165
 msgid "Days until expiry"
@@ -1732,7 +1888,9 @@ msgstr "Cara log masuk kali pertama (e-mel selamat datang)"
 msgid "no expiry"
 msgstr "tiada tarikh tamat"
 
+#. translators: %s: field label, e.g. IC number.
 #: includes/class-uaip-sm-emails.php:226
+#, php-format
 msgid "First password: your %s, letters and digits only (no dashes or spaces). You will be asked to choose your own password when you first log in."
 msgstr "Kata laluan pertama: %s anda, huruf dan digit sahaja (tanpa sengkang atau ruang). Anda akan diminta memilih kata laluan sendiri apabila log masuk kali pertama."
 
@@ -1748,7 +1906,9 @@ msgstr "Jika anda belum menetapkan kata laluan, gunakan \"Lupa kata laluan?\" di
 msgid "Siti Contoh"
 msgstr "Siti Contoh"
 
+#. translators: %s: email subject.
 #: includes/class-uaip-sm-emails.php:315
+#, php-format
 msgid "[Test] %s"
 msgstr "[Ujian] %s"
 
@@ -1771,7 +1931,7 @@ msgid "Email address"
 msgstr "Alamat e-mel"
 
 #: includes/class-uaip-sm-fields.php:71
-#: includes/class-uaip-sm-fields.php:825
+#: includes/class-uaip-sm-fields.php:827
 msgid "Phone number"
 msgstr "Nombor telefon"
 
@@ -1817,87 +1977,115 @@ msgstr "No. keahlian"
 msgid "Member since"
 msgstr "Ahli sejak"
 
+#. translators: %s: field key.
 #: includes/class-uaip-sm-fields.php:346
+#, php-format
 msgid "The key \"%s\" is still in use by another field. Save the list without it first."
 msgstr "Kunci \"%s\" masih digunakan oleh medan lain. Simpan senarai tanpanya dahulu."
 
+#. translators: %s: field label or key.
 #: includes/class-uaip-sm-fields.php:446
+#, php-format
 msgid "Field \"%s\": the key must start with a letter and use only a-z, 0-9 and _."
 msgstr "Medan \"%s\": kunci mesti bermula dengan huruf dan hanya menggunakan a-z, 0-9 dan _."
 
+#. translators: %s: field key.
 #: includes/class-uaip-sm-fields.php:453
+#, php-format
 msgid "Two fields use the key \"%s\"."
 msgstr "Dua medan menggunakan kunci \"%s\"."
 
+#. translators: %s: field key.
 #: includes/class-uaip-sm-fields.php:461
+#, php-format
 msgid "The key \"%s\" is reserved. Choose another one."
 msgstr "Kunci \"%s\" dikhaskan. Pilih kunci lain."
 
+#. translators: %s: field key.
 #: includes/class-uaip-sm-fields.php:488
+#, php-format
 msgid "Field \"%s\" needs a label."
 msgstr "Medan \"%s\" memerlukan label."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-fields.php:516
+#, php-format
 msgid "Field \"%s\" needs at least one choice."
 msgstr "Medan \"%s\" memerlukan sekurang-kurangnya satu pilihan."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-fields.php:585
+#, php-format
 msgid "%s is not a valid email address."
 msgstr "%s bukan alamat e-mel yang sah."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-fields.php:591
+#, php-format
 msgid "%s is not a valid phone number."
 msgstr "%s bukan nombor telefon yang sah."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-fields.php:598
+#, php-format
 msgid "%s must be a number."
 msgstr "%s mesti nombor."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-fields.php:605
+#, php-format
 msgid "%s must be an amount, e.g. 150.00."
 msgstr "%s mesti jumlah wang, cth. 150.00."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-fields.php:612
+#, php-format
 msgid "%s must be a date (YYYY-MM-DD)."
 msgstr "%s mesti tarikh (YYYY-MM-DD)."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-fields.php:619
+#, php-format
 msgid "Choose one of the listed values for %s."
 msgstr "Pilih salah satu nilai yang disenaraikan untuk %s."
 
-#: includes/class-uaip-sm-fields.php:626
+#. translators: %s: field label.
+#: includes/class-uaip-sm-fields.php:628
+#, php-format
 msgid "%s must be a web address starting with https://."
 msgstr "%s mesti alamat web yang bermula dengan https://."
 
-#: includes/class-uaip-sm-fields.php:634
+#. translators: %s: field label.
+#: includes/class-uaip-sm-fields.php:636
+#, php-format
 msgid "%s must be a MyKad number: 12 digits, e.g. 900101-10-5678."
 msgstr "%s mesti nombor MyKad: 12 digit, cth. 900101-10-5678."
 
-#: includes/class-uaip-sm-fields.php:763
+#: includes/class-uaip-sm-fields.php:765
 msgid "No"
 msgstr "Tidak"
 
-#: includes/class-uaip-sm-fields.php:816
+#: includes/class-uaip-sm-fields.php:818
 msgid "IC number"
 msgstr "No. kad pengenalan"
 
-#: includes/class-uaip-sm-fields.php:826
+#: includes/class-uaip-sm-fields.php:828
 msgid "Certification number"
 msgstr "Nombor pensijilan"
 
-#: includes/class-uaip-sm-fields.php:827
+#: includes/class-uaip-sm-fields.php:829
 msgid "Certification start date"
 msgstr "Tarikh mula pensijilan"
 
-#: includes/class-uaip-sm-fields.php:830
+#: includes/class-uaip-sm-fields.php:832
 msgid "Invoice number"
 msgstr "Nombor invois"
 
-#: includes/class-uaip-sm-fields.php:839
+#: includes/class-uaip-sm-fields.php:841
 msgid "Outstanding fees"
 msgstr "Yuran tertunggak"
 
-#: includes/class-uaip-sm-fields.php:846
+#: includes/class-uaip-sm-fields.php:848
 msgid "CEU points"
 msgstr "Mata CEU"
 
@@ -1968,15 +2156,21 @@ msgstr "Fail tiada atau lebih besar daripada 10 MB."
 msgid "The file has column titles but no member rows."
 msgstr "Fail mempunyai tajuk lajur tetapi tiada baris ahli."
 
+#. translators: %s: maximum number of rows.
 #: includes/class-uaip-sm-importer.php:114
+#, php-format
 msgid "The file has more than %s rows. Split it into smaller files."
 msgstr "Fail mempunyai lebih daripada %s baris. Pecahkan kepada fail yang lebih kecil."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-importer.php:254
+#, php-format
 msgid "Two columns are set to \"%s\". Choose it for one column only."
 msgstr "Dua lajur ditetapkan kepada \"%s\". Pilihnya untuk satu lajur sahaja."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-importer.php:286
+#, php-format
 msgid "Choose the column that holds the %s: members are matched on it."
 msgstr "Pilih lajur yang mengandungi %s: ahli dipadankan menggunakannya."
 
@@ -1984,31 +2178,45 @@ msgstr "Pilih lajur yang mengandungi %s: ahli dipadankan menggunakannya."
 msgid "Check the file before importing it."
 msgstr "Semak fail sebelum mengimportnya."
 
+#. translators: %s: membership ID.
 #: includes/class-uaip-sm-importer.php:428
+#, php-format
 msgid "There is no company membership with the ID %s."
 msgstr "Tiada keahlian syarikat dengan no. %s."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-importer.php:453
+#, php-format
 msgid "No %s in this row."
 msgstr "Tiada %s dalam baris ini."
 
+#. translators: %s: company membership ID.
 #: includes/class-uaip-sm-importer.php:462
+#, php-format
 msgid "This member already exists and is not a staff login of %s."
 msgstr "Ahli ini sudah wujud dan bukan log masuk kakitangan %s."
 
+#. translators: 1: field label, 2: row number.
 #: includes/class-uaip-sm-importer.php:497
+#, php-format
 msgid "Same %1$s as row %2$d."
 msgstr "%1$s sama seperti baris %2$d."
 
+#. translators: %s: field label, e.g. IC number.
 #: includes/class-uaip-sm-importer.php:507
+#, php-format
 msgid "No %s for the first password."
 msgstr "Tiada %s untuk kata laluan pertama."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-importer.php:598
+#, php-format
 msgid "The %s was turned into a number like 9.0E+11 by the spreadsheet. Format that column as Text and save the file again."
 msgstr "%s telah ditukar oleh hamparan kepada nombor seperti 9.0E+11. Formatkan lajur itu sebagai Text dan simpan fail sekali lagi."
 
+#. translators: %s: description of a change.
 #: includes/class-uaip-sm-log.php:79
+#, php-format
 msgid "%s (CSV import)"
 msgstr "%s (import CSV)"
 
@@ -2016,7 +2224,9 @@ msgstr "%s (import CSV)"
 msgid "Member added"
 msgstr "Ahli ditambah"
 
+#. translators: %s: list of changes.
 #: includes/class-uaip-sm-log.php:104
+#, php-format
 msgid "Changed %s"
 msgstr "Ditukar %s"
 
@@ -2040,19 +2250,27 @@ msgstr "Kata laluan dikembalikan kepada kata laluan pertama"
 msgid "Member changed their password"
 msgstr "Ahli menukar kata laluan"
 
+#. translators: %s: list of field names.
 #: includes/class-uaip-sm-log.php:122
+#, php-format
 msgid "Member updated %s in the portal"
 msgstr "Ahli mengemas kini %s di portal"
 
+#. translators: %s: certificate title.
 #: includes/class-uaip-sm-log.php:125
+#, php-format
 msgid "Certificate added: %s"
 msgstr "Sijil ditambah: %s"
 
+#. translators: %s: certificate title.
 #: includes/class-uaip-sm-log.php:128
+#, php-format
 msgid "Certificate deleted: %s"
 msgstr "Sijil dipadam: %s"
 
+#. translators: %s: certificate title.
 #: includes/class-uaip-sm-log.php:131
+#, php-format
 msgid "Certificate downloaded: %s"
 msgstr "Sijil dimuat turun: %s"
 
@@ -2064,15 +2282,21 @@ msgstr "E-mel dihantar bahawa sijil sudah sedia"
 msgid "Sensitive details viewed"
 msgstr "Butiran sensitif dilihat"
 
+#. translators: %s: email name.
 #: includes/class-uaip-sm-log.php:140
+#, php-format
 msgid "Email sent: %s"
 msgstr "E-mel dihantar: %s"
 
+#. translators: 1: amount, 2: field label.
 #: includes/class-uaip-sm-log.php:143
+#, php-format
 msgid "Added %1$s to %2$s"
 msgstr "Ditambah %1$s kepada %2$s"
 
+#. translators: %s: staff login ID.
 #: includes/class-uaip-sm-log.php:146
+#, php-format
 msgid "Primary contact set to %s"
 msgstr "Wakil utama ditetapkan kepada %s"
 
@@ -2080,10 +2304,13 @@ msgstr "Wakil utama ditetapkan kepada %s"
 msgid "Set-password link emailed"
 msgstr "Pautan menetapkan kata laluan dihantar"
 
+#. translators: %d: minutes.
 #: includes/class-uaip-sm-login.php:89
+#, php-format
 msgid "Too many failed login attempts. Please try again in %d minute."
 msgid_plural "Too many failed login attempts. Please try again in %d minutes."
 msgstr[0] "Terlalu banyak cubaan log masuk yang gagal. Sila cuba lagi dalam %d minit."
+msgstr[1] ""
 
 #: includes/class-uaip-sm-login.php:124
 msgid "The login details are not correct."
@@ -2102,11 +2329,15 @@ msgstr "Log masuk kakitangan hanya boleh ditambah pada keahlian syarikat."
 msgid "A member cannot be moved between a company membership and a personal one. Add a new record instead."
 msgstr "Ahli tidak boleh dipindahkan antara keahlian syarikat dan keahlian peribadi. Tambah rekod baharu."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-members.php:356
+#, php-format
 msgid "%s is required."
 msgstr "%s wajib diisi."
 
+#. translators: %s: field label.
 #: includes/class-uaip-sm-members.php:361
+#, php-format
 msgid "Another member already has this %s."
 msgstr "Ahli lain sudah mempunyai %s ini."
 
@@ -2150,7 +2381,9 @@ msgstr "Masukkan log masuk dan kata laluan anda."
 msgid "Your current password is not correct."
 msgstr "Kata laluan semasa anda tidak betul."
 
+#. translators: %d: minimum number of characters.
 #: includes/class-uaip-sm-portal.php:265
+#, php-format
 msgid "Use at least %d characters."
 msgstr "Gunakan sekurang-kurangnya %d aksara."
 
@@ -2178,7 +2411,9 @@ msgstr "Butiran anda telah disimpan."
 msgid "You have logged out."
 msgstr "Anda telah log keluar."
 
+#. translators: %s: the member's name.
 #: includes/class-uaip-sm-portal.php:497
+#, php-format
 msgid "You are logged in as %s."
 msgstr "Anda log masuk sebagai %s."
 
@@ -2230,29 +2465,39 @@ msgstr "Butiran saya"
 msgid "Change your password"
 msgstr "Tukar kata laluan anda"
 
+#. translators: 1: company name, 2: company membership ID.
 #: includes/class-uaip-sm-portal.php:621
+#, php-format
 msgid "Primary contact of %1$s (%2$s)"
 msgstr "Wakil utama %1$s (%2$s)"
 
+#. translators: 1: company name, 2: company membership ID.
 #: includes/class-uaip-sm-portal.php:621
+#, php-format
 msgid "Staff of %1$s (%2$s)"
 msgstr "Kakitangan %1$s (%2$s)"
 
+#. translators: %d: number of days.
 #: includes/class-uaip-sm-portal.php:649
 msgid "Expires today"
 msgstr "Tamat hari ini"
 
+#. translators: %d: number of days.
 #: includes/class-uaip-sm-portal.php:649
+#, php-format
 msgid "Expires in %d day"
 msgid_plural "Expires in %d days"
 msgstr[0] "Tamat dalam %d hari"
+msgstr[1] ""
 
 #: includes/class-uaip-sm-portal.php:663
 #: includes/class-uaip-sm-types.php:98
 msgid "No expiry"
 msgstr "Tiada tarikh tamat"
 
+#. translators: %s: date.
 #: includes/class-uaip-sm-portal.php:687
+#, php-format
 msgid "Your membership expired on %s. Please contact us to renew it."
 msgstr "Keahlian anda telah tamat tempoh pada %s. Sila hubungi kami untuk memperbaharuinya."
 
@@ -2280,19 +2525,27 @@ msgstr "Sijil anda boleh didapati semula sebaik sahaja keahlian anda aktif."
 msgid "There are no certificates for you yet."
 msgstr "Belum ada sijil untuk anda."
 
+#. translators: %s: certificate number.
 #: includes/class-uaip-sm-portal.php:749
+#, php-format
 msgid "No. %s"
 msgstr "No. %s"
 
+#. translators: %s: date.
 #: includes/class-uaip-sm-portal.php:753
+#, php-format
 msgid "Issued %s"
 msgstr "Dikeluarkan %s"
 
+#. translators: %s: date.
 #: includes/class-uaip-sm-portal.php:760
+#, php-format
 msgid "Expired %s"
 msgstr "Tamat tempoh %s"
 
+#. translators: %s: date.
 #: includes/class-uaip-sm-portal.php:760
+#, php-format
 msgid "Valid until %s"
 msgstr "Sah sehingga %s"
 
@@ -2332,7 +2585,9 @@ msgstr "Kata laluan baharu"
 msgid "New password again"
 msgstr "Kata laluan baharu sekali lagi"
 
+#. translators: %d: minimum number of characters.
 #: includes/class-uaip-sm-portal.php:904
+#, php-format
 msgid "At least %d characters. Not your membership ID or identity number."
 msgstr "Sekurang-kurangnya %d aksara. Bukan no. keahlian atau nombor pengenalan anda."
 
@@ -2398,15 +2653,21 @@ msgstr "5 tahun"
 msgid "Until 31 December"
 msgstr "Sehingga 31 Disember"
 
+#. translators: %s: type key.
 #: includes/class-uaip-sm-types.php:182
+#, php-format
 msgid "The type key \"%s\" must start with a letter and use only a-z, 0-9, - and _."
 msgstr "Kunci jenis \"%s\" mesti bermula dengan huruf dan hanya menggunakan a-z, 0-9, - dan _."
 
+#. translators: %s: type key.
 #: includes/class-uaip-sm-types.php:186
+#, php-format
 msgid "Two types use the key \"%s\"."
 msgstr "Dua jenis menggunakan kunci \"%s\"."
 
+#. translators: %s: type key.
 #: includes/class-uaip-sm-types.php:190
+#, php-format
 msgid "The type \"%s\" needs a name."
 msgstr "Jenis \"%s\" memerlukan nama."
 
@@ -2414,14 +2675,19 @@ msgstr "Jenis \"%s\" memerlukan nama."
 msgid "Keep at least one membership type."
 msgstr "Kekalkan sekurang-kurangnya satu jenis keahlian."
 
+#. translators: %s: type name.
 #: includes/class-uaip-sm-types.php:206
+#, php-format
 msgid "The type \"%s\" already has members, so it cannot be switched between a company and a personal membership."
 msgstr "Jenis \"%s\" sudah mempunyai ahli, jadi ia tidak boleh ditukar antara keahlian syarikat dan keahlian peribadi."
 
+#. translators: 1: type name, 2: number of members.
 #: includes/class-uaip-sm-types.php:212
+#, php-format
 msgid "The type \"%1$s\" still has %2$d member. Move them to another type first."
 msgid_plural "The type \"%1$s\" still has %2$d members. Move them to another type first."
 msgstr[0] "Jenis \"%1$s\" masih mempunyai %2$d ahli. Pindahkan mereka ke jenis lain dahulu."
+msgstr[1] ""
 
 #: build/blocks/editor.js:1
 msgid "Logged-in members see their membership here; visitors see the login form."
@@ -2481,3 +2747,55 @@ msgstr "keahlian"
 msgctxt "block keyword"
 msgid "account"
 msgstr "akaun"
+
+#. translators: 1: number of member records, 2: number of certificate files.
+#: includes/admin/class-uaip-sm-settings-page.php:381
+#, php-format
+msgid "Membership was reset to a fresh install: %1$s member records and %2$s certificate files were deleted. Their WordPress accounts were kept as Subscribers."
+msgstr "Keahlian telah ditetapkan semula seperti pemasangan baharu: %1$s rekod ahli dan %2$s fail sijil telah dipadam. Akaun WordPress mereka dikekalkan sebagai Pelanggan."
+
+#. translators: %s: the word to type, RESET.
+#: includes/admin/class-uaip-sm-settings-page.php:388
+#, php-format
+msgid "Nothing was reset: type %s in the box to confirm."
+msgstr "Tiada apa-apa ditetapkan semula: taip %s dalam kotak untuk mengesahkan."
+
+#: includes/admin/class-uaip-sm-settings-page.php:404
+msgid "Start over"
+msgstr "Mula semula"
+
+#: includes/admin/class-uaip-sm-settings-page.php:405
+msgid "Puts the membership plugin back to a fresh install, for example after trying it out with test data."
+msgstr "Mengembalikan pemalam keahlian seperti pemasangan baharu, contohnya selepas mencubanya dengan data ujian."
+
+#. translators: 1: number of members, 2: number of staff logins, 3: number of certificate files.
+#: includes/admin/class-uaip-sm-settings-page.php:412
+#, php-format
+msgid "Deletes all member records (%1$s members, %2$s staff logins), their certificates (%3$s files) and the activity log."
+msgstr "Memadam semua rekod ahli (%1$s ahli, %2$s log masuk kakitangan), sijil mereka (%3$s fail) dan log aktiviti."
+
+#: includes/admin/class-uaip-sm-settings-page.php:420
+msgid "Puts fields, membership types, these settings and the email texts back to their defaults."
+msgstr "Mengembalikan medan, jenis keahlian, tetapan ini dan teks e-mel kepada asalnya."
+
+#: includes/admin/class-uaip-sm-settings-page.php:421
+msgid "Keeps the WordPress user accounts of members (they become Subscribers), Membership Managers and your pages, including the portal page."
+msgstr "Mengekalkan akaun pengguna WordPress ahli (mereka menjadi Pelanggan), Pengurus Keahlian dan halaman anda, termasuk halaman portal."
+
+#: includes/admin/class-uaip-sm-settings-page.php:423
+msgid "This cannot be undone. Export your members first if you may need them again."
+msgstr "Tindakan ini tidak boleh dibatalkan. Eksport ahli anda dahulu jika anda mungkin memerlukannya lagi."
+
+#. translators: %s: the word to type, RESET.
+#: includes/admin/class-uaip-sm-settings-page.php:431
+#, php-format
+msgid "Type %s to confirm"
+msgstr "Taip %s untuk mengesahkan"
+
+#: includes/admin/class-uaip-sm-settings-page.php:436
+msgid "Reset to a fresh install"
+msgstr "Tetapkan semula seperti pemasangan baharu"
+
+#: includes/admin/class-uaip-sm-settings-page.php:446
+msgid "Sorry, you are not allowed to reset the membership plugin."
+msgstr "Maaf, anda tidak dibenarkan menetapkan semula pemalam keahlian."

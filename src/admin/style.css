@@ -129,3 +129,15 @@
 .uaip-sm-types-table input.regular-text { width: 100%; max-width: 20rem; }
 
 .uaip-sm-code { display: inline-block; margin: 0.3rem 0; padding: 0.4rem 0.6rem; background: #f6f7f7; border: 1px solid #dcdcde; user-select: all; }
+
+/* Destructive actions (Settings → Start over). */
+.uaip-sm-wrap .button.uaip-sm-danger {
+  border-color: #b32d2e;
+  color: #b32d2e;
+}
+.uaip-sm-wrap .button.uaip-sm-danger:hover,
+.uaip-sm-wrap .button.uaip-sm-danger:focus {
+  background: #b32d2e;
+  border-color: #b32d2e;
+  color: #fff;
+}

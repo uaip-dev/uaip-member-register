@@ -116,6 +116,10 @@ The plugin protects its private folder with .htaccess, which nginx ignores. Tool
 
 Encrypted values cannot be read without it. Keep a copy of UAIP_SM_KEY from wp-config.php somewhere safe before you turn encryption on.
 
+= I tried it out with test data. Can I start again? =
+
+Yes. Membership → Settings → Start over deletes all members, certificates and the activity log and puts fields, membership types, settings and email texts back to their defaults. Members' WordPress user accounts are kept as Subscribers. Only administrators see it, and you type RESET to confirm.
+
 = What happens to my data if I delete the plugin? =
 
 Nothing, unless you turn on "Delete all members, fields, files and settings when the plugin is deleted" under Membership → Settings. Members' WordPress user accounts are never deleted by the plugin.
@@ -127,4 +131,4 @@ No. It makes no requests to other servers. Emails are sent by your own site.
 == Changelog ==
 
 = 0.1.0 =
-* First release: member fields and types, member list and activity log, member logins with membership ID and first password from a field, member portal, private certificates with bulk ZIP upload, corporate members with staff logins, renewal reminders and emails, CSV import and export, encryption of sensitive fields, privacy tools, English and Bahasa Melayu.
+* First release: member fields and types, member list and activity log, member logins with membership ID and first password from a field, member portal, private certificates with bulk ZIP upload, corporate members with staff logins, renewal reminders and emails, CSV import and export, encryption of sensitive fields, privacy tools, a "Start over" reset, English and Bahasa Melayu.

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-27T23:20:03+00:00\n"
+"POT-Creation-Date: 2026-11-28T11:18:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: uaip-simple-membership\n"
@@ -45,7 +45,7 @@ msgid "Some member values are encrypted, but UAIP_SM_KEY in wp-config.php is mis
 msgstr ""
 
 #: includes/admin/class-uaip-sm-admin-menu.php:78
-#: includes/admin/class-uaip-sm-settings-page.php:47
+#: includes/admin/class-uaip-sm-settings-page.php:48
 msgid "Settings"
 msgstr ""
 
@@ -1161,7 +1161,7 @@ msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:787
 #: includes/admin/class-uaip-sm-members-page.php:1041
-#: includes/class-uaip-sm-fields.php:763
+#: includes/class-uaip-sm-fields.php:765
 msgid "Yes"
 msgstr ""
 
@@ -1261,8 +1261,8 @@ msgid "Open the WordPress account"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:1220
-#: includes/admin/class-uaip-sm-settings-page.php:70
-#: includes/admin/class-uaip-sm-settings-page.php:143
+#: includes/admin/class-uaip-sm-settings-page.php:71
+#: includes/admin/class-uaip-sm-settings-page.php:144
 msgid "First password"
 msgstr ""
 
@@ -1409,7 +1409,7 @@ msgid "Select %s"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-table.php:293
-#: includes/admin/class-uaip-sm-settings-page.php:268
+#: includes/admin/class-uaip-sm-settings-page.php:269
 msgid "View"
 msgstr ""
 
@@ -1432,223 +1432,275 @@ msgid_plural "Company · %d staff logins"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:46
-#: includes/admin/class-uaip-sm-settings-page.php:353
+#: includes/admin/class-uaip-sm-settings-page.php:47
+#: includes/admin/class-uaip-sm-settings-page.php:354
 msgid "Membership Settings"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:68
+#: includes/admin/class-uaip-sm-settings-page.php:69
 msgid "Login and passwords"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:69
+#: includes/admin/class-uaip-sm-settings-page.php:70
 msgid "Members log in with"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:71
+#: includes/admin/class-uaip-sm-settings-page.php:72
 msgid "Failed logins"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:73
+#: includes/admin/class-uaip-sm-settings-page.php:74
 #: includes/class-uaip-sm-portal.php:587
 msgid "Member portal"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:74
+#: includes/admin/class-uaip-sm-settings-page.php:75
 msgid "Portal page"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:75
-#: includes/admin/class-uaip-sm-settings-page.php:283
+#: includes/admin/class-uaip-sm-settings-page.php:76
+#: includes/admin/class-uaip-sm-settings-page.php:284
 msgid "Portal tabs"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:76
+#: includes/admin/class-uaip-sm-settings-page.php:77
 msgid "How to pay"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:78
+#: includes/admin/class-uaip-sm-settings-page.php:79
 msgid "Roles and access"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:79
+#: includes/admin/class-uaip-sm-settings-page.php:80
 msgid "Member role"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:80
+#: includes/admin/class-uaip-sm-settings-page.php:81
 msgid "Role when expired"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:81
-#: includes/admin/class-uaip-sm-settings-page.php:238
+#: includes/admin/class-uaip-sm-settings-page.php:82
+#: includes/admin/class-uaip-sm-settings-page.php:239
 msgid "Keep members on the site"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:83
+#: includes/admin/class-uaip-sm-settings-page.php:84
 msgid "Display"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:84
+#: includes/admin/class-uaip-sm-settings-page.php:85
 msgid "Currency"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:86
+#: includes/admin/class-uaip-sm-settings-page.php:87
 msgid "Data"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:87
+#: includes/admin/class-uaip-sm-settings-page.php:88
 msgid "Encryption"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:88
+#: includes/admin/class-uaip-sm-settings-page.php:89
 msgid "Uninstall"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:124
+#: includes/admin/class-uaip-sm-settings-page.php:125
 #: includes/class-uaip-sm-portal.php:514
 msgid "Membership ID or email address"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:125
+#: includes/admin/class-uaip-sm-settings-page.php:126
 msgid "Membership ID only"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:126
+#: includes/admin/class-uaip-sm-settings-page.php:127
 msgid "Email address only"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:146
+#: includes/admin/class-uaip-sm-settings-page.php:147
 msgid "Email each new member a link to set their own password (recommended)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:150
+#: includes/admin/class-uaip-sm-settings-page.php:151
 msgid "Set the first password from a member field, e.g. the IC number"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:153
+#: includes/admin/class-uaip-sm-settings-page.php:154
 msgid "Field"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:155
+#: includes/admin/class-uaip-sm-settings-page.php:156
 msgid "— Choose a field —"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:161
+#: includes/admin/class-uaip-sm-settings-page.php:162
 msgid "With a field, the password is set once when the member is added, using only its letters and digits. Members must choose a new password the first time they log in."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:176
+#: includes/admin/class-uaip-sm-settings-page.php:177
 msgid "Failed attempts"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:182
+#: includes/admin/class-uaip-sm-settings-page.php:183
 msgid "Minutes"
 msgstr ""
 
 #. translators: 1: number input for failed attempts, 2: number input for minutes.
-#: includes/admin/class-uaip-sm-settings-page.php:187
+#: includes/admin/class-uaip-sm-settings-page.php:188
 #, php-format
 msgid "After %1$s failed attempts, block that login for %2$s minutes."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:209
+#: includes/admin/class-uaip-sm-settings-page.php:210
 msgid "Every member is a WordPress user. Only roles that can do nothing more than read the site can be given to members."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:223
+#: includes/admin/class-uaip-sm-settings-page.php:224
 msgid "Keep the member role"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:230
+#: includes/admin/class-uaip-sm-settings-page.php:231
 msgid "Optional. Expired or suspended members are moved to this role and moved back when they renew, so other plugins that check roles stay in step."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:239
+#: includes/admin/class-uaip-sm-settings-page.php:240
 msgid "Send members who open the WordPress dashboard back to the site"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:241
+#: includes/admin/class-uaip-sm-settings-page.php:242
 msgid "Hide the admin bar from members"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:249
+#: includes/admin/class-uaip-sm-settings-page.php:250
 msgid "Members log in and see their membership on one page. Put the Member Portal block or the [uaip_member_portal] shortcode on a page and choose it here; logged-out visitors see the login form there."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:262
+#: includes/admin/class-uaip-sm-settings-page.php:263
 msgid "— Choose a page —"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:274
+#: includes/admin/class-uaip-sm-settings-page.php:275
 msgid "Create a Member Portal page"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:284
+#: includes/admin/class-uaip-sm-settings-page.php:285
 msgid "Overview (always shown)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:285
+#: includes/admin/class-uaip-sm-settings-page.php:286
 msgid "My details: the fields shown to members, and the ones they may change"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:287
+#: includes/admin/class-uaip-sm-settings-page.php:288
 msgid "Password: members change their own password"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:289
+#: includes/admin/class-uaip-sm-settings-page.php:290
 msgid "Certificates: members download their certificates"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:291
+#: includes/admin/class-uaip-sm-settings-page.php:292
 msgid "Only while the membership is active (hide certificates when expired, suspended or pending)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:304
+#: includes/admin/class-uaip-sm-settings-page.php:305
 msgid "Shown in the portal when a member has an amount above 0 in a money field, e.g. bank account details and who to send the payment slip to."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:316
+#: includes/admin/class-uaip-sm-settings-page.php:317
 msgid "Shown before amounts such as outstanding fees, e.g. RM or USD."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:325
-#: includes/admin/class-uaip-sm-settings-page.php:331
+#: includes/admin/class-uaip-sm-settings-page.php:326
+#: includes/admin/class-uaip-sm-settings-page.php:332
 msgid "Encrypt sensitive fields (such as IC numbers) in the database"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:326
+#: includes/admin/class-uaip-sm-settings-page.php:327
 msgid "To use this, add a secret key of at least 32 characters to wp-config.php, above the line \"That's all, stop editing!\", for example:"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:328
+#: includes/admin/class-uaip-sm-settings-page.php:329
 msgid "This example key was made for you just now and is not saved anywhere."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:332
+#: includes/admin/class-uaip-sm-settings-page.php:333
 msgid "Keep a copy of UAIP_SM_KEY from wp-config.php somewhere safe. If the key is lost or changed, encrypted values cannot be read again."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:333
+#: includes/admin/class-uaip-sm-settings-page.php:334
 msgid "Encrypted fields can still be checked for duplicates and found by searching for the whole value, not part of it."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:340
+#: includes/admin/class-uaip-sm-settings-page.php:341
 msgid "Delete all members, fields, files and settings when the plugin is deleted"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:341
+#: includes/admin/class-uaip-sm-settings-page.php:342
 msgid "Off by default, so removing the plugin by mistake never loses your member register. WordPress user accounts of members are kept either way."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:349
+#: includes/admin/class-uaip-sm-settings-page.php:350
 msgid "Sorry, you are not allowed to change membership settings."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:371
+#. translators: 1: number of member records, 2: number of certificate files.
+#: includes/admin/class-uaip-sm-settings-page.php:381
+#, php-format
+msgid "Membership was reset to a fresh install: %1$s member records and %2$s certificate files were deleted. Their WordPress accounts were kept as Subscribers."
+msgstr ""
+
+#. translators: %s: the word to type, RESET.
+#: includes/admin/class-uaip-sm-settings-page.php:388
+#, php-format
+msgid "Nothing was reset: type %s in the box to confirm."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-settings-page.php:404
+msgid "Start over"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-settings-page.php:405
+msgid "Puts the membership plugin back to a fresh install, for example after trying it out with test data."
+msgstr ""
+
+#. translators: 1: number of members, 2: number of staff logins, 3: number of certificate files.
+#: includes/admin/class-uaip-sm-settings-page.php:412
+#, php-format
+msgid "Deletes all member records (%1$s members, %2$s staff logins), their certificates (%3$s files) and the activity log."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-settings-page.php:420
+msgid "Puts fields, membership types, these settings and the email texts back to their defaults."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-settings-page.php:421
+msgid "Keeps the WordPress user accounts of members (they become Subscribers), Membership Managers and your pages, including the portal page."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-settings-page.php:423
+msgid "This cannot be undone. Export your members first if you may need them again."
+msgstr ""
+
+#. translators: %s: the word to type, RESET.
+#: includes/admin/class-uaip-sm-settings-page.php:431
+#, php-format
+msgid "Type %s to confirm"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-settings-page.php:436
+msgid "Reset to a fresh install"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-settings-page.php:446
+msgid "Sorry, you are not allowed to reset the membership plugin."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-settings-page.php:474
 msgid "Sorry, you are not allowed to create pages."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:378
+#: includes/admin/class-uaip-sm-settings-page.php:481
 #: build/blocks/editor.js:1
 msgid "Member Portal"
 msgstr ""
@@ -1907,7 +1959,7 @@ msgid "Email address"
 msgstr ""
 
 #: includes/class-uaip-sm-fields.php:71
-#: includes/class-uaip-sm-fields.php:825
+#: includes/class-uaip-sm-fields.php:827
 msgid "Phone number"
 msgstr ""
 
@@ -2026,42 +2078,42 @@ msgid "Choose one of the listed values for %s."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-uaip-sm-fields.php:626
+#: includes/class-uaip-sm-fields.php:628
 #, php-format
 msgid "%s must be a web address starting with https://."
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/class-uaip-sm-fields.php:634
+#: includes/class-uaip-sm-fields.php:636
 #, php-format
 msgid "%s must be a MyKad number: 12 digits, e.g. 900101-10-5678."
 msgstr ""
 
-#: includes/class-uaip-sm-fields.php:763
+#: includes/class-uaip-sm-fields.php:765
 msgid "No"
 msgstr ""
 
-#: includes/class-uaip-sm-fields.php:816
+#: includes/class-uaip-sm-fields.php:818
 msgid "IC number"
 msgstr ""
 
-#: includes/class-uaip-sm-fields.php:826
+#: includes/class-uaip-sm-fields.php:828
 msgid "Certification number"
 msgstr ""
 
-#: includes/class-uaip-sm-fields.php:827
+#: includes/class-uaip-sm-fields.php:829
 msgid "Certification start date"
 msgstr ""
 
-#: includes/class-uaip-sm-fields.php:830
+#: includes/class-uaip-sm-fields.php:832
 msgid "Invoice number"
 msgstr ""
 
-#: includes/class-uaip-sm-fields.php:839
+#: includes/class-uaip-sm-fields.php:841
 msgid "Outstanding fees"
 msgstr ""
 
-#: includes/class-uaip-sm-fields.php:846
+#: includes/class-uaip-sm-fields.php:848
 msgid "CEU points"
 msgstr ""
 
