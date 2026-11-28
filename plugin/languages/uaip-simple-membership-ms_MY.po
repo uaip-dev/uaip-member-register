@@ -156,7 +156,7 @@ msgid "File"
 msgstr "Fail"
 
 #: includes/admin/class-uaip-sm-certificates-page.php:301
-#: includes/admin/class-uaip-sm-import-page.php:468
+#: includes/admin/class-uaip-sm-import-page.php:467
 #: includes/class-uaip-sm-types.php:86
 msgid "Member"
 msgstr "Ahli"
@@ -419,7 +419,7 @@ msgid "Help text"
 msgstr "Teks bantuan"
 
 #: includes/admin/class-uaip-sm-fields-page.php:122
-#: includes/admin/class-uaip-sm-import-page.php:263
+#: includes/admin/class-uaip-sm-import-page.php:262
 #: includes/admin/class-uaip-sm-members-page.php:88
 #: includes/admin/class-uaip-sm-members-page.php:96
 #: includes/admin/class-uaip-sm-members-page.php:326
@@ -535,7 +535,7 @@ msgstr "Selesai"
 #: includes/admin/class-uaip-sm-members-page.php:422
 #: includes/admin/class-uaip-sm-members-page.php:743
 #: includes/admin/class-uaip-sm-members-page.php:857
-#: includes/admin/class-uaip-sm-members-page.php:1183
+#: includes/admin/class-uaip-sm-members-page.php:1182
 #: includes/admin/class-uaip-sm-members-table.php:104
 #: includes/admin/class-uaip-sm-members-table.php:300
 msgid "Delete"
@@ -582,7 +582,7 @@ msgid "This screen needs JavaScript."
 msgstr "Skrin ini memerlukan JavaScript."
 
 #: includes/admin/class-uaip-sm-import-page.php:51
-#: includes/admin/class-uaip-sm-import-page.php:202
+#: includes/admin/class-uaip-sm-import-page.php:201
 msgid "Import and Export Members"
 msgstr "Import dan Eksport Ahli"
 
@@ -594,319 +594,319 @@ msgstr "Import / Eksport"
 msgid "Choose a CSV file to upload."
 msgstr "Pilih fail CSV untuk dimuat naik."
 
-#: includes/admin/class-uaip-sm-import-page.php:170
+#: includes/admin/class-uaip-sm-import-page.php:169
 msgid "Sorry, you are not allowed to export members."
 msgstr "Maaf, anda tidak dibenarkan mengeksport ahli."
 
-#: includes/admin/class-uaip-sm-import-page.php:193
+#: includes/admin/class-uaip-sm-import-page.php:192
 msgid "Sorry, you are not allowed to import members."
 msgstr "Maaf, anda tidak dibenarkan mengimport ahli."
 
-#: includes/admin/class-uaip-sm-import-page.php:207
-#: includes/class-uaip-sm-importer.php:236
-#: includes/class-uaip-sm-importer.php:308
+#: includes/admin/class-uaip-sm-import-page.php:206
+#: includes/class-uaip-sm-importer.php:254
+#: includes/class-uaip-sm-importer.php:326
 msgid "This import has expired. Please upload the file again."
 msgstr "Import ini telah luput. Sila muat naik fail sekali lagi."
 
-#: includes/admin/class-uaip-sm-import-page.php:227
+#: includes/admin/class-uaip-sm-import-page.php:226
 msgid "Import members"
 msgstr "Import ahli"
 
-#: includes/admin/class-uaip-sm-import-page.php:228
+#: includes/admin/class-uaip-sm-import-page.php:227
 msgid "Bring your member list in from Excel or Google Sheets: save it as CSV, upload it, choose which column holds which field, and check the result before anything is saved. Members already in the list are matched and updated."
 msgstr "Bawa masuk senarai ahli anda dari Excel atau Google Sheets: simpan sebagai CSV, muat naik, pilih lajur mana untuk medan mana, dan semak hasilnya sebelum apa-apa disimpan. Ahli yang sudah ada dalam senarai dipadankan dan dikemas kini."
 
-#: includes/admin/class-uaip-sm-import-page.php:233
+#: includes/admin/class-uaip-sm-import-page.php:232
 msgid "CSV file (up to 10 MB)"
 msgstr "Fail CSV (sehingga 10 MB)"
 
-#: includes/admin/class-uaip-sm-import-page.php:237
+#: includes/admin/class-uaip-sm-import-page.php:236
 msgid "Excel: File → Save As → \"CSV UTF-8 (Comma delimited)\". Format IC number columns as Text first, so Excel keeps leading zeros."
 msgstr "Excel: File → Save As → \"CSV UTF-8 (Comma delimited)\". Formatkan lajur nombor kad pengenalan sebagai Text dahulu supaya Excel mengekalkan sifar di hadapan."
 
-#: includes/admin/class-uaip-sm-import-page.php:238
+#: includes/admin/class-uaip-sm-import-page.php:237
 msgid "Download an empty template"
 msgstr "Muat turun templat kosong"
 
-#: includes/admin/class-uaip-sm-import-page.php:240
+#: includes/admin/class-uaip-sm-import-page.php:239
 msgid "Upload and continue"
 msgstr "Muat naik dan teruskan"
 
-#: includes/admin/class-uaip-sm-import-page.php:245
+#: includes/admin/class-uaip-sm-import-page.php:244
 msgid "Export members"
 msgstr "Eksport ahli"
 
-#: includes/admin/class-uaip-sm-import-page.php:250
+#: includes/admin/class-uaip-sm-import-page.php:249
 msgid "Columns"
 msgstr "Lajur"
 
-#: includes/admin/class-uaip-sm-import-page.php:256
+#: includes/admin/class-uaip-sm-import-page.php:255
 msgid "sensitive"
 msgstr "sensitif"
 
-#: includes/admin/class-uaip-sm-import-page.php:261
+#: includes/admin/class-uaip-sm-import-page.php:260
 msgid "Sensitive fields such as IC numbers are left out unless you tick them. Every export is recorded in the log; keep exported files somewhere safe."
 msgstr "Medan sensitif seperti nombor kad pengenalan tidak dimasukkan melainkan anda menandanya. Setiap eksport direkodkan dalam log; simpan fail yang dieksport di tempat yang selamat."
 
-#: includes/admin/class-uaip-sm-import-page.php:265
+#: includes/admin/class-uaip-sm-import-page.php:264
 msgid "All"
 msgstr "Semua"
 
-#: includes/admin/class-uaip-sm-import-page.php:266
+#: includes/admin/class-uaip-sm-import-page.php:265
 #: includes/class-uaip-sm-fields.php:90
 msgid "Active"
 msgstr "Aktif"
 
-#: includes/admin/class-uaip-sm-import-page.php:267
+#: includes/admin/class-uaip-sm-import-page.php:266
 msgid "Expiring in 30 days"
 msgstr "Tamat dalam 30 hari"
 
-#: includes/admin/class-uaip-sm-import-page.php:268
+#: includes/admin/class-uaip-sm-import-page.php:267
 #: includes/class-uaip-sm-fields.php:93
 #: includes/class-uaip-sm-portal.php:763
 msgid "Expired"
 msgstr "Tamat tempoh"
 
-#: includes/admin/class-uaip-sm-import-page.php:269
+#: includes/admin/class-uaip-sm-import-page.php:268
 #: includes/class-uaip-sm-fields.php:91
 msgid "Pending"
 msgstr "Menunggu"
 
-#: includes/admin/class-uaip-sm-import-page.php:270
+#: includes/admin/class-uaip-sm-import-page.php:269
 #: includes/class-uaip-sm-fields.php:92
 msgid "Suspended"
 msgstr "Digantung"
 
-#: includes/admin/class-uaip-sm-import-page.php:272
+#: includes/admin/class-uaip-sm-import-page.php:271
 #: includes/class-uaip-sm-fields.php:190
 msgid "Membership type"
 msgstr "Jenis keahlian"
 
-#: includes/admin/class-uaip-sm-import-page.php:274
+#: includes/admin/class-uaip-sm-import-page.php:273
 #: includes/admin/class-uaip-sm-members-table.php:197
 msgid "All types"
 msgstr "Semua jenis"
 
-#: includes/admin/class-uaip-sm-import-page.php:280
+#: includes/admin/class-uaip-sm-import-page.php:279
 msgid "Download CSV"
 msgstr "Muat turun CSV"
 
 #. translators: 1: file name, 2: number of rows.
-#: includes/admin/class-uaip-sm-import-page.php:315
-#: includes/admin/class-uaip-sm-import-page.php:487
+#: includes/admin/class-uaip-sm-import-page.php:314
+#: includes/admin/class-uaip-sm-import-page.php:486
 #, php-format
 msgid "%1$s: %2$s member row."
 msgid_plural "%1$s: %2$s member rows."
 msgstr[0] "%1$s: %2$s baris ahli."
 
-#: includes/admin/class-uaip-sm-import-page.php:326
+#: includes/admin/class-uaip-sm-import-page.php:325
 msgid "1. Which field is in each column?"
 msgstr "1. Medan apakah dalam setiap lajur?"
 
-#: includes/admin/class-uaip-sm-import-page.php:330
+#: includes/admin/class-uaip-sm-import-page.php:329
 msgid "Column in the file"
 msgstr "Lajur dalam fail"
 
-#: includes/admin/class-uaip-sm-import-page.php:331
+#: includes/admin/class-uaip-sm-import-page.php:330
 msgid "First rows"
 msgstr "Baris pertama"
 
-#: includes/admin/class-uaip-sm-import-page.php:332
+#: includes/admin/class-uaip-sm-import-page.php:331
 msgid "Member field"
 msgstr "Medan ahli"
 
 #. translators: %d: column number.
-#: includes/admin/class-uaip-sm-import-page.php:347
+#: includes/admin/class-uaip-sm-import-page.php:346
 #, php-format
 msgid "Column %d"
 msgstr "Lajur %d"
 
-#: includes/admin/class-uaip-sm-import-page.php:351
+#: includes/admin/class-uaip-sm-import-page.php:350
 msgid "— Do not import —"
 msgstr "— Jangan import —"
 
-#: includes/admin/class-uaip-sm-import-page.php:356
+#: includes/admin/class-uaip-sm-import-page.php:355
 msgid "Company membership ID (for staff logins)"
 msgstr "No. keahlian syarikat (untuk log masuk kakitangan)"
 
-#: includes/admin/class-uaip-sm-import-page.php:365
+#: includes/admin/class-uaip-sm-import-page.php:364
 msgid "2. How to import"
 msgstr "2. Cara mengimport"
 
+#: includes/admin/class-uaip-sm-import-page.php:367
 #: includes/admin/class-uaip-sm-import-page.php:368
-#: includes/admin/class-uaip-sm-import-page.php:369
 msgid "Find existing members by"
 msgstr "Cari ahli sedia ada melalui"
 
+#: includes/admin/class-uaip-sm-import-page.php:374
 #: includes/admin/class-uaip-sm-import-page.php:375
-#: includes/admin/class-uaip-sm-import-page.php:376
 msgid "Members already in the list"
 msgstr "Ahli yang sudah ada dalam senarai"
 
-#: includes/admin/class-uaip-sm-import-page.php:377
+#: includes/admin/class-uaip-sm-import-page.php:376
 msgid "Update them with the values in the file"
 msgstr "Kemas kini dengan nilai dalam fail"
 
-#: includes/admin/class-uaip-sm-import-page.php:378
+#: includes/admin/class-uaip-sm-import-page.php:377
 msgid "Leave them as they are (only add new members)"
 msgstr "Biarkan seperti sedia ada (hanya tambah ahli baharu)"
 
+#: includes/admin/class-uaip-sm-import-page.php:381
 #: includes/admin/class-uaip-sm-import-page.php:382
-#: includes/admin/class-uaip-sm-import-page.php:383
 msgid "Empty cells"
 msgstr "Sel kosong"
 
-#: includes/admin/class-uaip-sm-import-page.php:384
+#: includes/admin/class-uaip-sm-import-page.php:383
 msgid "Keep the current value"
 msgstr "Kekalkan nilai semasa"
 
-#: includes/admin/class-uaip-sm-import-page.php:385
+#: includes/admin/class-uaip-sm-import-page.php:384
 msgid "Clear the current value"
 msgstr "Kosongkan nilai semasa"
 
-#: includes/admin/class-uaip-sm-import-page.php:389
+#: includes/admin/class-uaip-sm-import-page.php:388
 msgid "Type of new members"
 msgstr "Jenis ahli baharu"
 
-#: includes/admin/class-uaip-sm-import-page.php:396
+#: includes/admin/class-uaip-sm-import-page.php:395
 msgid "Used when the file has no type column or the cell is empty. \"Valid until\" is filled from the type when it is empty."
 msgstr "Digunakan apabila fail tiada lajur jenis atau selnya kosong. \"Sah sehingga\" diisi mengikut jenis apabila ia kosong."
 
+#: includes/admin/class-uaip-sm-import-page.php:399
 #: includes/admin/class-uaip-sm-import-page.php:400
-#: includes/admin/class-uaip-sm-import-page.php:401
 msgid "First password of new members"
 msgstr "Kata laluan pertama ahli baharu"
 
 #. translators: %s: field label, e.g. IC number.
-#: includes/admin/class-uaip-sm-import-page.php:406
-#: includes/admin/class-uaip-sm-members-page.php:1241
+#: includes/admin/class-uaip-sm-import-page.php:405
+#: includes/admin/class-uaip-sm-members-page.php:1240
 #, php-format
 msgid "From the %s (must be changed at first login)"
 msgstr "Daripada %s (mesti ditukar semasa log masuk pertama)"
 
-#: includes/admin/class-uaip-sm-import-page.php:410
+#: includes/admin/class-uaip-sm-import-page.php:409
 msgid "Email each new member a link to set a password"
 msgstr "Hantar pautan untuk menetapkan kata laluan kepada setiap ahli baharu"
 
-#: includes/admin/class-uaip-sm-import-page.php:411
+#: includes/admin/class-uaip-sm-import-page.php:410
 msgid "Not now (send links later from the member list)"
 msgstr "Bukan sekarang (hantar pautan kemudian dari senarai ahli)"
 
-#: includes/admin/class-uaip-sm-import-page.php:416
+#: includes/admin/class-uaip-sm-import-page.php:415
 msgid "Check the file"
 msgstr "Semak fail"
 
-#: includes/admin/class-uaip-sm-import-page.php:417
-#: includes/admin/class-uaip-sm-import-page.php:476
+#: includes/admin/class-uaip-sm-import-page.php:416
+#: includes/admin/class-uaip-sm-import-page.php:475
 msgid "Cancel import"
 msgstr "Batal import"
 
-#: includes/admin/class-uaip-sm-import-page.php:419
+#: includes/admin/class-uaip-sm-import-page.php:418
 msgid "Checking saves nothing. You see what would be added, updated or refused, and then decide."
 msgstr "Semakan tidak menyimpan apa-apa. Anda melihat apa yang akan ditambah, dikemas kini atau ditolak, kemudian membuat keputusan."
 
-#: includes/admin/class-uaip-sm-import-page.php:452
+#: includes/admin/class-uaip-sm-import-page.php:451
 msgid "Checking rows…"
 msgstr "Menyemak baris…"
 
-#: includes/admin/class-uaip-sm-import-page.php:453
+#: includes/admin/class-uaip-sm-import-page.php:452
 msgid "Importing rows…"
 msgstr "Mengimport baris…"
 
 #. translators: 1: rows done, 2: all rows.
-#: includes/admin/class-uaip-sm-import-page.php:455
+#: includes/admin/class-uaip-sm-import-page.php:454
 #, php-format
 msgid "%1$d of %2$d rows"
 msgstr "%1$d daripada %2$d baris"
 
-#: includes/admin/class-uaip-sm-import-page.php:456
+#: includes/admin/class-uaip-sm-import-page.php:455
 msgid "Check finished. Nothing has been saved yet."
 msgstr "Semakan selesai. Belum ada apa-apa yang disimpan."
 
-#: includes/admin/class-uaip-sm-import-page.php:457
+#: includes/admin/class-uaip-sm-import-page.php:456
 msgid "Import finished."
 msgstr "Import selesai."
 
-#: includes/admin/class-uaip-sm-import-page.php:458
+#: includes/admin/class-uaip-sm-import-page.php:457
 msgid "Something went wrong. Reload the page to continue where it stopped."
 msgstr "Berlaku ralat. Muat semula halaman untuk meneruskan dari tempat ia berhenti."
 
-#: includes/admin/class-uaip-sm-import-page.php:459
+#: includes/admin/class-uaip-sm-import-page.php:458
 msgid "New members to add"
 msgstr "Ahli baharu untuk ditambah"
 
-#: includes/admin/class-uaip-sm-import-page.php:460
+#: includes/admin/class-uaip-sm-import-page.php:459
 msgid "Members to update"
 msgstr "Ahli untuk dikemas kini"
 
-#: includes/admin/class-uaip-sm-import-page.php:461
+#: includes/admin/class-uaip-sm-import-page.php:460
 msgid "Members added"
 msgstr "Ahli ditambah"
 
-#: includes/admin/class-uaip-sm-import-page.php:462
+#: includes/admin/class-uaip-sm-import-page.php:461
 msgid "Members updated"
 msgstr "Ahli dikemas kini"
 
-#: includes/admin/class-uaip-sm-import-page.php:463
+#: includes/admin/class-uaip-sm-import-page.php:462
 msgid "Already up to date"
 msgstr "Sudah terkini"
 
-#: includes/admin/class-uaip-sm-import-page.php:464
+#: includes/admin/class-uaip-sm-import-page.php:463
 msgid "Skipped (already members)"
 msgstr "Dilangkau (sudah menjadi ahli)"
 
-#: includes/admin/class-uaip-sm-import-page.php:465
+#: includes/admin/class-uaip-sm-import-page.php:464
 msgid "Rows with problems (not imported)"
 msgstr "Baris bermasalah (tidak diimport)"
 
-#: includes/admin/class-uaip-sm-import-page.php:466
+#: includes/admin/class-uaip-sm-import-page.php:465
 msgid "Rows with problems"
 msgstr "Baris bermasalah"
 
-#: includes/admin/class-uaip-sm-import-page.php:467
+#: includes/admin/class-uaip-sm-import-page.php:466
 msgid "Row"
 msgstr "Baris"
 
-#: includes/admin/class-uaip-sm-import-page.php:469
+#: includes/admin/class-uaip-sm-import-page.php:468
 msgid "Problem"
 msgstr "Masalah"
 
-#: includes/admin/class-uaip-sm-import-page.php:470
+#: includes/admin/class-uaip-sm-import-page.php:469
 msgid "Only the first 500 problems are listed."
 msgstr "Hanya 500 masalah pertama disenaraikan."
 
 #. translators: %d: number of rows.
-#: includes/admin/class-uaip-sm-import-page.php:472
+#: includes/admin/class-uaip-sm-import-page.php:471
 #, php-format
 msgid "Import %d rows"
 msgstr "Import %d baris"
 
-#: includes/admin/class-uaip-sm-import-page.php:473
+#: includes/admin/class-uaip-sm-import-page.php:472
 msgid "Rows with problems will be left out. You can fix them in the file and import it again later."
 msgstr "Baris bermasalah tidak akan dimasukkan. Anda boleh membetulkannya dalam fail dan mengimport semula kemudian."
 
-#: includes/admin/class-uaip-sm-import-page.php:474
+#: includes/admin/class-uaip-sm-import-page.php:473
 msgid "There is nothing to import."
 msgstr "Tiada apa-apa untuk diimport."
 
-#: includes/admin/class-uaip-sm-import-page.php:475
+#: includes/admin/class-uaip-sm-import-page.php:474
 msgid "Change the column choices"
 msgstr "Tukar pilihan lajur"
 
-#: includes/admin/class-uaip-sm-import-page.php:477
+#: includes/admin/class-uaip-sm-import-page.php:476
 msgid "Go to the member list"
 msgstr "Pergi ke senarai ahli"
 
-#: includes/admin/class-uaip-sm-import-page.php:478
+#: includes/admin/class-uaip-sm-import-page.php:477
 msgid "Import another file"
 msgstr "Import fail lain"
 
-#: includes/admin/class-uaip-sm-import-page.php:495
+#: includes/admin/class-uaip-sm-import-page.php:494
 msgid "This step needs JavaScript."
 msgstr "Langkah ini memerlukan JavaScript."
 
 #: includes/admin/class-uaip-sm-members-page.php:89
-#: includes/admin/class-uaip-sm-members-page.php:1123
+#: includes/admin/class-uaip-sm-members-page.php:1122
 msgid "Membership"
 msgstr "Keahlian"
 
@@ -1138,7 +1138,7 @@ msgid "Primary contact"
 msgstr "Wakil utama"
 
 #: includes/admin/class-uaip-sm-members-page.php:792
-#: includes/admin/class-uaip-sm-members-page.php:1057
+#: includes/admin/class-uaip-sm-members-page.php:1056
 #: includes/class-uaip-sm-fields.php:765
 msgid "Yes"
 msgstr "Ya"
@@ -1192,97 +1192,97 @@ msgstr "Muat naik sijil"
 msgid "Choose a file to upload. It may also be larger than this server accepts."
 msgstr "Pilih fail untuk dimuat naik. Fail itu mungkin juga lebih besar daripada had pelayan ini."
 
-#: includes/admin/class-uaip-sm-members-page.php:1088
+#: includes/admin/class-uaip-sm-members-page.php:1087
 msgid "Use next number"
 msgstr "Guna nombor seterusnya"
 
-#: includes/admin/class-uaip-sm-members-page.php:1168
+#: includes/admin/class-uaip-sm-members-page.php:1167
 msgid "Empty means the membership does not expire."
 msgstr "Kosong bermaksud keahlian tidak tamat tempoh."
 
-#: includes/admin/class-uaip-sm-members-page.php:1169
+#: includes/admin/class-uaip-sm-members-page.php:1168
 msgid "Leave empty to use the validity of the membership type."
 msgstr "Biarkan kosong untuk menggunakan tempoh sah jenis keahlian."
 
-#: includes/admin/class-uaip-sm-members-page.php:1185
+#: includes/admin/class-uaip-sm-members-page.php:1184
 msgid "Save member"
 msgstr "Simpan ahli"
 
-#: includes/admin/class-uaip-sm-members-page.php:1185
+#: includes/admin/class-uaip-sm-members-page.php:1184
 msgid "Add member"
 msgstr "Tambah ahli"
 
-#: includes/admin/class-uaip-sm-members-page.php:1201
-#: includes/admin/class-uaip-sm-members-page.php:1208
+#: includes/admin/class-uaip-sm-members-page.php:1200
+#: includes/admin/class-uaip-sm-members-page.php:1207
 msgid "Login"
 msgstr "Log masuk"
 
-#: includes/admin/class-uaip-sm-members-page.php:1202
+#: includes/admin/class-uaip-sm-members-page.php:1201
 msgid "A company has no login of its own. Its staff log in with their own staff logins (below)."
 msgstr "Syarikat tidak mempunyai log masuk sendiri. Kakitangannya log masuk dengan log masuk kakitangan masing-masing (di bawah)."
 
-#: includes/admin/class-uaip-sm-members-page.php:1214
+#: includes/admin/class-uaip-sm-members-page.php:1213
 msgid "No WordPress account."
 msgstr "Tiada akaun WordPress."
 
 #. translators: %s: WordPress username.
-#: includes/admin/class-uaip-sm-members-page.php:1217
+#: includes/admin/class-uaip-sm-members-page.php:1216
 #, php-format
 msgid "WordPress username: %s"
 msgstr "Nama pengguna WordPress: %s"
 
-#: includes/admin/class-uaip-sm-members-page.php:1219
+#: includes/admin/class-uaip-sm-members-page.php:1218
 msgid "Still has the first password; asked to choose a new one at the next login."
 msgstr "Masih menggunakan kata laluan pertama; akan diminta memilih kata laluan baharu semasa log masuk berikutnya."
 
-#: includes/admin/class-uaip-sm-members-page.php:1225
+#: includes/admin/class-uaip-sm-members-page.php:1224
 msgid "Open the WordPress account"
 msgstr "Buka akaun WordPress"
 
-#: includes/admin/class-uaip-sm-members-page.php:1236
+#: includes/admin/class-uaip-sm-members-page.php:1235
 #: includes/admin/class-uaip-sm-settings-page.php:71
 #: includes/admin/class-uaip-sm-settings-page.php:144
 msgid "First password"
 msgstr "Kata laluan pertama"
 
-#: includes/admin/class-uaip-sm-members-page.php:1245
+#: includes/admin/class-uaip-sm-members-page.php:1244
 msgid "Email a link to set a password"
 msgstr "Hantar pautan untuk menetapkan kata laluan"
 
-#: includes/admin/class-uaip-sm-members-page.php:1246
+#: includes/admin/class-uaip-sm-members-page.php:1245
 msgid "Not now"
 msgstr "Bukan sekarang"
 
-#: includes/admin/class-uaip-sm-members-page.php:1248
+#: includes/admin/class-uaip-sm-members-page.php:1247
 msgid "A WordPress account is created for the member, or an existing account with the same email address is linked."
 msgstr "Akaun WordPress dicipta untuk ahli, atau akaun sedia ada dengan alamat e-mel yang sama dipautkan."
 
 #. translators: %d: minutes.
-#: includes/admin/class-uaip-sm-members-page.php:1272
+#: includes/admin/class-uaip-sm-members-page.php:1271
 #, php-format
 msgid "Login blocked for %d more minute after failed attempts."
 msgid_plural "Login blocked for %d more minutes after failed attempts."
 msgstr[0] "Log masuk disekat selama %d minit lagi selepas cubaan gagal."
 
-#: includes/admin/class-uaip-sm-members-page.php:1276
+#: includes/admin/class-uaip-sm-members-page.php:1275
 msgid "Unblock login"
 msgstr "Nyahsekat log masuk"
 
-#: includes/admin/class-uaip-sm-members-page.php:1280
+#: includes/admin/class-uaip-sm-members-page.php:1279
 msgid "Reset to first password"
 msgstr "Tetap semula ke kata laluan pertama"
 
-#: includes/admin/class-uaip-sm-members-page.php:1283
+#: includes/admin/class-uaip-sm-members-page.php:1282
 #: includes/admin/class-uaip-sm-members-table.php:102
 msgid "Email a set-password link"
 msgstr "Hantar pautan menetapkan kata laluan"
 
-#: includes/admin/class-uaip-sm-members-page.php:1297
+#: includes/admin/class-uaip-sm-members-page.php:1296
 #: includes/class-uaip-sm-privacy.php:148
 msgid "Activity"
 msgstr "Aktiviti"
 
-#: includes/admin/class-uaip-sm-members-page.php:1300
+#: includes/admin/class-uaip-sm-members-page.php:1299
 msgid "Nothing yet."
 msgstr "Belum ada apa-apa."
 
@@ -1895,7 +1895,7 @@ msgid "Choose at least one column to export."
 msgstr "Pilih sekurang-kurangnya satu lajur untuk dieksport."
 
 #: includes/class-uaip-sm-exporter.php:82
-#: includes/class-uaip-sm-importer.php:208
+#: includes/class-uaip-sm-importer.php:226
 msgid "Company membership ID"
 msgstr "No. keahlian syarikat"
 
@@ -2071,7 +2071,7 @@ msgstr "Yuran tertunggak"
 msgid "CEU points"
 msgstr "Mata CEU"
 
-#: includes/admin/class-uaip-sm-members-page.php:926
+#: includes/admin/class-uaip-sm-members-page.php:925
 #: includes/class-uaip-sm-files.php:54
 msgid "Only PDF, JPG and PNG files can be added."
 msgstr "Hanya fail PDF, JPG dan PNG boleh ditambah."
@@ -2082,7 +2082,7 @@ msgstr "Fail itu kosong atau lebih besar daripada 20 MB."
 
 #: includes/class-uaip-sm-files.php:67
 #: includes/class-uaip-sm-files.php:92
-#: includes/class-uaip-sm-importer.php:96
+#: includes/class-uaip-sm-importer.php:114
 #: includes/class-uaip-sm-storage.php:112
 msgid "The file could not be saved."
 msgstr "Fail tidak dapat disimpan."
@@ -2124,73 +2124,73 @@ msgstr "Pelayan web mengabaikan fail .htaccess yang melindungi sijil ahli (ini b
 msgid "Could not check whether member files are private"
 msgstr "Tidak dapat menyemak sama ada fail ahli adalah peribadi"
 
-#: includes/admin/class-uaip-sm-import-page.php:116
-#: includes/class-uaip-sm-importer.php:82
+#: includes/admin/class-uaip-sm-import-page.php:115
+#: includes/class-uaip-sm-importer.php:100
 msgid "Choose a CSV file. In Excel: File → Save As → \"CSV UTF-8 (Comma delimited)\"."
 msgstr "Pilih fail CSV. Dalam Excel: File → Save As → \"CSV UTF-8 (Comma delimited)\"."
 
-#: includes/class-uaip-sm-importer.php:85
+#: includes/class-uaip-sm-importer.php:103
 msgid "The file is missing or larger than 10 MB."
 msgstr "Fail tiada atau lebih besar daripada 10 MB."
 
-#: includes/class-uaip-sm-importer.php:110
+#: includes/class-uaip-sm-importer.php:128
 msgid "The file has column titles but no member rows."
 msgstr "Fail mempunyai tajuk lajur tetapi tiada baris ahli."
 
 #. translators: %s: maximum number of rows.
-#: includes/class-uaip-sm-importer.php:112
+#: includes/class-uaip-sm-importer.php:130
 #, php-format
 msgid "The file has more than %s rows. Split it into smaller files."
 msgstr "Fail mempunyai lebih daripada %s baris. Pecahkan kepada fail yang lebih kecil."
 
 #. translators: %s: field label.
-#: includes/class-uaip-sm-importer.php:252
+#: includes/class-uaip-sm-importer.php:270
 #, php-format
 msgid "Two columns are set to \"%s\". Choose it for one column only."
 msgstr "Dua lajur ditetapkan kepada \"%s\". Pilihnya untuk satu lajur sahaja."
 
 #. translators: %s: field label.
-#: includes/class-uaip-sm-importer.php:284
+#: includes/class-uaip-sm-importer.php:302
 #, php-format
 msgid "Choose the column that holds the %s: members are matched on it."
 msgstr "Pilih lajur yang mengandungi %s: ahli dipadankan menggunakannya."
 
-#: includes/class-uaip-sm-importer.php:312
+#: includes/class-uaip-sm-importer.php:330
 msgid "Check the file before importing it."
 msgstr "Semak fail sebelum mengimportnya."
 
 #. translators: %s: membership ID.
-#: includes/class-uaip-sm-importer.php:422
+#: includes/class-uaip-sm-importer.php:440
 #, php-format
 msgid "There is no company membership with the ID %s."
 msgstr "Tiada keahlian syarikat dengan no. %s."
 
 #. translators: %s: field label.
-#: includes/class-uaip-sm-importer.php:447
+#: includes/class-uaip-sm-importer.php:465
 #, php-format
 msgid "No %s in this row."
 msgstr "Tiada %s dalam baris ini."
 
 #. translators: %s: company membership ID.
-#: includes/class-uaip-sm-importer.php:456
+#: includes/class-uaip-sm-importer.php:474
 #, php-format
 msgid "This member already exists and is not a staff login of %s."
 msgstr "Ahli ini sudah wujud dan bukan log masuk kakitangan %s."
 
 #. translators: 1: field label, 2: row number.
-#: includes/class-uaip-sm-importer.php:491
+#: includes/class-uaip-sm-importer.php:509
 #, php-format
 msgid "Same %1$s as row %2$d."
 msgstr "%1$s sama seperti baris %2$d."
 
 #. translators: %s: field label, e.g. IC number.
-#: includes/class-uaip-sm-importer.php:501
+#: includes/class-uaip-sm-importer.php:519
 #, php-format
 msgid "No %s for the first password."
 msgstr "Tiada %s untuk kata laluan pertama."
 
 #. translators: %s: field label.
-#: includes/class-uaip-sm-importer.php:592
+#: includes/class-uaip-sm-importer.php:610
 #, php-format
 msgid "The %s was turned into a number like 9.0E+11 by the spreadsheet. Format that column as Text and save the file again."
 msgstr "%s telah ditukar oleh hamparan kepada nombor seperti 9.0E+11. Formatkan lajur itu sebagai Text dan simpan fail sekali lagi."
@@ -2515,12 +2515,6 @@ msgstr "No. %s"
 #, php-format
 msgid "Issued %s"
 msgstr "Dikeluarkan %s"
-
-#. translators: %s: date.
-#: includes/class-uaip-sm-portal.php:760
-#, php-format
-msgid "Expired %s"
-msgstr "Tamat tempoh %s"
 
 #. translators: %s: date.
 #: includes/class-uaip-sm-portal.php:760

@@ -133,6 +133,19 @@ Nothing, unless you turn on "Delete all members, fields, files and settings when
 
 No. It makes no requests to other servers. Emails are sent by your own site.
 
+== Screenshots ==
+
+1. Get started: choose the kind of organisation closest to yours, and try it with sample members if you like.
+2. The member list with status filters, your own columns and bulk actions.
+3. A member's record: fields, membership, login and activity.
+4. A corporate member with staff logins and a primary contact.
+5. The member portal: status, a renewal reminder and the amount due with your payment instructions.
+6. The member portal: certificates to download.
+7. Fields: set up the details you keep, here an IC number with the MyKad check.
+8. CSV import: columns are matched automatically, also when the headings are in Malay.
+9. The import check shows what would be added and which rows have problems, before anything is saved.
+10. Settings: how members log in, their first password, and the member portal.
+
 == Changelog ==
 
 = 0.1.0 =

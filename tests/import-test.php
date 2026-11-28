@@ -103,13 +103,18 @@ $add  = array_filter(
 	}
 );
 Uaip_Sm_Fields::save( array_merge( Uaip_Sm_Fields::all(), array_values( $add ) ) );
-Uaip_Sm_Types::save(
-	array(
-		array( 'key' => 'member', 'label' => '', 'validity' => '12', 'pattern' => '' ),
-		array( 'key' => 'individual', 'label' => 'Individual', 'validity' => '12', 'pattern' => '' ),
-		array( 'key' => 'corporate', 'label' => 'Corporate', 'validity' => 'calendar', 'pattern' => '' ),
-	)
+// The test's own types, plus every type that dev-site members (e.g. sample data) still use.
+$types = array(
+	array( 'key' => 'member', 'label' => '', 'validity' => '12', 'pattern' => '' ),
+	array( 'key' => 'individual', 'label' => 'Individual', 'validity' => '12', 'pattern' => '' ),
+	array( 'key' => 'tst_annual', 'label' => 'Annual', 'validity' => 'calendar', 'pattern' => '' ),
 );
+foreach ( Uaip_Sm_Types::all() as $t ) {
+	if ( ! in_array( $t['key'], wp_list_pluck( $types, 'key' ), true ) && ! empty( Uaip_Sm_Types::counts()[ $t['key'] ] ) ) {
+		$types[] = $t;
+	}
+}
+t_check( 'types saved', true, Uaip_Sm_Types::save( $types ) );
 update_option(
 	Uaip_Sm_Settings::OPTION,
 	array(
@@ -135,6 +140,7 @@ t_check(
 	array( 'member_no', 'name', 'email', 'ic_number', 'phone', 'type', 'valid_until', 'outstanding_fees', '' ),
 	Uaip_Sm_Importer::guess( array( 'No Ahli', 'Nama', 'Emel', 'No. K/P', 'No HP', 'Jenis', 'Tarikh Tamat', 'Outstanding fees', 'Catatan' ) )
 );
+t_check( 'column guess (more Malay headings)', array( 'member_no', 'phone', 'ceu_points', 'outstanding_fees', 'invoice_no' ), Uaip_Sm_Importer::guess( array( 'No. Keahlian', 'No. Telefon', 'Mata CEU', 'Tunggakan', 'No. Invois' ) ) );
 t_check( 'column guess (labels, no duplicates)', array( 'member_no', 'name', '' ), Uaip_Sm_Importer::guess( array( 'Membership ID', 'Name', 'Full name' ) ) );
 
 t_check( 'formula made harmless', "'=SUM(A1)", Uaip_Sm_Csv::safe_cell( '=SUM(A1)' ) );
@@ -177,7 +183,7 @@ $csv    = implode(
 	array(
 		'No Ahli,Nama,Emel,No KP,No HP,Jenis,Tarikh Tamat,Outstanding fees,Status',
 		'TST-N-1,Ahmad Contoh,ahmad@tst.example.com,900101-10-5678,012-111 1111,Individual,31/12/2027,"RM 1,250.00",Aktif',
-		'TST-N-2,Budi Contoh,budi@tst.example.com,50101101234,,corporate,' . $serial . ',,',
+		'TST-N-2,Budi Contoh,budi@tst.example.com,50101101234,,tst_annual,' . $serial . ',,',
 		'TST-N-1,Dup Contoh,dup@tst.example.com,910101-10-1111,,,,,',
 		'TST-N-3,Bad Email,not-an-email,920202-10-2222,,,,,',
 		'TST-E-1,Existing Contoh,existing@tst.example.com,,019-999 9999,,,,',
@@ -261,7 +267,7 @@ t_check( 'logged as import', true, false !== strpos( Uaip_Sm_Log::describe( Uaip
 $n2 = Uaip_Sm_Members::find_by_member_no( 'TST-N-2' );
 t_check( 'leading zero of MyKad restored', '050101-10-1234', $n2['values']['ic_number'] );
 t_check( 'Excel date number', '2027-06-30', $n2['valid_until'] );
-t_check( 'type by key', 'corporate', $n2['type'] );
+t_check( 'type by key', 'tst_annual', $n2['type'] );
 $e1 = Uaip_Sm_Members::get( $existing );
 t_check( 'existing member updated', '019-999 9999', $e1['values']['phone'] );
 t_check( 'empty cell kept the old value', '800808-08-8888', $e1['values']['ic_number'] );

@@ -757,7 +757,7 @@ final class Uaip_Sm_Portal {
 				$facts[] = esc_html(
 					sprintf(
 						/* translators: %s: date. */
-						$expired ? __( 'Expired %s', 'uaip-simple-membership' ) : __( 'Valid until %s', 'uaip-simple-membership' ),
+						__( 'Valid until %s', 'uaip-simple-membership' ),
 						Uaip_Sm_Fields::display( $date, (string) $file['expires_on'] )
 					)
 				) . ( $expired ? ' <span class="uaip-sm-status is-expired">' . esc_html__( 'Expired', 'uaip-simple-membership' ) . '</span>' : '' );
