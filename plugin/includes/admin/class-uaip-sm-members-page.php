@@ -183,7 +183,7 @@ final class Uaip_Sm_Members_Page {
 		if ( '-1' === $action || '' === $action || array() === $ids ) {
 			if ( ! empty( $_GET['_wp_http_referer'] ) && isset( $_SERVER['REQUEST_URI'] ) ) {
 				// Filter submits carry the referer; drop it like core list screens do.
-				wp_safe_redirect( remove_query_arg( array( '_wp_http_referer', '_wpnonce', 'action', 'action2' ), wp_unslash( $_SERVER['REQUEST_URI'] ) ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- passed through wp_safe_redirect.
+				wp_safe_redirect( remove_query_arg( array( '_wp_http_referer', '_wpnonce', 'action', 'action2' ), esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) ) );
 				exit;
 			}
 			return;
@@ -466,8 +466,8 @@ final class Uaip_Sm_Members_Page {
 		}
 
 		$input = array();
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is checked and sanitised by Uaip_Sm_Fields::normalize().
-		$raw = isset( $_POST['uaip_sm'] ) && is_array( $_POST['uaip_sm'] ) ? wp_unslash( $_POST['uaip_sm'] ) : array();
+		// Sanitised here (keeping line breaks for multi-line fields), then checked per field type.
+		$raw = isset( $_POST['uaip_sm'] ) && is_array( $_POST['uaip_sm'] ) ? map_deep( wp_unslash( $_POST['uaip_sm'] ), 'sanitize_textarea_field' ) : array();
 		foreach ( Uaip_Sm_Fields::all() as $field ) {
 			if ( 'heading' !== $field['type'] && isset( $raw[ $field['key'] ] ) && is_scalar( $raw[ $field['key'] ] ) ) {
 				$input[ $field['key'] ] = (string) $raw[ $field['key'] ];
@@ -914,12 +914,22 @@ final class Uaip_Sm_Members_Page {
 				$this->errors = array( '_files' => __( 'Choose a file to upload. It may also be larger than this server accepts.', 'uaip-simple-membership' ) );
 				return;
 			}
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised by Uaip_Sm_Files::clean_meta().
-			$meta = isset( $_POST['cert'] ) && is_array( $_POST['cert'] ) ? wp_unslash( $_POST['cert'] ) : array();
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a temporary path from PHP itself.
-			$tmp    = (string) $_FILES['certificate']['tmp_name'];
-			$name   = isset( $_FILES['certificate']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['certificate']['name'] ) ) : '';
-			$result = Uaip_Sm_Files::add( $id, $tmp, $name, $meta );
+			$meta = isset( $_POST['cert'] ) && is_array( $_POST['cert'] ) ? map_deep( wp_unslash( $_POST['cert'] ), 'sanitize_text_field' ) : array();
+			$got = Uaip_Sm_Storage::receive(
+				$_FILES['certificate'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the upload array goes to wp_handle_upload().
+				array(
+					'pdf'          => 'application/pdf',
+					'jpg|jpeg|jpe' => 'image/jpeg',
+					'png'          => 'image/png',
+				),
+				__( 'Only PDF, JPG and PNG files can be added.', 'uaip-simple-membership' )
+			);
+			if ( is_wp_error( $got ) ) {
+				$this->errors = array( '_files' => $got->get_error_message() );
+				return;
+			}
+			$result = Uaip_Sm_Files::add( $id, $got['file'], $got['name'], $meta );
+			wp_delete_file( $got['file'] );
 			if ( is_wp_error( $result ) ) {
 				$this->errors = array( '_files' => $result->get_error_message() );
 				return;

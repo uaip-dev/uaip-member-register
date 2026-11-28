@@ -42,18 +42,14 @@ final class Uaip_Sm_Cert_Zip {
 	 *
 	 * @param string $tmp       ZIP file.
 	 * @param string $name      Original name.
-	 * @param bool   $is_upload Real upload (true) or a local file (tests).
 	 * @return string|WP_Error Token.
 	 */
-	public static function start( $tmp, $name, $is_upload = true ) {
+	public static function start( $tmp, $name ) {
 		if ( ! class_exists( 'ZipArchive' ) ) {
 			return new WP_Error( 'uaip_sm_zip', __( 'This server cannot open ZIP files (the PHP zip extension is missing). Add certificates one at a time on each member instead.', 'uaip-simple-membership' ) );
 		}
 		if ( 'zip' !== strtolower( pathinfo( (string) $name, PATHINFO_EXTENSION ) ) || ! is_file( $tmp ) || filesize( $tmp ) > self::MAX_ZIP ) {
 			return new WP_Error( 'uaip_sm_zip', __( 'Choose a ZIP file of up to 200 MB.', 'uaip-simple-membership' ) );
-		}
-		if ( $is_upload && ! is_uploaded_file( $tmp ) ) {
-			return new WP_Error( 'uaip_sm_zip', __( 'The upload failed. Please try again.', 'uaip-simple-membership' ) );
 		}
 		Uaip_Sm_Storage::clean( 'imports', DAY_IN_SECONDS );
 		$token = wp_generate_password( 24, false );
@@ -231,7 +227,7 @@ final class Uaip_Sm_Cert_Zip {
 			}
 			$file_meta            = $meta;
 			$file_meta['cert_no'] = '' !== $cert ? Uaip_Sm_Members::value( $row['member'], $cert ) : '';
-			$result               = Uaip_Sm_Files::add( $member_id, $row['stored'], $row['name'], $file_meta, false );
+			$result               = Uaip_Sm_Files::add( $member_id, $row['stored'], $row['name'], $file_meta );
 			if ( is_wp_error( $result ) ) {
 				++$counts['failed'];
 				continue;

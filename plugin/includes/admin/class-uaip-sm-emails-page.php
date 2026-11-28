@@ -59,8 +59,8 @@ final class Uaip_Sm_Emails_Page {
 				'expired'   => (string) $counts['expired'],
 			);
 		} else {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised in Uaip_Sm_Emails::save().
-			$raw = isset( $_POST['emails'] ) && is_array( $_POST['emails'] ) ? wp_unslash( $_POST['emails'] ) : array();
+			// Bodies keep their line breaks; Uaip_Sm_Emails::save() checks each value again.
+			$raw = isset( $_POST['emails'] ) && is_array( $_POST['emails'] ) ? map_deep( wp_unslash( $_POST['emails'] ), 'sanitize_textarea_field' ) : array();
 			Uaip_Sm_Emails::save( $raw );
 			$args['updated'] = '1';
 			$test            = isset( $_POST['test'] ) ? sanitize_key( wp_unslash( $_POST['test'] ) ) : '';

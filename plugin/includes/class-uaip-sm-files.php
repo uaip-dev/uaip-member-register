@@ -41,10 +41,9 @@ final class Uaip_Sm_Files {
 	 * @param string              $source    File to store.
 	 * @param string              $name      Original file name (for the type check).
 	 * @param array<string,mixed> $meta      title, cert_no, issued_on, expires_on, kind.
-	 * @param bool                $is_upload Move an uploaded file (true) or copy (false).
 	 * @return int|WP_Error File id.
 	 */
-	public static function add( $member_id, $source, $name, $meta = array(), $is_upload = true ) {
+	public static function add( $member_id, $source, $name, $meta = array() ) {
 		$member = Uaip_Sm_Members::get( (int) $member_id );
 		if ( ! $member ) {
 			return new WP_Error( 'uaip_sm_file', __( 'That member record no longer exists.', 'uaip-simple-membership' ) );
@@ -63,8 +62,7 @@ final class Uaip_Sm_Files {
 			return $dir;
 		}
 		$stored = bin2hex( random_bytes( 16 ) ) . '.' . ( 'jpeg' === $ext ? 'jpg' : $ext );
-		// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found -- the file goes to the private folder, not the public uploads.
-		$ok = $is_upload ? move_uploaded_file( $source, $dir . $stored ) : copy( $source, $dir . $stored );
+		$ok = copy( $source, $dir . $stored );
 		if ( ! $ok ) {
 			return new WP_Error( 'uaip_sm_file', __( 'The file could not be saved.', 'uaip-simple-membership' ) );
 		}
@@ -429,14 +427,17 @@ final class Uaip_Sm_Files {
 			'description' => '<p>' . esc_html__( 'Certificates uploaded for members cannot be opened by typing their address; they are only sent to the member and to membership staff.', 'uaip-simple-membership' ) . '</p>',
 			'test'        => 'uaip_sm_private_files',
 		);
+		$uploads = wp_upload_dir( null, false );
+		$web     = trailingslashit( (string) wp_parse_url( (string) $uploads['baseurl'], PHP_URL_PATH ) ) . Uaip_Sm_Storage::DIR . '/';
 		if ( 'open' === $state ) {
 			$result['status']      = 'critical';
 			$result['label']       = __( 'Member files can be opened from the web', 'uaip-simple-membership' );
-			$result['description'] = '<p>' . esc_html__( 'The web server ignores the .htaccess file that protects member certificates (this is normal on nginx). Add this to the server configuration, or move the folder outside the web root with the UAIP_SM_PRIVATE_DIR constant in wp-config.php:', 'uaip-simple-membership' ) . '</p><pre>location ^~ /wp-content/uploads/' . esc_html( Uaip_Sm_Storage::DIR ) . '/ { deny all; }</pre>';
+			$result['description'] = '<p>' . esc_html__( 'The web server ignores the .htaccess file that protects member certificates (this is normal on nginx). Add this to the server configuration, or move the folder outside the web root with the UAIP_SM_PRIVATE_DIR constant in wp-config.php:', 'uaip-simple-membership' ) . '</p><pre>location ^~ ' . esc_html( $web ) . ' { deny all; }</pre>';
 		} elseif ( 'unknown' === $state ) {
 			$result['status']      = 'recommended';
 			$result['label']       = __( 'Could not check whether member files are private', 'uaip-simple-membership' );
-			$result['description'] = '<p>' . esc_html__( 'The site could not reach itself to test the folder of member certificates. Make sure wp-content/uploads/uaip-sm-private cannot be opened from a browser.', 'uaip-simple-membership' ) . '</p>';
+			/* translators: %s: web path of the private folder, e.g. /wp-content/uploads/uaip-sm-private/. */
+			$result['description'] = '<p>' . esc_html( sprintf( __( 'The site could not reach itself to test the folder of member certificates. Make sure %s cannot be opened from a browser.', 'uaip-simple-membership' ), $web ) ) . '</p>';
 		}
 		return $result;
 	}

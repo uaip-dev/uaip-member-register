@@ -58,6 +58,7 @@ final class Uaip_Sm_Fields_Page {
 		$js = 'build/admin/fields.js';
 		if ( is_readable( UAIP_SM_DIR . $js ) ) {
 			wp_enqueue_script( 'uaip-sm-fields', UAIP_SM_URL . $js, array(), (string) filemtime( UAIP_SM_DIR . $js ), array( 'in_footer' => true ) );
+			wp_add_inline_script( 'uaip-sm-fields', 'window.uaipSmFieldsBoot = ' . wp_json_encode( $this->boot(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 		}
 	}
 
@@ -173,7 +174,6 @@ final class Uaip_Sm_Fields_Page {
 			<div id="uaip-sm-fields-app">
 				<noscript><p><?php esc_html_e( 'This screen needs JavaScript.', 'uaip-simple-membership' ); ?></p></noscript>
 			</div>
-			<script type="application/json" id="uaip-sm-fields-data"><?php echo wp_json_encode( $this->boot(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON data with <, > and & escaped. ?></script>
 		</div>
 		<?php
 	}

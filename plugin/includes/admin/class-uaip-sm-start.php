@@ -153,19 +153,19 @@ final class Uaip_Sm_Start {
 		if ( ! Uaip_Sm_Samples::loaded() ) {
 			return;
 		}
-		$info = Uaip_Sm_Samples::info();
 		echo '<div class="notice notice-warning uaip-sm-samples-notice"><p><strong>' . esc_html__( 'Sample data', 'uaip-simple-membership' ) . '</strong> ';
 		esc_html_e( 'The register holds made-up sample members for trying the plugin out. Remove them before you add your real members.', 'uaip-simple-membership' );
 		echo '</p>';
 		if ( current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
 			$example = self::example_login();
-			if ( ! empty( $info['password'] ) && '' !== $example ) {
+			$password = Uaip_Sm_Samples::password();
+			if ( '' !== $password && '' !== $example ) {
 				echo '<p>';
 				printf(
 					/* translators: 1: a sample membership ID, 2: the sample password, 3: link to the member portal. */
 					esc_html__( 'To see the member portal as a sample member, log out (or use a private window) and log in as %1$s with the password %2$s. %3$s', 'uaip-simple-membership' ),
 					'<code>' . esc_html( $example ) . '</code>',
-					'<code>' . esc_html( (string) $info['password'] ) . '</code>',
+					'<code>' . esc_html( $password ) . '</code>',
 					'' !== Uaip_Sm_Settings::portal_url()
 						? '<a href="' . esc_url( Uaip_Sm_Settings::portal_url() ) . '">' . esc_html__( 'Open the portal', 'uaip-simple-membership' ) . '</a>'
 						: '<a href="' . esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Settings_Page::SLUG ) ) . '">' . esc_html__( 'Create a portal page under Settings first.', 'uaip-simple-membership' ) . '</a>'

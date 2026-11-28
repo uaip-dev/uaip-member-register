@@ -40,9 +40,9 @@ interface Boot {
 }
 
 const root = document.getElementById("uaip-sm-fields-app");
-const bootEl = document.getElementById("uaip-sm-fields-data");
-if (root && bootEl) {
-  start(root, JSON.parse(bootEl.textContent || "{}") as Boot);
+const bootData = (window as unknown as { uaipSmFieldsBoot?: Boot }).uaipSmFieldsBoot;
+if (root && bootData) {
+  start(root, bootData);
 }
 
 function start(root: HTMLElement, boot: Boot): void {

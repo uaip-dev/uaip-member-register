@@ -82,10 +82,14 @@ final class Uaip_Sm_Certificates_Page {
 				$this->error = __( 'Choose a ZIP file to upload. It may also be larger than this server accepts.', 'uaip-simple-membership' );
 				return;
 			}
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a temporary path from PHP itself.
-			$tmp    = (string) $_FILES['zip']['tmp_name'];
-			$name   = isset( $_FILES['zip']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['zip']['name'] ) ) : 'certificates.zip';
-			$result = Uaip_Sm_Cert_Zip::start( $tmp, $name );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the upload array goes to wp_handle_upload().
+			$got = Uaip_Sm_Storage::receive( $_FILES['zip'], array( 'zip' => 'application/zip' ), __( 'Choose a ZIP file of up to 200 MB.', 'uaip-simple-membership' ) );
+			if ( is_wp_error( $got ) ) {
+				$this->error = $got->get_error_message();
+				return;
+			}
+			$result = Uaip_Sm_Cert_Zip::start( $got['file'], $got['name'] );
+			wp_delete_file( $got['file'] );
 			if ( is_wp_error( $result ) ) {
 				$this->error = $result->get_error_message();
 				return;
@@ -101,8 +105,7 @@ final class Uaip_Sm_Certificates_Page {
 			exit;
 		}
 		if ( 'add' === $action ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised in Uaip_Sm_Files::clean_meta() and Uaip_Sm_Cert_Zip::commit().
-			$opts                  = isset( $_POST['cert'] ) && is_array( $_POST['cert'] ) ? wp_unslash( $_POST['cert'] ) : array();
+			$opts                  = isset( $_POST['cert'] ) && is_array( $_POST['cert'] ) ? map_deep( wp_unslash( $_POST['cert'] ), 'sanitize_text_field' ) : array();
 			$opts['match']         = $match;
 			$opts['replace']       = ! empty( $_POST['replace'] );
 			$opts['notify']        = ! empty( $_POST['notify'] );

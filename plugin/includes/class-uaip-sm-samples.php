@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Uaip_Sm_Samples {
 
-	/** Option: template, password and time of the loaded sample data. */
+	/** Option: template and time of the loaded sample data (no password is stored). */
 	const OPTION = 'uaip_sm_samples';
 
 	/** User meta on WordPress accounts created for sample members. */
@@ -71,11 +71,26 @@ final class Uaip_Sm_Samples {
 	/**
 	 * Saved information about the loaded samples.
 	 *
-	 * @return array{template?:string,password?:string,time?:int}
+	 * @return array{template?:string,time?:int}
 	 */
 	public static function info() {
 		$info = get_option( self::OPTION, array() );
 		return is_array( $info ) ? $info : array();
+	}
+
+	/**
+	 * The password of the sample accounts. It is derived from the site's secret salts and
+	 * the time the samples were loaded, so it is never stored anywhere.
+	 *
+	 * @param int $time Load time; defaults to the loaded samples.
+	 * @return string '' when no samples are loaded.
+	 */
+	public static function password( $time = 0 ) {
+		if ( ! $time ) {
+			$info = self::info();
+			$time = isset( $info['time'] ) ? (int) $info['time'] : 0;
+		}
+		return $time ? 'Contoh-' . substr( wp_hash( 'uaip_sm_sample_password|' . $time, 'auth' ), 0, 12 ) : '';
 	}
 
 	/**
@@ -364,7 +379,8 @@ final class Uaip_Sm_Samples {
 			return $applied;
 		}
 
-		$password = wp_generate_password( 14, false );
+		$time     = time();
+		$password = self::password( $time );
 		$people   = self::people();
 		$count    = array(
 			'members' => 0,
@@ -453,8 +469,7 @@ final class Uaip_Sm_Samples {
 			self::OPTION,
 			array(
 				'template' => $template,
-				'password' => $password,
-				'time'     => time(),
+				'time'     => $time,
 			),
 			false
 		);
@@ -507,7 +522,7 @@ final class Uaip_Sm_Samples {
 			$tmp                          = wp_tempnam( 'uaip-sm-sample' );
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- a temporary file for Uaip_Sm_Files::add().
 			file_put_contents( $tmp, self::pdf( $lines ) );
-			$file = Uaip_Sm_Files::add( $id, $tmp, sanitize_file_name( $member['member_no'] . '-' . $title ) . '.pdf', $meta + array( 'title' => $title ), false );
+			$file = Uaip_Sm_Files::add( $id, $tmp, sanitize_file_name( $member['member_no'] . '-' . $title ) . '.pdf', $meta + array( 'title' => $title ) );
 			wp_delete_file( $tmp );
 			if ( ! is_wp_error( $file ) ) {
 				++$added;

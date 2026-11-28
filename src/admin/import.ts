@@ -29,9 +29,9 @@ interface Boot {
 }
 
 const app = document.getElementById("uaip-sm-import-app");
-const bootEl = document.getElementById("uaip-sm-import-data");
-if (app && bootEl) {
-  run(app, JSON.parse(bootEl.textContent || "{}") as Boot);
+const bootData = (window as unknown as { uaipSmImportBoot?: Boot }).uaipSmImportBoot;
+if (app && bootData) {
+  run(app, bootData);
 }
 
 function run(app: HTMLElement, boot: Boot): void {

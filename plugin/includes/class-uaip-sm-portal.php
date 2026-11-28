@@ -292,8 +292,8 @@ final class Uaip_Sm_Portal {
 			self::$errors['details']['_'] = __( 'The form has expired. Please try again.', 'uaip-simple-membership' );
 			return;
 		}
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is checked by Uaip_Sm_Fields::normalize().
-		$raw   = isset( $_POST['uaip_sm'] ) && is_array( $_POST['uaip_sm'] ) ? wp_unslash( $_POST['uaip_sm'] ) : array();
+		// Sanitised here (keeping line breaks for multi-line fields), then checked per field type.
+		$raw   = isset( $_POST['uaip_sm'] ) && is_array( $_POST['uaip_sm'] ) ? map_deep( wp_unslash( $_POST['uaip_sm'] ), 'sanitize_textarea_field' ) : array();
 		$input = array();
 		foreach ( self::editable_fields( $member ) as $field ) {
 			$key = $field['key'];

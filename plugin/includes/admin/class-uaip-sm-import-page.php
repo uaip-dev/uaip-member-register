@@ -106,10 +106,20 @@ final class Uaip_Sm_Import_Page {
 				$this->error = __( 'Choose a CSV file to upload.', 'uaip-simple-membership' );
 				return;
 			}
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- a temporary path from PHP itself.
-			$tmp    = (string) $_FILES['csv']['tmp_name'];
-			$name   = isset( $_FILES['csv']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['csv']['name'] ) ) : 'members.csv';
-			$result = Uaip_Sm_Importer::start( $tmp, $name );
+			$got = Uaip_Sm_Storage::receive(
+				$_FILES['csv'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the upload array goes to wp_handle_upload().
+				array(
+					'csv' => 'text/csv',
+					'txt' => 'text/plain',
+				),
+				__( 'Choose a CSV file. In Excel: File → Save As → "CSV UTF-8 (Comma delimited)".', 'uaip-simple-membership' )
+			);
+			if ( is_wp_error( $got ) ) {
+				$this->error = $got->get_error_message();
+				return;
+			}
+			$result = Uaip_Sm_Importer::start( $got['file'], $got['name'] );
+			wp_delete_file( $got['file'] );
 			if ( is_wp_error( $result ) ) {
 				$this->error = $result->get_error_message();
 				return;
@@ -126,10 +136,8 @@ final class Uaip_Sm_Import_Page {
 		}
 
 		if ( 'map' === $action ) {
-			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitised in Uaip_Sm_Importer::configure().
-			$mapping = isset( $_POST['mapping'] ) && is_array( $_POST['mapping'] ) ? wp_unslash( $_POST['mapping'] ) : array();
-			$options = isset( $_POST['options'] ) && is_array( $_POST['options'] ) ? wp_unslash( $_POST['options'] ) : array();
-			// phpcs:enable
+			$mapping = isset( $_POST['mapping'] ) && is_array( $_POST['mapping'] ) ? map_deep( wp_unslash( $_POST['mapping'] ), 'sanitize_text_field' ) : array();
+			$options = isset( $_POST['options'] ) && is_array( $_POST['options'] ) ? map_deep( wp_unslash( $_POST['options'] ), 'sanitize_text_field' ) : array();
 			$result = Uaip_Sm_Importer::configure( $token, $mapping, $options );
 			if ( is_wp_error( $result ) ) {
 				$this->error = $result->get_error_message();
@@ -485,7 +493,7 @@ final class Uaip_Sm_Import_Page {
 		<div id="uaip-sm-import-app" data-import-again="<?php echo esc_url( self::url() ); ?>">
 			<noscript><p><?php esc_html_e( 'This step needs JavaScript.', 'uaip-simple-membership' ); ?></p></noscript>
 		</div>
-		<script type="application/json" id="uaip-sm-import-data"><?php echo wp_json_encode( $boot, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON data with <, > and & escaped. ?></script>
+		<?php wp_add_inline_script( 'uaip-sm-import', 'window.uaipSmImportBoot = ' . wp_json_encode( $boot, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' ); ?>
 		<?php
 	}
 }

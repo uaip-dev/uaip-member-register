@@ -74,10 +74,9 @@ final class Uaip_Sm_Importer {
 	 *
 	 * @param string $tmp       Uploaded file path.
 	 * @param string $name      Original file name.
-	 * @param bool   $is_upload True for a real upload (moved), false to copy (tests).
 	 * @return string|WP_Error Import token.
 	 */
-	public static function start( $tmp, $name, $is_upload = true ) {
+	public static function start( $tmp, $name ) {
 		$ext = strtolower( pathinfo( (string) $name, PATHINFO_EXTENSION ) );
 		if ( ! in_array( $ext, array( 'csv', 'txt' ), true ) ) {
 			return new WP_Error( 'uaip_sm_import', __( 'Choose a CSV file. In Excel: File → Save As → "CSV UTF-8 (Comma delimited)".', 'uaip-simple-membership' ) );
@@ -92,8 +91,7 @@ final class Uaip_Sm_Importer {
 		}
 		$token = wp_generate_password( 24, false );
 		$path  = $dir . $token . '.csv';
-		// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found, WordPress.WP.AlternativeFunctions.rename_rename -- the file goes to the private folder, not the public uploads.
-		$ok = $is_upload ? move_uploaded_file( $tmp, $path ) : copy( $tmp, $path );
+		$ok = copy( $tmp, $path );
 		if ( ! $ok ) {
 			return new WP_Error( 'uaip_sm_import', __( 'The file could not be saved.', 'uaip-simple-membership' ) );
 		}
@@ -330,10 +328,6 @@ final class Uaip_Sm_Importer {
 		if ( $p['done'] ) {
 			return self::progress( $state, $mode );
 		}
-		if ( 'run' === $mode && function_exists( 'set_time_limit' ) ) {
-			set_time_limit( 120 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- creating accounts hashes passwords; one batch must finish.
-		}
-
 		$chunk = Uaip_Sm_Csv::read_rows( $state['file'], $state['meta'], (int) $p['offset'], self::BATCH[ $mode ] );
 		foreach ( $chunk['rows'] as $cells ) {
 			++$p['row'];

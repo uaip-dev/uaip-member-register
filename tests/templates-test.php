@@ -134,7 +134,8 @@ foreach ( Uaip_Sm_Templates::KEYS as $key ) {
 		t_check( "$key: companies with staff logins", true, $r['staff'] >= 3 );
 	}
 	$info = Uaip_Sm_Samples::info();
-	t_check( "$key: password saved", $r['password'], $info['password'] );
+	t_check( "$key: password not stored", false, isset( $info['password'] ) );
+	t_check( "$key: password derived again", $r['password'], Uaip_Sm_Samples::password() );
 	$user = false;
 	foreach ( Uaip_Sm_Samples::ids() as $sid ) {
 		$row = Uaip_Sm_Members::get( $sid );

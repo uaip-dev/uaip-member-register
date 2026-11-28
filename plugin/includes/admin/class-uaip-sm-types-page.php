@@ -69,8 +69,7 @@ final class Uaip_Sm_Types_Page {
 		check_admin_referer( self::NONCE );
 
 		$rows = array();
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is sanitised in Uaip_Sm_Types::clean().
-		$raw = isset( $_POST['types'] ) && is_array( $_POST['types'] ) ? wp_unslash( $_POST['types'] ) : array();
+		$raw = isset( $_POST['types'] ) && is_array( $_POST['types'] ) ? map_deep( wp_unslash( $_POST['types'] ), 'sanitize_text_field' ) : array();
 		foreach ( $raw as $row ) {
 			if ( ! is_array( $row ) || ! empty( $row['remove'] ) ) {
 				continue;

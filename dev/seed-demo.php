@@ -245,7 +245,7 @@ $pdf = static function ( $lines ) {
 $cert = static function ( $member_no, $title, $lines, $meta, $file ) use ( &$made, $pdf ) {
 	$tmp = wp_tempnam( 'demo' );
 	file_put_contents( $tmp, $pdf( array_merge( array( $title ), $lines ) ) );
-	$r = Uaip_Sm_Files::add( $made[ $member_no ], $tmp, $file, $meta + array( 'title' => $title ), false );
+	$r = Uaip_Sm_Files::add( $made[ $member_no ], $tmp, $file, $meta + array( 'title' => $title ) );
 	@unlink( $tmp );
 	if ( is_wp_error( $r ) ) {
 		WP_CLI::error( $member_no . ': ' . $r->get_error_message() );
