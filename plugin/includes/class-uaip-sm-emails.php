@@ -278,6 +278,10 @@ final class Uaip_Sm_Emails {
 		if ( ! isset( $all[ $template ] ) || ( ! $force && ! $all[ $template ]['enabled'] ) ) {
 			return false;
 		}
+		// Sample members have made-up addresses; nothing is ever sent to them.
+		if ( Uaip_Sm_Samples::is_sample( $member ) ) {
+			return false;
+		}
 		$to = self::recipients( $member );
 		if ( array() === $to ) {
 			return false;

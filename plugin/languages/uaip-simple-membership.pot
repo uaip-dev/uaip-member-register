@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T11:18:00+00:00\n"
+"POT-Creation-Date: 2026-11-28T12:07:44+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: uaip-simple-membership\n"
@@ -52,7 +52,7 @@ msgstr ""
 #: includes/admin/class-uaip-sm-certificates-page.php:42
 #: includes/admin/class-uaip-sm-certificates-page.php:43
 #: includes/admin/class-uaip-sm-certificates-page.php:151
-#: includes/admin/class-uaip-sm-members-page.php:818
+#: includes/admin/class-uaip-sm-members-page.php:823
 #: includes/class-uaip-sm-portal.php:573
 #: includes/class-uaip-sm-portal.php:727
 #: includes/class-uaip-sm-privacy.php:115
@@ -156,7 +156,7 @@ msgid "Match again"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-certificates-page.php:297
-#: includes/admin/class-uaip-sm-members-page.php:837
+#: includes/admin/class-uaip-sm-members-page.php:842
 msgid "File"
 msgstr ""
 
@@ -175,26 +175,26 @@ msgid "Details for every certificate in the ZIP"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-certificates-page.php:328
-#: includes/admin/class-uaip-sm-members-page.php:833
-#: includes/admin/class-uaip-sm-members-page.php:873
+#: includes/admin/class-uaip-sm-members-page.php:838
+#: includes/admin/class-uaip-sm-members-page.php:878
 #: includes/class-uaip-sm-privacy.php:119
 msgid "Title"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-certificates-page.php:329
-#: includes/admin/class-uaip-sm-members-page.php:874
+#: includes/admin/class-uaip-sm-members-page.php:879
 #: includes/class-uaip-sm-files.php:142
 msgid "Certificate"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-certificates-page.php:330
-#: includes/admin/class-uaip-sm-members-page.php:877
+#: includes/admin/class-uaip-sm-members-page.php:882
 msgid "Issued on"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-certificates-page.php:332
-#: includes/admin/class-uaip-sm-members-page.php:836
-#: includes/admin/class-uaip-sm-members-page.php:879
+#: includes/admin/class-uaip-sm-members-page.php:841
+#: includes/admin/class-uaip-sm-members-page.php:884
 #: includes/class-uaip-sm-fields.php:192
 #: includes/class-uaip-sm-privacy.php:131
 msgid "Valid until"
@@ -225,7 +225,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/class-uaip-sm-certificates-page.php:355
-#: includes/admin/class-uaip-sm-members-page.php:418
+#: includes/admin/class-uaip-sm-members-page.php:423
 msgid "Cancel"
 msgstr ""
 
@@ -342,7 +342,7 @@ msgid "Save emails"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-fields-page.php:41
-#: includes/admin/class-uaip-sm-fields-page.php:157
+#: includes/admin/class-uaip-sm-fields-page.php:171
 msgid "Member Fields"
 msgstr ""
 
@@ -350,89 +350,95 @@ msgstr ""
 msgid "Fields"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:87
+#: includes/admin/class-uaip-sm-fields-page.php:99
 msgid "Add field"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:88
-msgid "Add the usual fields of a professional body"
+#: includes/admin/class-uaip-sm-fields-page.php:100
+msgid "Usual fields of"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:89
-msgid "Fields added: IC number, phone, certification number and start date, invoice number, outstanding fees and CEU points. Change what you need, then save."
+#: includes/admin/class-uaip-sm-fields-page.php:101
+msgid "Add these fields"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:90
+#. translators: %s: list of field labels.
+#: includes/admin/class-uaip-sm-fields-page.php:103
+#, php-format
+msgid "Fields added: %s. Change what you need, then save. Membership types are set up under Membership Types."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-fields-page.php:104
 msgid "Those fields are already in the list."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:91
+#: includes/admin/class-uaip-sm-fields-page.php:105
 msgid "Save fields"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:92
+#: includes/admin/class-uaip-sm-fields-page.php:106
 msgid "Saving…"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:93
+#: includes/admin/class-uaip-sm-fields-page.php:107
 msgid "Fields saved."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:94
+#: includes/admin/class-uaip-sm-fields-page.php:108
 msgid "The fields could not be saved. Please try again."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:95
+#: includes/admin/class-uaip-sm-fields-page.php:109
 msgid "Every field needs a label and a key."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:96
+#: includes/admin/class-uaip-sm-fields-page.php:110
 msgid "Label"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:97
+#: includes/admin/class-uaip-sm-fields-page.php:111
 #: includes/admin/class-uaip-sm-types-page.php:138
 #: includes/admin/class-uaip-sm-types-page.php:161
 msgid "Key"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:98
+#: includes/admin/class-uaip-sm-fields-page.php:112
 msgid "Used in imports, exports and email tags such as {phone}. Letters a-z, digits and _."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:99
+#: includes/admin/class-uaip-sm-fields-page.php:113
 msgid "Members already have values for this field. They are moved to the new key when you save."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:100
+#: includes/admin/class-uaip-sm-fields-page.php:114
 msgid "Type"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:101
+#: includes/admin/class-uaip-sm-fields-page.php:115
 msgid "Members already have values for this field. Changing the type keeps them as they are; check them afterwards."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:102
+#: includes/admin/class-uaip-sm-fields-page.php:116
 msgid "Choices"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:103
+#: includes/admin/class-uaip-sm-fields-page.php:117
 msgid "One per line."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:104
+#: includes/admin/class-uaip-sm-fields-page.php:118
 msgid "Format"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:105
+#: includes/admin/class-uaip-sm-fields-page.php:119
 msgid "Malaysian MyKad number (900101-10-5678)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:106
+#: includes/admin/class-uaip-sm-fields-page.php:120
 msgid "Help text"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:107
+#: includes/admin/class-uaip-sm-fields-page.php:121
 #: includes/admin/class-uaip-sm-import-page.php:254
 #: includes/admin/class-uaip-sm-members-page.php:88
 #: includes/admin/class-uaip-sm-members-page.php:96
@@ -441,157 +447,157 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:108
+#: includes/admin/class-uaip-sm-fields-page.php:122
 msgid "Hidden from the member"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:109
+#: includes/admin/class-uaip-sm-fields-page.php:123
 msgid "Shown in the member portal"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:110
+#: includes/admin/class-uaip-sm-fields-page.php:124
 msgid "Member can change it"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:111
+#: includes/admin/class-uaip-sm-fields-page.php:125
 msgid "Options"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:112
+#: includes/admin/class-uaip-sm-fields-page.php:126
 msgid "Required"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:113
+#: includes/admin/class-uaip-sm-fields-page.php:127
 msgid "Unique"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:114
+#: includes/admin/class-uaip-sm-fields-page.php:128
 msgid "Sensitive (masked)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:115
+#: includes/admin/class-uaip-sm-fields-page.php:129
 msgid "Searchable"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:116
+#: includes/admin/class-uaip-sm-fields-page.php:130
 msgid "Column in member list"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:117
+#: includes/admin/class-uaip-sm-fields-page.php:131
 msgid "In company memberships"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:118
+#: includes/admin/class-uaip-sm-fields-page.php:132
 msgid "Each staff person has their own"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:119
+#: includes/admin/class-uaip-sm-fields-page.php:133
 msgid "Belongs to the company (all staff see it)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:120
+#: includes/admin/class-uaip-sm-fields-page.php:134
 msgid "Belongs to the company (only the primary contact sees it)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:121
-#: includes/admin/class-uaip-sm-members-page.php:715
+#: includes/admin/class-uaip-sm-fields-page.php:135
+#: includes/admin/class-uaip-sm-members-page.php:720
 #: includes/class-uaip-sm-portal.php:817
 msgid "Company"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:122
+#: includes/admin/class-uaip-sm-fields-page.php:136
 msgid "Company, primary contact"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:123
+#: includes/admin/class-uaip-sm-fields-page.php:137
 msgid "Membership types"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:124
+#: includes/admin/class-uaip-sm-fields-page.php:138
 msgid "Leave all unticked to use the field for every type."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:125
+#: includes/admin/class-uaip-sm-fields-page.php:139
 msgid "Values"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:126
+#: includes/admin/class-uaip-sm-fields-page.php:140
 msgid "Order"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:127
-#: includes/admin/class-uaip-sm-members-page.php:838
+#: includes/admin/class-uaip-sm-fields-page.php:141
+#: includes/admin/class-uaip-sm-members-page.php:843
 msgid "Actions"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:128
+#: includes/admin/class-uaip-sm-fields-page.php:142
 msgid "Core"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:129
+#: includes/admin/class-uaip-sm-fields-page.php:143
 msgid "Core fields cannot be deleted. Leave the label empty to use the default in each site language."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:130
+#: includes/admin/class-uaip-sm-fields-page.php:144
 #: includes/admin/class-uaip-sm-members-table.php:293
 msgid "Edit"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:131
+#: includes/admin/class-uaip-sm-fields-page.php:145
 msgid "Close"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:132
+#: includes/admin/class-uaip-sm-fields-page.php:146
 msgid "Done"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:133
-#: includes/admin/class-uaip-sm-members-page.php:417
-#: includes/admin/class-uaip-sm-members-page.php:738
-#: includes/admin/class-uaip-sm-members-page.php:852
-#: includes/admin/class-uaip-sm-members-page.php:1167
+#: includes/admin/class-uaip-sm-fields-page.php:147
+#: includes/admin/class-uaip-sm-members-page.php:422
+#: includes/admin/class-uaip-sm-members-page.php:743
+#: includes/admin/class-uaip-sm-members-page.php:857
+#: includes/admin/class-uaip-sm-members-page.php:1172
 #: includes/admin/class-uaip-sm-members-table.php:104
 #: includes/admin/class-uaip-sm-members-table.php:300
 msgid "Delete"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:134
+#: includes/admin/class-uaip-sm-fields-page.php:148
 msgid "(new field)"
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/admin/class-uaip-sm-fields-page.php:136
+#: includes/admin/class-uaip-sm-fields-page.php:150
 #, php-format
 msgid "Move %s up"
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/admin/class-uaip-sm-fields-page.php:138
+#: includes/admin/class-uaip-sm-fields-page.php:152
 #, php-format
 msgid "Move %s down"
 msgstr ""
 
 #. translators: %s: field label.
-#: includes/admin/class-uaip-sm-fields-page.php:140
+#: includes/admin/class-uaip-sm-fields-page.php:154
 #, php-format
 msgid "Delete the field \"%s\"?"
 msgstr ""
 
 #. translators: 1: field label, 2: number of members.
-#: includes/admin/class-uaip-sm-fields-page.php:142
+#: includes/admin/class-uaip-sm-fields-page.php:156
 #, php-format
 msgid "Delete the field \"%1$s\"? %2$d members have a value for it, which will be deleted when you save."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:153
+#: includes/admin/class-uaip-sm-fields-page.php:167
 msgid "Sorry, you are not allowed to change member fields."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:158
+#: includes/admin/class-uaip-sm-fields-page.php:172
 msgid "The details you keep for each member. Drag rows or use the arrows to change the order of the member form and portal."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-fields-page.php:160
+#: includes/admin/class-uaip-sm-fields-page.php:174
 msgid "This screen needs JavaScript."
 msgstr ""
 
@@ -794,7 +800,7 @@ msgstr ""
 
 #. translators: %s: field label, e.g. IC number.
 #: includes/admin/class-uaip-sm-import-page.php:397
-#: includes/admin/class-uaip-sm-members-page.php:1225
+#: includes/admin/class-uaip-sm-members-page.php:1230
 #, php-format
 msgid "From the %s (must be changed at first login)"
 msgstr ""
@@ -921,39 +927,39 @@ msgid "This step needs JavaScript."
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:89
-#: includes/admin/class-uaip-sm-members-page.php:1107
+#: includes/admin/class-uaip-sm-members-page.php:1112
 msgid "Membership"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:103
 #: includes/admin/class-uaip-sm-members-page.php:104
 #: includes/admin/class-uaip-sm-members-page.php:328
-#: includes/admin/class-uaip-sm-members-page.php:592
-#: includes/admin/class-uaip-sm-members-page.php:599
+#: includes/admin/class-uaip-sm-members-page.php:597
+#: includes/admin/class-uaip-sm-members-page.php:604
 msgid "Add Member"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:192
-#: includes/admin/class-uaip-sm-members-page.php:437
+#: includes/admin/class-uaip-sm-members-page.php:442
 msgid "Sorry, you are not allowed to change members."
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:299
-#: includes/admin/class-uaip-sm-members-page.php:382
+#: includes/admin/class-uaip-sm-members-page.php:387
 msgid "Sorry, you are not allowed to delete members."
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:316
-#: includes/admin/class-uaip-sm-members-page.php:539
+#: includes/admin/class-uaip-sm-members-page.php:544
 msgid "Sorry, you are not allowed to view members."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:341
+#: includes/admin/class-uaip-sm-members-page.php:346
 msgid "Search members"
 msgstr ""
 
 #. translators: %s: number of members.
-#: includes/admin/class-uaip-sm-members-page.php:359
+#: includes/admin/class-uaip-sm-members-page.php:364
 #, php-format
 msgid "%s member deleted."
 msgid_plural "%s members deleted."
@@ -961,7 +967,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of members.
-#: includes/admin/class-uaip-sm-members-page.php:361
+#: includes/admin/class-uaip-sm-members-page.php:366
 #, php-format
 msgid "Status changed for %s member."
 msgid_plural "Status changed for %s members."
@@ -969,7 +975,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of members.
-#: includes/admin/class-uaip-sm-members-page.php:363
+#: includes/admin/class-uaip-sm-members-page.php:368
 #, php-format
 msgid "%s member renewed."
 msgid_plural "%s members renewed."
@@ -977,7 +983,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of members.
-#: includes/admin/class-uaip-sm-members-page.php:365
+#: includes/admin/class-uaip-sm-members-page.php:370
 #, php-format
 msgid "Set-password link emailed to %s member."
 msgid_plural "Set-password link emailed to %s members."
@@ -985,159 +991,159 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of members.
-#: includes/admin/class-uaip-sm-members-page.php:367
+#: includes/admin/class-uaip-sm-members-page.php:372
 #, php-format
 msgid "Added for %s member."
 msgid_plural "Added for %s members."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-uaip-sm-members-page.php:370
+#: includes/admin/class-uaip-sm-members-page.php:375
 msgid "Enter an amount (not 0) and choose a number field."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:389
+#: includes/admin/class-uaip-sm-members-page.php:394
 msgid "Delete members"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:391
+#: includes/admin/class-uaip-sm-members-page.php:396
 msgid "No members selected."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:395
+#: includes/admin/class-uaip-sm-members-page.php:400
 msgid "This member record will be deleted, with its field values and file entries:"
 msgid_plural "These member records will be deleted, with their field values and file entries:"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of staff logins.
-#: includes/admin/class-uaip-sm-members-page.php:405
+#: includes/admin/class-uaip-sm-members-page.php:410
 #, php-format
 msgid "(and its %d staff login)"
 msgid_plural "(and its %d staff logins)"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-uaip-sm-members-page.php:412
+#: includes/admin/class-uaip-sm-members-page.php:417
 msgid "Also delete their WordPress user accounts"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:414
+#: includes/admin/class-uaip-sm-members-page.php:419
 msgid "Accounts that can do more than log in to the member portal (editors, administrators, membership staff) are never deleted here; they only lose the member role."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:545
+#: includes/admin/class-uaip-sm-members-page.php:550
 #: includes/class-uaip-sm-files.php:50
 #: includes/class-uaip-sm-members.php:276
 #: includes/class-uaip-sm-members.php:775
 msgid "That member record no longer exists."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:549
+#: includes/admin/class-uaip-sm-members-page.php:554
 msgid "Sorry, you are not allowed to add members."
 msgstr ""
 
 #. translators: %s: membership ID.
-#: includes/admin/class-uaip-sm-members-page.php:588
+#: includes/admin/class-uaip-sm-members-page.php:593
 #, php-format
 msgid "Edit Member %s"
 msgstr ""
 
 #. translators: %s: membership ID.
-#: includes/admin/class-uaip-sm-members-page.php:588
+#: includes/admin/class-uaip-sm-members-page.php:593
 #, php-format
 msgid "Member %s"
 msgstr ""
 
 #. translators: %s: company name.
-#: includes/admin/class-uaip-sm-members-page.php:591
+#: includes/admin/class-uaip-sm-members-page.php:596
 #, php-format
 msgid "Add Staff Login to %s"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:603
+#: includes/admin/class-uaip-sm-members-page.php:608
 msgid "Member added."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:605
+#: includes/admin/class-uaip-sm-members-page.php:610
 msgid "Member saved."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:607
+#: includes/admin/class-uaip-sm-members-page.php:612
 msgid "The password is back to the first password. The member was logged out and must choose a new password at the next login."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:609
+#: includes/admin/class-uaip-sm-members-page.php:614
 msgid "A set-password link was emailed to the member."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:611
+#: includes/admin/class-uaip-sm-members-page.php:616
 msgid "The member can try to log in again."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:613
+#: includes/admin/class-uaip-sm-members-page.php:618
 msgid "Certificate added. The member can download it in the portal."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:615
+#: includes/admin/class-uaip-sm-members-page.php:620
 msgid "Certificate added, and the member was emailed."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:617
+#: includes/admin/class-uaip-sm-members-page.php:622
 msgid "Primary contact changed."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:619
+#: includes/admin/class-uaip-sm-members-page.php:624
 msgid "Certificate deleted."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:623
+#: includes/admin/class-uaip-sm-members-page.php:628
 msgid "The member was not saved:"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:712
+#: includes/admin/class-uaip-sm-members-page.php:717
 msgid "Staff login"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:722
+#: includes/admin/class-uaip-sm-members-page.php:727
 msgid "Type and validity come from the company."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:724
+#: includes/admin/class-uaip-sm-members-page.php:729
 msgid "This login"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:732
+#: includes/admin/class-uaip-sm-members-page.php:737
 msgid "Primary contact (sees fees and invoices)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:740
+#: includes/admin/class-uaip-sm-members-page.php:745
 msgid "Save staff login"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:740
-#: includes/admin/class-uaip-sm-members-page.php:799
+#: includes/admin/class-uaip-sm-members-page.php:745
+#: includes/admin/class-uaip-sm-members-page.php:804
 msgid "Add staff login"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:758
+#: includes/admin/class-uaip-sm-members-page.php:763
 msgid "Staff logins"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:760
+#: includes/admin/class-uaip-sm-members-page.php:765
 msgid "Each staff person logs in with their own login ID and password and sees this company’s membership. Only the primary contact sees fields marked \"primary contact only\", such as fees."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:762
+#: includes/admin/class-uaip-sm-members-page.php:767
 msgid "No staff logins yet."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:770
+#: includes/admin/class-uaip-sm-members-page.php:775
 #: includes/class-uaip-sm-portal.php:615
 msgid "Login ID"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:771
+#: includes/admin/class-uaip-sm-members-page.php:776
 #: includes/admin/class-uaip-sm-types-page.php:137
 #: includes/admin/class-uaip-sm-types-page.php:156
 #: includes/class-uaip-sm-emails.php:160
@@ -1145,166 +1151,166 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:772
+#: includes/admin/class-uaip-sm-members-page.php:777
 #: includes/class-uaip-sm-fields.php:189
 msgid "Email"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:773
+#: includes/admin/class-uaip-sm-members-page.php:778
 #: includes/class-uaip-sm-fields.php:191
 msgid "Status"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:774
+#: includes/admin/class-uaip-sm-members-page.php:779
 msgid "Primary contact"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:787
-#: includes/admin/class-uaip-sm-members-page.php:1041
+#: includes/admin/class-uaip-sm-members-page.php:792
+#: includes/admin/class-uaip-sm-members-page.php:1046
 #: includes/class-uaip-sm-fields.php:765
 msgid "Yes"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:789
+#: includes/admin/class-uaip-sm-members-page.php:794
 msgid "Make primary contact"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:824
+#: includes/admin/class-uaip-sm-members-page.php:829
 msgid "No certificates yet."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:834
-#: includes/admin/class-uaip-sm-members-page.php:875
+#: includes/admin/class-uaip-sm-members-page.php:839
+#: includes/admin/class-uaip-sm-members-page.php:880
 #: includes/class-uaip-sm-privacy.php:123
 msgid "Certificate no."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:835
+#: includes/admin/class-uaip-sm-members-page.php:840
 #: includes/class-uaip-sm-privacy.php:127
 msgid "Issued"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:850
+#: includes/admin/class-uaip-sm-members-page.php:855
 #: includes/class-uaip-sm-portal.php:772
 msgid "Download"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:852
+#: includes/admin/class-uaip-sm-members-page.php:857
 msgid "Delete this certificate? The member can no longer download it."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:867
+#: includes/admin/class-uaip-sm-members-page.php:872
 msgid "Add a certificate"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:869
+#: includes/admin/class-uaip-sm-members-page.php:874
 msgid "File (PDF, JPG or PNG, up to 20 MB)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:882
+#: includes/admin/class-uaip-sm-members-page.php:887
 msgid "Email the member that a certificate is ready (with a link to the portal, not the file)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:883
+#: includes/admin/class-uaip-sm-members-page.php:888
 msgid "Upload certificate"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:909
+#: includes/admin/class-uaip-sm-members-page.php:914
 msgid "Choose a file to upload. It may also be larger than this server accepts."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1072
+#: includes/admin/class-uaip-sm-members-page.php:1077
 msgid "Use next number"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1152
+#: includes/admin/class-uaip-sm-members-page.php:1157
 msgid "Empty means the membership does not expire."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1153
+#: includes/admin/class-uaip-sm-members-page.php:1158
 msgid "Leave empty to use the validity of the membership type."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1169
+#: includes/admin/class-uaip-sm-members-page.php:1174
 msgid "Save member"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1169
+#: includes/admin/class-uaip-sm-members-page.php:1174
 msgid "Add member"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1185
-#: includes/admin/class-uaip-sm-members-page.php:1192
+#: includes/admin/class-uaip-sm-members-page.php:1190
+#: includes/admin/class-uaip-sm-members-page.php:1197
 msgid "Login"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1186
+#: includes/admin/class-uaip-sm-members-page.php:1191
 msgid "A company has no login of its own. Its staff log in with their own staff logins (below)."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1198
+#: includes/admin/class-uaip-sm-members-page.php:1203
 msgid "No WordPress account."
 msgstr ""
 
 #. translators: %s: WordPress username.
-#: includes/admin/class-uaip-sm-members-page.php:1201
+#: includes/admin/class-uaip-sm-members-page.php:1206
 #, php-format
 msgid "WordPress username: %s"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1203
+#: includes/admin/class-uaip-sm-members-page.php:1208
 msgid "Still has the first password; asked to choose a new one at the next login."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1209
+#: includes/admin/class-uaip-sm-members-page.php:1214
 msgid "Open the WordPress account"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1220
+#: includes/admin/class-uaip-sm-members-page.php:1225
 #: includes/admin/class-uaip-sm-settings-page.php:71
 #: includes/admin/class-uaip-sm-settings-page.php:144
 msgid "First password"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1229
+#: includes/admin/class-uaip-sm-members-page.php:1234
 msgid "Email a link to set a password"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1230
+#: includes/admin/class-uaip-sm-members-page.php:1235
 msgid "Not now"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1232
+#: includes/admin/class-uaip-sm-members-page.php:1237
 msgid "A WordPress account is created for the member, or an existing account with the same email address is linked."
 msgstr ""
 
 #. translators: %d: minutes.
-#: includes/admin/class-uaip-sm-members-page.php:1256
+#: includes/admin/class-uaip-sm-members-page.php:1261
 #, php-format
 msgid "Login blocked for %d more minute after failed attempts."
 msgid_plural "Login blocked for %d more minutes after failed attempts."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1260
+#: includes/admin/class-uaip-sm-members-page.php:1265
 msgid "Unblock login"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1264
+#: includes/admin/class-uaip-sm-members-page.php:1269
 msgid "Reset to first password"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1267
+#: includes/admin/class-uaip-sm-members-page.php:1272
 #: includes/admin/class-uaip-sm-members-table.php:102
 msgid "Email a set-password link"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1281
+#: includes/admin/class-uaip-sm-members-page.php:1286
 #: includes/class-uaip-sm-privacy.php:148
 msgid "Activity"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-members-page.php:1284
+#: includes/admin/class-uaip-sm-members-page.php:1289
 msgid "Nothing yet."
 msgstr ""
 
@@ -1641,6 +1647,8 @@ msgid "Off by default, so removing the plugin by mistake never loses your member
 msgstr ""
 
 #: includes/admin/class-uaip-sm-settings-page.php:350
+#: includes/admin/class-uaip-sm-start.php:83
+#: includes/admin/class-uaip-sm-start.php:107
 msgid "Sorry, you are not allowed to change membership settings."
 msgstr ""
 
@@ -1703,6 +1711,80 @@ msgstr ""
 #: includes/admin/class-uaip-sm-settings-page.php:481
 #: build/blocks/editor.js:1
 msgid "Member Portal"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:36
+msgid "Get started"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:37
+msgid "Choose the kind of organisation closest to yours. It sets up the usual fields and membership types; you can change all of them afterwards."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:59
+msgid "Set up fields and types"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:60
+msgid "Set up and add sample members"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:62
+msgid "Sample members are made-up Malaysian members, companies and certificates, in every status, so you can try every screen and the member portal. No email is sent to them, and one click removes them again."
+msgstr ""
+
+#. translators: 1: link to the Fields screen, 2: link to the Import screen.
+#: includes/admin/class-uaip-sm-start.php:68
+#, php-format
+msgid "Or %1$s, or %2$s."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:69
+msgid "set up your own fields"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:70
+msgid "import your members from a CSV file"
+msgstr ""
+
+#. translators: %s: template name, e.g. Association / NGO.
+#: includes/admin/class-uaip-sm-start.php:138
+#, php-format
+msgid "Fields and membership types for \"%s\" are set up. Check them under Fields and Membership Types, then add or import your members."
+msgstr ""
+
+#. translators: %s: number of records.
+#: includes/admin/class-uaip-sm-start.php:142
+#, php-format
+msgid "Sample data removed: %s record and its login deleted. Your fields and membership types are kept."
+msgid_plural "Sample data removed: %s records and their logins deleted. Your fields and membership types are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-uaip-sm-start.php:157
+msgid "Sample data"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:158
+msgid "The register holds made-up sample members for trying the plugin out. Remove them before you add your real members."
+msgstr ""
+
+#. translators: 1: a sample membership ID, 2: the sample password, 3: link to the member portal.
+#: includes/admin/class-uaip-sm-start.php:166
+#, php-format
+msgid "To see the member portal as a sample member, log out (or use a private window) and log in as %1$s with the password %2$s. %3$s"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:170
+msgid "Open the portal"
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:171
+msgid "Create a portal page under Settings first."
+msgstr ""
+
+#: includes/admin/class-uaip-sm-start.php:179
+msgid "Remove sample data"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-types-page.php:48
@@ -1930,12 +2012,12 @@ msgstr ""
 msgid "If you have not set a password yet, use \"Forgot your password?\" on the login page."
 msgstr ""
 
-#: includes/class-uaip-sm-emails.php:302
+#: includes/class-uaip-sm-emails.php:306
 msgid "Siti Contoh"
 msgstr ""
 
 #. translators: %s: email subject.
-#: includes/class-uaip-sm-emails.php:315
+#: includes/class-uaip-sm-emails.php:319
 #, php-format
 msgid "[Test] %s"
 msgstr ""
@@ -1960,6 +2042,7 @@ msgstr ""
 
 #: includes/class-uaip-sm-fields.php:71
 #: includes/class-uaip-sm-fields.php:827
+#: includes/class-uaip-sm-templates.php:104
 msgid "Phone number"
 msgstr ""
 
@@ -2094,6 +2177,7 @@ msgid "No"
 msgstr ""
 
 #: includes/class-uaip-sm-fields.php:818
+#: includes/class-uaip-sm-templates.php:94
 msgid "IC number"
 msgstr ""
 
@@ -2106,10 +2190,12 @@ msgid "Certification start date"
 msgstr ""
 
 #: includes/class-uaip-sm-fields.php:832
+#: includes/class-uaip-sm-templates.php:131
 msgid "Invoice number"
 msgstr ""
 
 #: includes/class-uaip-sm-fields.php:841
+#: includes/class-uaip-sm-templates.php:121
 msgid "Outstanding fees"
 msgstr ""
 
@@ -2657,8 +2743,237 @@ msgstr ""
 msgid "We send emails about your membership (login details, renewal reminders, certificates). The plugin that runs the register does not send your data to any other service."
 msgstr ""
 
+#: includes/class-uaip-sm-samples.php:357
+#: includes/class-uaip-sm-templates.php:353
+msgid "Unknown template."
+msgstr ""
+
+#: includes/class-uaip-sm-samples.php:360
+msgid "Sample members can only be added while there are no members. Use Settings → Start over first if you want to replace the members you have."
+msgstr ""
+
+#. translators: %s: year.
+#: includes/class-uaip-sm-samples.php:481
+#, php-format
+msgid "Certificate of Membership %s"
+msgstr ""
+
+#: includes/class-uaip-sm-samples.php:491
+msgid "Certified Practising Professional"
+msgstr ""
+
+#: includes/class-uaip-sm-samples.php:540
+msgid "Sample certificate made up for trying out the plugin. Not a real document."
+msgstr ""
+
 #: includes/class-uaip-sm-storage.php:40
 msgid "The private upload folder could not be created. Check that wp-content/uploads is writable."
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:106
+msgid "Mailing address"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:110
+msgid "State"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:139
+msgid "Receives the newsletter"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:143
+msgid "Employer"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:163
+msgid "Professional body"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:164
+msgid "Members with certifications and CEU points, fees and invoices; Ordinary, Fellow, Student and Corporate members with staff logins."
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:167
+#: includes/class-uaip-sm-templates.php:203
+#: includes/class-uaip-sm-templates.php:247
+msgid "Ordinary Member"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:168
+msgid "Fellow"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:169
+msgid "Student"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:170
+#: includes/class-uaip-sm-templates.php:293
+msgid "Corporate"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:174
+msgid "Association / NGO"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:175
+msgid "Members with IC number, address, state and occupation, volunteers and their interests, fees; Ordinary, Life and Associate members."
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:181
+msgid "Occupation"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:182
+msgid "Willing to volunteer"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:185
+msgid "Areas of interest"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:190
+msgid "Education"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:191
+msgid "Health"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:192
+msgid "Environment"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:193
+msgid "Community welfare"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:194
+msgid "Youth"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:195
+msgid "Fundraising"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:204
+#: includes/class-uaip-sm-templates.php:248
+msgid "Life Member"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:205
+#: includes/class-uaip-sm-templates.php:295
+msgid "Associate Member"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:209
+msgid "Club / society"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:210
+msgid "Members with date of birth, phone and an emergency contact, fees; Adult, Junior and Family members, renewed until 31 December."
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:214
+msgid "Date of birth"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:216
+msgid "Emergency contact"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:217
+msgid "Emergency contact phone"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:221
+msgid "Adult"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:222
+msgid "Junior"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:223
+msgid "Family"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:227
+msgid "Alumni association"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:228
+msgid "Members with graduation year, programme, employer and job title; Ordinary and Life members."
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:233
+msgid "Graduation year"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:240
+msgid "Programme"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:242
+#: includes/class-uaip-sm-templates.php:288
+msgid "Job title"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:252
+msgid "Trade / business association"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:253
+msgid "Member companies with registration number, industry and website, staff logins for each company, fees and invoices; Corporate, SME and Associate members."
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:257
+msgid "Company registration number"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:263
+msgid "SSM number, e.g. 202001012345 (1234567-A)."
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:268
+msgid "Industry"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:274
+msgid "Manufacturing"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:275
+msgid "Construction"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:276
+msgid "Retail and trade"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:277
+msgid "Food and beverage"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:278
+msgid "Information technology"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:279
+msgid "Logistics"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:280
+msgid "Services"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:284
+msgid "Company website"
+msgstr ""
+
+#: includes/class-uaip-sm-templates.php:294
+msgid "SME"
 msgstr ""
 
 #: includes/class-uaip-sm-types.php:99

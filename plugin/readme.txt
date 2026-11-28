@@ -17,7 +17,8 @@ UAIP Simple Membership keeps your association's member register in WordPress and
 = Your own member register =
 
 * Set up the fields you keep for each member: membership ID, name, email, identity number, phone, certification numbers, invoice number, outstanding fees, CEU points, or anything else. Twelve field types, including dates, amounts of money, choice lists and identity numbers (with a Malaysian MyKad format check).
-* One click adds the usual fields of a professional body; change them as you like.
+* Start from a template for your kind of organisation: professional body, association / NGO, club / society, alumni association, or trade / business association. Each sets up the usual fields and membership types; change them as you like.
+* Try it first with sample members: made-up Malaysian members, companies and certificates in every status, that one click removes again. No email is ever sent to them.
 * Membership types (e.g. Individual, Student, Corporate) with their own validity (1, 2, 3 or 5 years, or until 31 December) and an optional membership ID pattern that suggests the next number.
 * A searchable member list with filters (active, expiring in 30 days, expired, pending, suspended, by type, fees outstanding), columns you choose, and bulk actions: change status, renew, email a set-password link, add CEU points, export, delete.
 * Every change is written to the member's activity log: who changed what, and when.
@@ -77,8 +78,8 @@ The plugin's full source, including the unminified JavaScript and CSS and the bu
 == Installation ==
 
 1. Install and activate the plugin from Plugins → Add New.
-2. Go to Membership → Fields and click "Add the usual fields of a professional body", or add your own fields.
-3. Go to Membership → Membership Types and set up your types and their validity.
+2. Go to Membership → Members and choose the kind of organisation closest to yours under "Get started". Click "Set up fields and types", or "Set up and add sample members" to try the plugin with made-up members first.
+3. Check the fields (Membership → Fields) and membership types and their validity (Membership → Membership Types), and change what you need.
 4. Go to Membership → Settings: choose how members log in and get their first password, and click "Create a Member Portal page".
 5. Add members one by one (Membership → Add Member) or import them from a CSV file (Membership → Import / Export).
 
@@ -120,6 +121,10 @@ Encrypted values cannot be read without it. Keep a copy of UAIP_SM_KEY from wp-c
 
 Yes. Membership → Settings → Start over deletes all members, certificates and the activity log and puts fields, membership types, settings and email texts back to their defaults. Members' WordPress user accounts are kept as Subscribers. Only administrators see it, and you type RESET to confirm.
 
+= I loaded the sample members. How do I get rid of them? =
+
+Click "Remove sample data" in the yellow banner on any Membership screen. It deletes the sample members, their certificates and the WordPress accounts made for them, and keeps your fields and membership types. Real members you added in the meantime are kept.
+
 = What happens to my data if I delete the plugin? =
 
 Nothing, unless you turn on "Delete all members, fields, files and settings when the plugin is deleted" under Membership → Settings. Members' WordPress user accounts are never deleted by the plugin.
@@ -131,4 +136,4 @@ No. It makes no requests to other servers. Emails are sent by your own site.
 == Changelog ==
 
 = 0.1.0 =
-* First release: member fields and types, member list and activity log, member logins with membership ID and first password from a field, member portal, private certificates with bulk ZIP upload, corporate members with staff logins, renewal reminders and emails, CSV import and export, encryption of sensitive fields, privacy tools, a "Start over" reset, English and Bahasa Melayu.
+* First release: member fields and types, member list and activity log, member logins with membership ID and first password from a field, member portal, private certificates with bulk ZIP upload, corporate members with staff logins, renewal reminders and emails, CSV import and export, encryption of sensitive fields, privacy tools, templates for five kinds of organisation, sample members, a "Start over" reset, English and Bahasa Melayu.

@@ -31,6 +31,19 @@ function uaip_sm_uninstall_site() {
 		return;
 	}
 
+	// Accounts that were made for sample members are deleted, not kept.
+	require_once ABSPATH . 'wp-admin/includes/user.php';
+	foreach ( get_users(
+		array(
+			'meta_key' => 'uaip_sm_sample', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- runs once, on uninstall.
+			'fields'   => 'ID',
+		)
+	) as $user_id ) {
+		if ( ! user_can( (int) $user_id, 'edit_posts' ) ) {
+			wp_delete_user( (int) $user_id );
+		}
+	}
+
 	foreach ( array( 'uaip_sm_members', 'uaip_sm_values', 'uaip_sm_files', 'uaip_sm_log' ) as $table ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange -- dropping our own tables on uninstall.
 		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $wpdb->prefix . $table ) );
@@ -70,6 +83,7 @@ function uaip_sm_uninstall_site() {
 	delete_option( 'uaip_sm_db_version' );
 	delete_option( 'uaip_sm_emails' );
 	delete_option( 'uaip_sm_cron_last' );
+	delete_option( 'uaip_sm_samples' );
 	delete_transient( 'uaip_sm_direct_access' );
 	delete_metadata( 'user', 0, 'uaip_sm_members_per_page', '', true );
 }

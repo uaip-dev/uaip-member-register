@@ -74,6 +74,9 @@ final class Uaip_Sm_Reset {
 		global $wpdb;
 		$counts = self::counts();
 
+		// Sample members go with the accounts made for them.
+		Uaip_Sm_Samples::remove();
+
 		// Delete records one by one, so files go and accounts lose the member roles. Staff
 		// logins first, then companies and personal members.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- live list from our own table.
@@ -118,6 +121,7 @@ final class Uaip_Sm_Reset {
 			delete_option( $option );
 		}
 		delete_option( Uaip_Sm_Cron::LAST_RUN_OPTION );
+		delete_option( Uaip_Sm_Samples::OPTION );
 		delete_transient( 'uaip_sm_direct_access' );
 		delete_metadata( 'user', 0, 'uaip_sm_members_per_page', '', true );
 

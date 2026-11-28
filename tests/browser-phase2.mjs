@@ -54,12 +54,15 @@ await wpLogin(page, "smmgr", PW);
 // --- Fields ----------------------------------------------------------------------------
 await page.goto(`${BASE}/wp-admin/admin.php?page=uaip-sm-fields`);
 check("fields screen renders", (await page.locator(".uaip-sm-fields-table tbody tr").count()) >= 7);
-const preset = page.getByRole("button", { name: "Add the usual fields of a professional body" });
-if (await preset.count()) {
-  await preset.click();
+check("template choice offered", (await page.locator("#uaip-sm-f-template option").count()) === 5);
+await page.selectOption("#uaip-sm-f-template", "professional");
+await page.getByRole("button", { name: "Add these fields" }).click();
+const presetSaid = await page.textContent(".uaip-sm-fields-status");
+check("template fields added or already there", /^Fields added: |^Those fields are already in the list/.test(presetSaid || ""));
+if (/^Fields added: /.test(presetSaid || "")) {
   await page.click("#uaip-sm-fields-save");
   await page.waitForSelector(".uaip-sm-fields-status.is-ok");
-  check("preset fields saved", (await page.textContent(".uaip-sm-fields-status")) === "Fields saved.");
+  check("template fields saved", (await page.textContent(".uaip-sm-fields-status")) === "Fields saved.");
 }
 await page.reload();
 check("IC number field listed", (await page.locator(".uaip-sm-f-keycell", { hasText: /^ic_number$/ }).count()) === 1);

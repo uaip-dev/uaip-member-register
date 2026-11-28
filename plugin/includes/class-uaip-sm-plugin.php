@@ -87,6 +87,7 @@ final class Uaip_Sm_Plugin {
 			( new Uaip_Sm_Certificates_Page() )->register_hooks();
 			( new Uaip_Sm_Emails_Page() )->register_hooks();
 			( new Uaip_Sm_Settings_Page() )->register_hooks();
+			( new Uaip_Sm_Start() )->register_hooks();
 		}
 	}
 }

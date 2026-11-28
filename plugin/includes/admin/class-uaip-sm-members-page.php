@@ -329,6 +329,11 @@ final class Uaip_Sm_Members_Page {
 			<?php endif; ?>
 			<hr class="wp-header-end">
 			<?php $this->list_notice(); ?>
+			<?php
+			if ( Uaip_Sm_Samples::register_empty() ) {
+				Uaip_Sm_Start::render_panel();
+			}
+			?>
 			<?php $this->table->views(); ?>
 			<form method="get">
 				<input type="hidden" name="page" value="<?php echo esc_attr( Uaip_Sm_Admin_Menu::SLUG ); ?>">

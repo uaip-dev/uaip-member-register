@@ -82,11 +82,25 @@ final class Uaip_Sm_Fields_Page {
 				'nonce'           => wp_create_nonce( 'wp_rest' ),
 				'fieldTypes'      => Uaip_Sm_Fields::type_labels(),
 				'membershipTypes' => $types,
-				'preset'          => Uaip_Sm_Fields::preset_professional(),
+				'templates'       => array_values(
+					array_map(
+						static function ( $key, $tpl ) {
+							return array(
+								'key'    => $key,
+								'label'  => $tpl['label'],
+								'fields' => $tpl['fields'],
+							);
+						},
+						array_keys( Uaip_Sm_Templates::all() ),
+						Uaip_Sm_Templates::all()
+					)
+				),
 				'i18n'            => array(
 					'add'                 => __( 'Add field', 'uaip-simple-membership' ),
-					'preset'              => __( 'Add the usual fields of a professional body', 'uaip-simple-membership' ),
-					'presetAdded'         => __( 'Fields added: IC number, phone, certification number and start date, invoice number, outstanding fees and CEU points. Change what you need, then save.', 'uaip-simple-membership' ),
+					'preset'              => __( 'Usual fields of', 'uaip-simple-membership' ),
+					'presetAdd'           => __( 'Add these fields', 'uaip-simple-membership' ),
+					/* translators: %s: list of field labels. */
+					'presetAdded'         => __( 'Fields added: %s. Change what you need, then save. Membership types are set up under Membership Types.', 'uaip-simple-membership' ),
 					'presetNothing'       => __( 'Those fields are already in the list.', 'uaip-simple-membership' ),
 					'save'                => __( 'Save fields', 'uaip-simple-membership' ),
 					'saving'              => __( 'Saving…', 'uaip-simple-membership' ),

@@ -65,10 +65,12 @@ docker compose run --rm -T cli wp eval-file /uaip-tests/staff-test.php     # com
 docker compose run --rm -T cli wp eval-file /uaip-tests/email-test.php     # emails and the daily check
 docker compose run --rm -T cli wp eval-file /uaip-tests/privacy-test.php   # encryption, privacy tools
 docker compose run --rm -T cli wp eval-file /uaip-tests/reset-test.php     # Settings → Start over
+docker compose run --rm -T cli wp eval-file /uaip-tests/templates-test.php # templates and sample members
 ```
 
-`tests/install-test.php` drops and re-creates the plugin's tables, so member records on the
-dev site are lost (fields, types and settings are put back). Only run it on the dev site.
+`tests/install-test.php` drops and re-creates the plugin's tables, and `reset-test.php`,
+`templates-test.php` and `browser-phase8.mjs` empty the register, so member records on the
+dev site are lost (fields, types and settings are put back). Only run them on the dev site.
 
 Browser checks (`tests/browser-phase*.mjs`) need `playwright-core` and Microsoft Edge, and log
 in as the test users `smmgr` (Membership Manager) and `smmem` (Member):

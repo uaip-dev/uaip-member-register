@@ -35,7 +35,7 @@ interface Boot {
   counts: Record<string, number>;
   fieldTypes: Record<string, string>;
   membershipTypes: { key: string; label: string; company: boolean }[];
-  preset: Field[];
+  templates: { key: string; label: string; fields: Field[] }[];
   i18n: Record<string, string>;
 }
 
@@ -115,18 +115,22 @@ function start(root: HTMLElement, boot: Boot): void {
     root.querySelector<HTMLInputElement>("#uaip-sm-f-label")?.focus();
   }
 
-  function addPreset(): void {
+  let presetKey = boot.templates.length ? boot.templates[0].key : "";
+
+  function addPreset(key: string): void {
+    const template = boot.templates.find((x) => x.key === key);
+    if (!template) return;
     const have = new Set(rows.map((r) => r.field.key));
-    let added = 0;
-    for (const f of boot.preset) {
+    const added: string[] = [];
+    for (const f of template.fields) {
       if (!have.has(f.key)) {
         rows.push({ field: { ...f, options: [...f.options], types: [...f.types] }, originalKey: "", keyTouched: true });
-        added++;
+        added.push(f.label);
       }
     }
     open = -1;
     changed();
-    say(added ? t("presetAdded") : t("presetNothing"));
+    say(added.length ? t("presetAdded").replace("%s", added.join(", ")) : t("presetNothing"));
   }
 
   function move(from: number, to: number): void {
@@ -347,10 +351,15 @@ function start(root: HTMLElement, boot: Boot): void {
     const add = el("button", { type: "button", className: "button", textContent: t("add") });
     add.addEventListener("click", addField);
     bar.append(add, " ");
-    if (!rows.some((r) => !r.field.core)) {
-      const preset = el("button", { type: "button", className: "button", textContent: t("preset") });
-      preset.addEventListener("click", addPreset);
-      bar.append(preset, " ");
+    if (boot.templates.length) {
+      const label = el("label", { htmlFor: "uaip-sm-f-template", textContent: t("preset") });
+      const pick = el("select", { id: "uaip-sm-f-template" });
+      for (const tpl of boot.templates) pick.append(el("option", { value: tpl.key, textContent: tpl.label }));
+      pick.value = presetKey;
+      pick.addEventListener("change", () => (presetKey = pick.value));
+      const preset = el("button", { type: "button", className: "button", textContent: t("presetAdd") });
+      preset.addEventListener("click", () => addPreset(pick.value));
+      bar.append(" ", label, " ", pick, " ", preset, " ");
     }
     const saveBtn = el("button", { type: "button", className: "button button-primary", textContent: saving ? t("saving") : t("save"), disabled: saving });
     saveBtn.id = "uaip-sm-fields-save";
