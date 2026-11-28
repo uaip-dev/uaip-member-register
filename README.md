@@ -34,7 +34,7 @@ pnpm zip          # build + dist/uaip-simple-membership.zip
 ```sh
 cd dev
 docker compose up -d
-sh setup.sh       # installs WordPress 7.1.3, activates the plugin and Plugin Check
+sh setup.sh       # installs WordPress 7.1.5, activates the plugin and Plugin Check
 ```
 
 Site: http://localhost:8098 (user `admin`, password in `dev/.data/admin-password.txt`).

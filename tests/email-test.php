@@ -122,6 +122,13 @@ $add  = array_filter(
 );
 Uaip_Sm_Fields::save( array_merge( Uaip_Sm_Fields::all(), array_values( $add ) ) );
 $types = Uaip_Sm_Types::all();
+// The tests use a personal type 'member'; add it if the site (e.g. demo data) has none.
+if ( ! in_array( 'member', wp_list_pluck( $types, 'key' ), true ) ) {
+	$types[] = array(
+		'key'   => 'member',
+		'label' => 'Member',
+	);
+}
 foreach ( array_keys( Uaip_Sm_Types::counts() ) as $used ) {
 	if ( '' !== $used && ! in_array( $used, wp_list_pluck( $types, 'key' ), true ) ) {
 		$types[] = array(

@@ -124,6 +124,13 @@ foreach ( Uaip_Sm_Types::all() as $t ) {
 		$types[] = $t;
 	}
 }
+// The tests use a personal type 'member'; add it if the site (e.g. demo data) has none.
+if ( ! in_array( 'member', wp_list_pluck( $types, 'key' ), true ) ) {
+	$types[] = array(
+		'key'   => 'member',
+		'label' => 'Member',
+	);
+}
 // Keep every type that dev-site members still use.
 foreach ( array_keys( Uaip_Sm_Types::counts() ) as $used ) {
 	if ( '' !== $used && 'corporate' !== $used && ! in_array( $used, wp_list_pluck( $types, 'key' ), true ) ) {
