@@ -54,7 +54,9 @@ $types[] = array( 'key' => 'corporate', 'label' => 'Corporate', 'validity' => 'c
 Uaip_Sm_Types::save( $types );
 $page = (int) Uaip_Sm_Settings::get( 'portal_page' );
 if ( ! $page || 'publish' !== get_post_status( $page ) ) {
-  $page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Member Portal', 'post_content' => '<!-- wp:uaip-simple-membership/portal /-->' ) );
+  // Reuse a page that already holds the portal block (e.g. after a test left the setting empty).
+  $found = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 's' => 'wp:uaip-simple-membership/portal', 'search_columns' => array( 'post_content' ), 'fields' => 'ids' ) );
+  $page = $found ? (int) $found[0] : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Member Portal', 'post_content' => '<!-- wp:uaip-simple-membership/portal /-->' ) );
 }
 $s = array_merge( (array) get_option( 'uaip_sm_settings', array() ), array( 'portal_page' => $page, 'password_mode' => 'field', 'password_field' => 'ic_number', 'currency' => 'RM', 'login_identifier' => 'both' ) );
 update_option( 'uaip_sm_settings', $s );
