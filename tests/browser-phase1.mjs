@@ -1,4 +1,4 @@
-// Phase 1 browser checks for UAIP Simple Membership on the dev site.
+// Phase 1 browser checks for UAIP Member Register on the dev site.
 // Needs playwright-core and Edge; users smmgr (Membership Manager) and smmem (Member) on the dev
 // site, sharing the password in dev/.data/test-users-password.txt.
 // Usage: node browser-phase1.mjs <password-file> <screenshot-dir>

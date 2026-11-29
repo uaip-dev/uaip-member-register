@@ -3,7 +3,7 @@
  * Site-wide settings (one option array). This class owns the defaults and the sanitising so
  * every component reads settings the same way.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

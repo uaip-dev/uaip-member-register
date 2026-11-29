@@ -8,7 +8,7 @@
  * State lives in a transient per import (owner, file, mapping, options, progress); the
  * uploaded file sits in the private folder and is deleted after the import or a day later.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -97,10 +97,10 @@ final class Uaip_Sm_Importer {
 	public static function start( $tmp, $name ) {
 		$ext = strtolower( pathinfo( (string) $name, PATHINFO_EXTENSION ) );
 		if ( ! in_array( $ext, array( 'csv', 'txt' ), true ) ) {
-			return new WP_Error( 'uaip_sm_import', __( 'Choose a CSV file. In Excel: File → Save As → "CSV UTF-8 (Comma delimited)".', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_import', __( 'Choose a CSV file. In Excel: File → Save As → "CSV UTF-8 (Comma delimited)".', 'uaip-member-register' ) );
 		}
 		if ( ! is_file( $tmp ) || filesize( $tmp ) > self::MAX_BYTES ) {
-			return new WP_Error( 'uaip_sm_import', __( 'The file is missing or larger than 10 MB.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_import', __( 'The file is missing or larger than 10 MB.', 'uaip-member-register' ) );
 		}
 		Uaip_Sm_Storage::clean( 'imports', self::TTL );
 		$dir = Uaip_Sm_Storage::dir( 'imports' );
@@ -111,7 +111,7 @@ final class Uaip_Sm_Importer {
 		$path  = $dir . $token . '.csv';
 		$ok = copy( $tmp, $path );
 		if ( ! $ok ) {
-			return new WP_Error( 'uaip_sm_import', __( 'The file could not be saved.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_import', __( 'The file could not be saved.', 'uaip-member-register' ) );
 		}
 
 		$meta = Uaip_Sm_Csv::inspect( $path );
@@ -125,9 +125,9 @@ final class Uaip_Sm_Importer {
 			return new WP_Error(
 				'uaip_sm_import',
 				0 === $total
-					? __( 'The file has column titles but no member rows.', 'uaip-simple-membership' )
+					? __( 'The file has column titles but no member rows.', 'uaip-member-register' )
 					/* translators: %s: maximum number of rows. */
-					: sprintf( __( 'The file has more than %s rows. Split it into smaller files.', 'uaip-simple-membership' ), number_format_i18n( self::MAX_ROWS ) )
+					: sprintf( __( 'The file has more than %s rows. Split it into smaller files.', 'uaip-member-register' ), number_format_i18n( self::MAX_ROWS ) )
 			);
 		}
 
@@ -223,7 +223,7 @@ final class Uaip_Sm_Importer {
 					$names[ $alias ] = self::COMPANY_COLUMN;
 				}
 			}
-			$names[ self::norm( __( 'Company membership ID', 'uaip-simple-membership' ) ) ] = self::COMPANY_COLUMN;
+			$names[ self::norm( __( 'Company membership ID', 'uaip-member-register' ) ) ] = self::COMPANY_COLUMN;
 		}
 		$used = array();
 		$out  = array();
@@ -251,7 +251,7 @@ final class Uaip_Sm_Importer {
 	public static function configure( $token, $mapping, $options ) {
 		$state = self::get( $token );
 		if ( ! $state ) {
-			return new WP_Error( 'uaip_sm_import', __( 'This import has expired. Please upload the file again.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_import', __( 'This import has expired. Please upload the file again.', 'uaip-member-register' ) );
 		}
 		$keys  = array();
 		$clean = array();
@@ -267,7 +267,7 @@ final class Uaip_Sm_Importer {
 					$key = '';
 				} elseif ( isset( $keys[ $key ] ) ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'uaip_sm_import', sprintf( __( 'Two columns are set to "%s". Choose it for one column only.', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( $field ) ) );
+					return new WP_Error( 'uaip_sm_import', sprintf( __( 'Two columns are set to "%s". Choose it for one column only.', 'uaip-member-register' ), Uaip_Sm_Fields::label( $field ) ) );
 				}
 			}
 			if ( '' !== $key ) {
@@ -299,7 +299,7 @@ final class Uaip_Sm_Importer {
 				'uaip_sm_import',
 				sprintf(
 					/* translators: %s: field label. */
-					__( 'Choose the column that holds the %s: members are matched on it.', 'uaip-simple-membership' ),
+					__( 'Choose the column that holds the %s: members are matched on it.', 'uaip-member-register' ),
 					Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( $match ) )
 				)
 			);
@@ -323,11 +323,11 @@ final class Uaip_Sm_Importer {
 	public static function batch( $token, $mode ) {
 		$state = self::get( $token );
 		if ( ! $state ) {
-			return new WP_Error( 'uaip_sm_import', __( 'This import has expired. Please upload the file again.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_import', __( 'This import has expired. Please upload the file again.', 'uaip-member-register' ) );
 		}
 		$mode = 'run' === $mode ? 'run' : 'check';
 		if ( 'run' === $mode && ( ! is_array( $state['check'] ) || empty( $state['check']['done'] ) ) ) {
-			return new WP_Error( 'uaip_sm_import', __( 'Check the file before importing it.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_import', __( 'Check the file before importing it.', 'uaip-member-register' ) );
 		}
 		$p = is_array( $state[ $mode ] ) ? $state[ $mode ] : array(
 			'offset' => (int) $state['meta']['data_offset'],
@@ -437,7 +437,7 @@ final class Uaip_Sm_Importer {
 					'outcome' => 'errors',
 					'id'      => isset( $input['member_no'] ) ? (string) $input['member_no'] : $co_no,
 					/* translators: %s: membership ID. */
-					'message' => sprintf( __( 'There is no company membership with the ID %s.', 'uaip-simple-membership' ), $co_no ),
+					'message' => sprintf( __( 'There is no company membership with the ID %s.', 'uaip-member-register' ), $co_no ),
 				);
 			}
 			unset( $input['type'], $input['valid_until'], $input['joined_on'] );
@@ -462,7 +462,7 @@ final class Uaip_Sm_Importer {
 		};
 		if ( '' === $id ) {
 			/* translators: %s: field label. */
-			return $fail( sprintf( __( 'No %s in this row.', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( $match ) ) ) );
+			return $fail( sprintf( __( 'No %s in this row.', 'uaip-member-register' ), Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( $match ) ) ) );
 		}
 		if ( array() !== $notes ) {
 			return $fail( implode( ' ', $notes ) );
@@ -471,7 +471,7 @@ final class Uaip_Sm_Importer {
 		$existing = 'email' === $match ? self::find_by_email( $id ) : Uaip_Sm_Members::find_by_member_no( $id );
 		if ( $existing && $company && (int) $existing['parent_id'] !== (int) $company['id'] ) {
 			/* translators: %s: company membership ID. */
-			return $fail( sprintf( __( 'This member already exists and is not a staff login of %s.', 'uaip-simple-membership' ), $company['member_no'] ) );
+			return $fail( sprintf( __( 'This member already exists and is not a staff login of %s.', 'uaip-member-register' ), $company['member_no'] ) );
 		}
 		if ( $existing && 'skip' === $o['existing'] ) {
 			return array(
@@ -506,7 +506,7 @@ final class Uaip_Sm_Importer {
 			$lookup = Uaip_Sm_Fields::lookup( $field, $value );
 			if ( isset( $seen[ $key ][ $lookup ] ) ) {
 				/* translators: 1: field label, 2: row number. */
-				return $fail( sprintf( __( 'Same %1$s as row %2$d.', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( $field ), $seen[ $key ][ $lookup ] ) );
+				return $fail( sprintf( __( 'Same %1$s as row %2$d.', 'uaip-member-register' ), Uaip_Sm_Fields::label( $field ), $seen[ $key ][ $lookup ] ) );
 			}
 		}
 
@@ -516,7 +516,7 @@ final class Uaip_Sm_Importer {
 			$secret = isset( $clean[ $source ] ) ? preg_replace( '/[^A-Za-z0-9]/', '', $clean[ $source ] ) : '';
 			if ( strlen( (string) $secret ) < 6 ) {
 				/* translators: %s: field label, e.g. IC number. */
-				return $fail( sprintf( __( 'No %s for the first password.', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( $source ) ) ) );
+				return $fail( sprintf( __( 'No %s for the first password.', 'uaip-member-register' ), Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( $source ) ) ) );
 			}
 		}
 
@@ -607,7 +607,7 @@ final class Uaip_Sm_Importer {
 		}
 		if ( preg_match( '/^\d(\.\d+)?E\+\d+$/i', $cell ) ) {
 			/* translators: %s: field label. */
-			$notes[] = sprintf( __( 'The %s was turned into a number like 9.0E+11 by the spreadsheet. Format that column as Text and save the file again.', 'uaip-simple-membership' ), $label );
+			$notes[] = sprintf( __( 'The %s was turned into a number like 9.0E+11 by the spreadsheet. Format that column as Text and save the file again.', 'uaip-member-register' ), $label );
 			return $cell;
 		}
 		if ( 'id_number' === $field['type'] && 'mykad' === $field['format'] && preg_match( '/^\d{11}$/', $cell ) ) {

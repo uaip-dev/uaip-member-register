@@ -4,7 +4,7 @@
  * certificates later. It is closed to the web with .htaccess / web.config and an index.php;
  * files in it are only ever read by PHP.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,7 +37,7 @@ final class Uaip_Sm_Storage {
 		}
 		$path = $base . ( '' !== $sub ? trailingslashit( sanitize_file_name( $sub ) ) : '' );
 		if ( ! wp_mkdir_p( $path ) ) {
-			return new WP_Error( 'uaip_sm_storage', __( 'The private upload folder could not be created. Check that wp-content/uploads is writable.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_storage', __( 'The private upload folder could not be created. Check that wp-content/uploads is writable.', 'uaip-member-register' ) );
 		}
 		self::protect( $base );
 		if ( $path !== $base ) {
@@ -77,7 +77,7 @@ final class Uaip_Sm_Storage {
 	 */
 	public static function receive( $file, $mimes, $type_error = '' ) {
 		if ( ! is_array( $file ) || empty( $file['tmp_name'] ) || ! empty( $file['error'] ) ) {
-			return new WP_Error( 'uaip_sm_upload', __( 'Choose a file to upload. It may also be larger than this server accepts.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_upload', __( 'Choose a file to upload. It may also be larger than this server accepts.', 'uaip-member-register' ) );
 		}
 		$ext = strtolower( pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
 		if ( '' !== $type_error && ! in_array( $ext, explode( '|', implode( '|', array_keys( $mimes ) ) ), true ) ) {
@@ -109,7 +109,7 @@ final class Uaip_Sm_Storage {
 		);
 		remove_filter( 'upload_dir', $target );
 		if ( ! is_array( $result ) || isset( $result['error'] ) || empty( $result['file'] ) ) {
-			return new WP_Error( 'uaip_sm_upload', isset( $result['error'] ) ? (string) $result['error'] : __( 'The file could not be saved.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_upload', isset( $result['error'] ) ? (string) $result['error'] : __( 'The file could not be saved.', 'uaip-member-register' ) );
 		}
 		return array(
 			'file' => (string) $result['file'],

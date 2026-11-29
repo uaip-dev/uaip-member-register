@@ -8,7 +8,7 @@
  * backlog; "expired" emails go out for memberships that ended in the last 7 days only, so
  * switching emails on does not write to everyone who lapsed years ago.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

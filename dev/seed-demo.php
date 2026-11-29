@@ -7,7 +7,7 @@
  * Every demo login gets <password>, except the "first login" member, whose password is
  * their IC number (digits only) and who must choose a new one.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 // phpcs:disable
@@ -35,7 +35,7 @@ $wpdb->query( "TRUNCATE {$wpdb->prefix}uaip_sm_log" );
 
 // --- Settings, fields, types ----------------------------------------------------------------
 update_option( 'blogname', 'Persatuan Profesional Contoh Malaysia' );
-update_option( 'blogdescription', 'A fictional association for trying out UAIP Simple Membership' );
+update_option( 'blogdescription', 'A fictional association for trying out UAIP Member Register' );
 
 $settings = get_option( 'uaip_sm_settings', array() );
 update_option(

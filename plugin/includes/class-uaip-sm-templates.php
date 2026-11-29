@@ -3,7 +3,7 @@
  * Starting templates: the fields and membership types that a kind of organisation usually
  * needs. Applying a template only adds what is missing; nothing is removed or changed.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -91,7 +91,7 @@ final class Uaip_Sm_Templates {
 			case 'ic_number':
 				return self::field(
 					'ic_number',
-					__( 'IC number', 'uaip-simple-membership' ),
+					__( 'IC number', 'uaip-member-register' ),
 					'id_number',
 					array(
 						'unique'     => true,
@@ -101,13 +101,13 @@ final class Uaip_Sm_Templates {
 					)
 				);
 			case 'phone':
-				return self::field( 'phone', __( 'Phone number', 'uaip-simple-membership' ), 'phone', array( 'visibility' => 'member_edit' ) );
+				return self::field( 'phone', __( 'Phone number', 'uaip-member-register' ), 'phone', array( 'visibility' => 'member_edit' ) );
 			case 'address':
-				return self::field( 'address', __( 'Mailing address', 'uaip-simple-membership' ), 'textarea', array( 'visibility' => 'member_edit' ) );
+				return self::field( 'address', __( 'Mailing address', 'uaip-member-register' ), 'textarea', array( 'visibility' => 'member_edit' ) );
 			case 'state':
 				return self::field(
 					'state',
-					__( 'State', 'uaip-simple-membership' ),
+					__( 'State', 'uaip-member-register' ),
 					'select',
 					array(
 						'visibility' => 'member_edit',
@@ -118,7 +118,7 @@ final class Uaip_Sm_Templates {
 			case 'outstanding_fees':
 				return self::field(
 					'outstanding_fees',
-					__( 'Outstanding fees', 'uaip-simple-membership' ),
+					__( 'Outstanding fees', 'uaip-member-register' ),
 					'money',
 					array(
 						'list'  => true,
@@ -128,7 +128,7 @@ final class Uaip_Sm_Templates {
 			case 'invoice_no':
 				return self::field(
 					'invoice_no',
-					__( 'Invoice number', 'uaip-simple-membership' ),
+					__( 'Invoice number', 'uaip-member-register' ),
 					'text',
 					array(
 						'searchable' => true,
@@ -136,11 +136,11 @@ final class Uaip_Sm_Templates {
 					)
 				);
 			case 'newsletter':
-				return self::field( 'newsletter', __( 'Receives the newsletter', 'uaip-simple-membership' ), 'checkbox', array( 'visibility' => 'member_edit' ) );
+				return self::field( 'newsletter', __( 'Receives the newsletter', 'uaip-member-register' ), 'checkbox', array( 'visibility' => 'member_edit' ) );
 			case 'employer':
 				return self::field(
 					'employer',
-					__( 'Employer', 'uaip-simple-membership' ),
+					__( 'Employer', 'uaip-member-register' ),
 					'text',
 					array(
 						'visibility' => 'member_edit',
@@ -160,39 +160,39 @@ final class Uaip_Sm_Templates {
 		$c = array( __CLASS__, 'common' );
 		return array(
 			'professional' => array(
-				'label'       => __( 'Professional body', 'uaip-simple-membership' ),
-				'description' => __( 'Members with certifications and CEU points, fees and invoices; Ordinary, Fellow, Student and Corporate members with staff logins.', 'uaip-simple-membership' ),
+				'label'       => __( 'Professional body', 'uaip-member-register' ),
+				'description' => __( 'Members with certifications and CEU points, fees and invoices; Ordinary, Fellow, Student and Corporate members with staff logins.', 'uaip-member-register' ),
 				'fields'      => Uaip_Sm_Fields::preset_professional(),
 				'types'       => array(
-					self::type( 'ordinary', __( 'Ordinary Member', 'uaip-simple-membership' ), '12', 'M-{####}' ),
-					self::type( 'fellow', __( 'Fellow', 'uaip-simple-membership' ), '36', 'F-{###}' ),
-					self::type( 'student', __( 'Student', 'uaip-simple-membership' ), 'calendar', 'S-{###}' ),
-					self::type( 'corporate', __( 'Corporate', 'uaip-simple-membership' ), '12', 'C-{###}', true ),
+					self::type( 'ordinary', __( 'Ordinary Member', 'uaip-member-register' ), '12', 'M-{####}' ),
+					self::type( 'fellow', __( 'Fellow', 'uaip-member-register' ), '36', 'F-{###}' ),
+					self::type( 'student', __( 'Student', 'uaip-member-register' ), 'calendar', 'S-{###}' ),
+					self::type( 'corporate', __( 'Corporate', 'uaip-member-register' ), '12', 'C-{###}', true ),
 				),
 			),
 			'ngo'          => array(
-				'label'       => __( 'Association / NGO', 'uaip-simple-membership' ),
-				'description' => __( 'Members with IC number, address, state and occupation, volunteers and their interests, fees; Ordinary, Life and Associate members.', 'uaip-simple-membership' ),
+				'label'       => __( 'Association / NGO', 'uaip-member-register' ),
+				'description' => __( 'Members with IC number, address, state and occupation, volunteers and their interests, fees; Ordinary, Life and Associate members.', 'uaip-member-register' ),
 				'fields'      => array(
 					call_user_func( $c, 'ic_number' ),
 					call_user_func( $c, 'phone' ),
 					call_user_func( $c, 'address' ),
 					call_user_func( $c, 'state' ),
-					self::field( 'occupation', __( 'Occupation', 'uaip-simple-membership' ), 'text', array( 'visibility' => 'member_edit' ) ),
-					self::field( 'volunteer', __( 'Willing to volunteer', 'uaip-simple-membership' ), 'checkbox', array( 'visibility' => 'member_edit' ) ),
+					self::field( 'occupation', __( 'Occupation', 'uaip-member-register' ), 'text', array( 'visibility' => 'member_edit' ) ),
+					self::field( 'volunteer', __( 'Willing to volunteer', 'uaip-member-register' ), 'checkbox', array( 'visibility' => 'member_edit' ) ),
 					self::field(
 						'interests',
-						__( 'Areas of interest', 'uaip-simple-membership' ),
+						__( 'Areas of interest', 'uaip-member-register' ),
 						'select',
 						array(
 							'visibility' => 'member_edit',
 							'options'    => array(
-								__( 'Education', 'uaip-simple-membership' ),
-								__( 'Health', 'uaip-simple-membership' ),
-								__( 'Environment', 'uaip-simple-membership' ),
-								__( 'Community welfare', 'uaip-simple-membership' ),
-								__( 'Youth', 'uaip-simple-membership' ),
-								__( 'Fundraising', 'uaip-simple-membership' ),
+								__( 'Education', 'uaip-member-register' ),
+								__( 'Health', 'uaip-member-register' ),
+								__( 'Environment', 'uaip-member-register' ),
+								__( 'Community welfare', 'uaip-member-register' ),
+								__( 'Youth', 'uaip-member-register' ),
+								__( 'Fundraising', 'uaip-member-register' ),
 							),
 						)
 					),
@@ -200,99 +200,99 @@ final class Uaip_Sm_Templates {
 					call_user_func( $c, 'newsletter' ),
 				),
 				'types'       => array(
-					self::type( 'ordinary', __( 'Ordinary Member', 'uaip-simple-membership' ), '12', 'A-{####}' ),
-					self::type( 'life', __( 'Life Member', 'uaip-simple-membership' ), '0', 'L-{###}' ),
-					self::type( 'associate', __( 'Associate Member', 'uaip-simple-membership' ), '12', 'B-{###}' ),
+					self::type( 'ordinary', __( 'Ordinary Member', 'uaip-member-register' ), '12', 'A-{####}' ),
+					self::type( 'life', __( 'Life Member', 'uaip-member-register' ), '0', 'L-{###}' ),
+					self::type( 'associate', __( 'Associate Member', 'uaip-member-register' ), '12', 'B-{###}' ),
 				),
 			),
 			'club'         => array(
-				'label'       => __( 'Club / society', 'uaip-simple-membership' ),
-				'description' => __( 'Members with date of birth, phone and an emergency contact, fees; Adult, Junior and Family members, renewed until 31 December.', 'uaip-simple-membership' ),
+				'label'       => __( 'Club / society', 'uaip-member-register' ),
+				'description' => __( 'Members with date of birth, phone and an emergency contact, fees; Adult, Junior and Family members, renewed until 31 December.', 'uaip-member-register' ),
 				'fields'      => array(
 					call_user_func( $c, 'ic_number' ),
 					call_user_func( $c, 'phone' ),
-					self::field( 'date_of_birth', __( 'Date of birth', 'uaip-simple-membership' ), 'date' ),
+					self::field( 'date_of_birth', __( 'Date of birth', 'uaip-member-register' ), 'date' ),
 					call_user_func( $c, 'address' ),
-					self::field( 'emergency_name', __( 'Emergency contact', 'uaip-simple-membership' ), 'text', array( 'visibility' => 'member_edit' ) ),
-					self::field( 'emergency_phone', __( 'Emergency contact phone', 'uaip-simple-membership' ), 'phone', array( 'visibility' => 'member_edit' ) ),
+					self::field( 'emergency_name', __( 'Emergency contact', 'uaip-member-register' ), 'text', array( 'visibility' => 'member_edit' ) ),
+					self::field( 'emergency_phone', __( 'Emergency contact phone', 'uaip-member-register' ), 'phone', array( 'visibility' => 'member_edit' ) ),
 					call_user_func( $c, 'outstanding_fees' ),
 				),
 				'types'       => array(
-					self::type( 'adult', __( 'Adult', 'uaip-simple-membership' ), 'calendar', 'K-{####}' ),
-					self::type( 'junior', __( 'Junior', 'uaip-simple-membership' ), 'calendar', 'J-{###}' ),
-					self::type( 'family', __( 'Family', 'uaip-simple-membership' ), 'calendar', 'KF-{###}' ),
+					self::type( 'adult', __( 'Adult', 'uaip-member-register' ), 'calendar', 'K-{####}' ),
+					self::type( 'junior', __( 'Junior', 'uaip-member-register' ), 'calendar', 'J-{###}' ),
+					self::type( 'family', __( 'Family', 'uaip-member-register' ), 'calendar', 'KF-{###}' ),
 				),
 			),
 			'alumni'       => array(
-				'label'       => __( 'Alumni association', 'uaip-simple-membership' ),
-				'description' => __( 'Members with graduation year, programme, employer and job title; Ordinary and Life members.', 'uaip-simple-membership' ),
+				'label'       => __( 'Alumni association', 'uaip-member-register' ),
+				'description' => __( 'Members with graduation year, programme, employer and job title; Ordinary and Life members.', 'uaip-member-register' ),
 				'fields'      => array(
 					call_user_func( $c, 'phone' ),
 					self::field(
 						'graduation_year',
-						__( 'Graduation year', 'uaip-simple-membership' ),
+						__( 'Graduation year', 'uaip-member-register' ),
 						'number',
 						array(
 							'list'       => true,
 							'searchable' => true,
 						)
 					),
-					self::field( 'programme', __( 'Programme', 'uaip-simple-membership' ), 'text', array( 'searchable' => true ) ),
+					self::field( 'programme', __( 'Programme', 'uaip-member-register' ), 'text', array( 'searchable' => true ) ),
 					call_user_func( $c, 'employer' ),
-					self::field( 'job_title', __( 'Job title', 'uaip-simple-membership' ), 'text', array( 'visibility' => 'member_edit' ) ),
+					self::field( 'job_title', __( 'Job title', 'uaip-member-register' ), 'text', array( 'visibility' => 'member_edit' ) ),
 					call_user_func( $c, 'state' ),
 					call_user_func( $c, 'newsletter' ),
 				),
 				'types'       => array(
-					self::type( 'ordinary', __( 'Ordinary Member', 'uaip-simple-membership' ), '12', 'AL-{####}' ),
-					self::type( 'life', __( 'Life Member', 'uaip-simple-membership' ), '0', 'ALS-{###}' ),
+					self::type( 'ordinary', __( 'Ordinary Member', 'uaip-member-register' ), '12', 'AL-{####}' ),
+					self::type( 'life', __( 'Life Member', 'uaip-member-register' ), '0', 'ALS-{###}' ),
 				),
 			),
 			'trade'        => array(
-				'label'       => __( 'Trade / business association', 'uaip-simple-membership' ),
-				'description' => __( 'Member companies with registration number, industry and website, staff logins for each company, fees and invoices; Corporate, SME and Associate members.', 'uaip-simple-membership' ),
+				'label'       => __( 'Trade / business association', 'uaip-member-register' ),
+				'description' => __( 'Member companies with registration number, industry and website, staff logins for each company, fees and invoices; Corporate, SME and Associate members.', 'uaip-member-register' ),
 				'fields'      => array(
 					self::field(
 						'company_reg_no',
-						__( 'Company registration number', 'uaip-simple-membership' ),
+						__( 'Company registration number', 'uaip-member-register' ),
 						'text',
 						array(
 							'unique'     => true,
 							'searchable' => true,
 							'scope'      => 'company',
-							'help'       => __( 'SSM number, e.g. 202001012345 (1234567-A).', 'uaip-simple-membership' ),
+							'help'       => __( 'SSM number, e.g. 202001012345 (1234567-A).', 'uaip-member-register' ),
 						)
 					),
 					self::field(
 						'industry',
-						__( 'Industry', 'uaip-simple-membership' ),
+						__( 'Industry', 'uaip-member-register' ),
 						'select',
 						array(
 							'list'    => true,
 							'scope'   => 'company',
 							'options' => array(
-								__( 'Manufacturing', 'uaip-simple-membership' ),
-								__( 'Construction', 'uaip-simple-membership' ),
-								__( 'Retail and trade', 'uaip-simple-membership' ),
-								__( 'Food and beverage', 'uaip-simple-membership' ),
-								__( 'Information technology', 'uaip-simple-membership' ),
-								__( 'Logistics', 'uaip-simple-membership' ),
-								__( 'Services', 'uaip-simple-membership' ),
+								__( 'Manufacturing', 'uaip-member-register' ),
+								__( 'Construction', 'uaip-member-register' ),
+								__( 'Retail and trade', 'uaip-member-register' ),
+								__( 'Food and beverage', 'uaip-member-register' ),
+								__( 'Information technology', 'uaip-member-register' ),
+								__( 'Logistics', 'uaip-member-register' ),
+								__( 'Services', 'uaip-member-register' ),
 							),
 						)
 					),
-					self::field( 'website', __( 'Company website', 'uaip-simple-membership' ), 'url', array( 'scope' => 'company' ) ),
+					self::field( 'website', __( 'Company website', 'uaip-member-register' ), 'url', array( 'scope' => 'company' ) ),
 					array_merge( call_user_func( $c, 'address' ), array( 'scope' => 'company' ) ),
 					call_user_func( $c, 'state' ),
 					call_user_func( $c, 'phone' ),
-					self::field( 'job_title', __( 'Job title', 'uaip-simple-membership' ), 'text', array( 'visibility' => 'member_edit' ) ),
+					self::field( 'job_title', __( 'Job title', 'uaip-member-register' ), 'text', array( 'visibility' => 'member_edit' ) ),
 					call_user_func( $c, 'invoice_no' ),
 					call_user_func( $c, 'outstanding_fees' ),
 				),
 				'types'       => array(
-					self::type( 'corporate', __( 'Corporate', 'uaip-simple-membership' ), '12', 'C-{###}', true ),
-					self::type( 'sme', __( 'SME', 'uaip-simple-membership' ), '12', 'SME-{###}', true ),
-					self::type( 'associate', __( 'Associate Member', 'uaip-simple-membership' ), '12', 'B-{###}' ),
+					self::type( 'corporate', __( 'Corporate', 'uaip-member-register' ), '12', 'C-{###}', true ),
+					self::type( 'sme', __( 'SME', 'uaip-member-register' ), '12', 'SME-{###}', true ),
+					self::type( 'associate', __( 'Associate Member', 'uaip-member-register' ), '12', 'B-{###}' ),
 				),
 			),
 		);
@@ -350,7 +350,7 @@ final class Uaip_Sm_Templates {
 	public static function apply( $key ) {
 		$template = self::get( $key );
 		if ( ! $template ) {
-			return new WP_Error( 'uaip_sm_template', __( 'Unknown template.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_template', __( 'Unknown template.', 'uaip-member-register' ) );
 		}
 
 		// Types first: fields may be limited to some types.

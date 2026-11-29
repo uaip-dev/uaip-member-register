@@ -5,7 +5,7 @@
  * turned on "Delete all members… when the plugin is deleted". Members' WordPress user
  * accounts are never deleted here.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {

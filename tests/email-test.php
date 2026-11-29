@@ -5,7 +5,7 @@
  *   cd dev && docker compose run --rm -T cli wp eval-file /uaip-tests/email-test.php
  * Fields, types, settings and emails are backed up and restored; test members use TST-.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 // phpcs:disable WordPress.Security.EscapeOutput, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL

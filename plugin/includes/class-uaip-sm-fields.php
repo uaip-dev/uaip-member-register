@@ -7,7 +7,7 @@
  * exist; five of them map to columns of the members table, `name` and `email` are stored as
  * values like custom fields and are kept in step with the WordPress user.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -65,18 +65,18 @@ final class Uaip_Sm_Fields {
 	 */
 	public static function type_labels() {
 		return array(
-			'text'      => __( 'Text', 'uaip-simple-membership' ),
-			'textarea'  => __( 'Long text', 'uaip-simple-membership' ),
-			'email'     => __( 'Email address', 'uaip-simple-membership' ),
-			'phone'     => __( 'Phone number', 'uaip-simple-membership' ),
-			'number'    => __( 'Number', 'uaip-simple-membership' ),
-			'money'     => __( 'Amount of money', 'uaip-simple-membership' ),
-			'date'      => __( 'Date', 'uaip-simple-membership' ),
-			'select'    => __( 'Choice from a list', 'uaip-simple-membership' ),
-			'checkbox'  => __( 'Yes / no', 'uaip-simple-membership' ),
-			'url'       => __( 'Web address', 'uaip-simple-membership' ),
-			'id_number' => __( 'Identity number', 'uaip-simple-membership' ),
-			'heading'   => __( 'Section heading', 'uaip-simple-membership' ),
+			'text'      => __( 'Text', 'uaip-member-register' ),
+			'textarea'  => __( 'Long text', 'uaip-member-register' ),
+			'email'     => __( 'Email address', 'uaip-member-register' ),
+			'phone'     => __( 'Phone number', 'uaip-member-register' ),
+			'number'    => __( 'Number', 'uaip-member-register' ),
+			'money'     => __( 'Amount of money', 'uaip-member-register' ),
+			'date'      => __( 'Date', 'uaip-member-register' ),
+			'select'    => __( 'Choice from a list', 'uaip-member-register' ),
+			'checkbox'  => __( 'Yes / no', 'uaip-member-register' ),
+			'url'       => __( 'Web address', 'uaip-member-register' ),
+			'id_number' => __( 'Identity number', 'uaip-member-register' ),
+			'heading'   => __( 'Section heading', 'uaip-member-register' ),
 		);
 	}
 
@@ -87,10 +87,10 @@ final class Uaip_Sm_Fields {
 	 */
 	public static function status_labels() {
 		return array(
-			'active'    => __( 'Active', 'uaip-simple-membership' ),
-			'pending'   => __( 'Pending', 'uaip-simple-membership' ),
-			'suspended' => __( 'Suspended', 'uaip-simple-membership' ),
-			'expired'   => __( 'Expired', 'uaip-simple-membership' ),
+			'active'    => __( 'Active', 'uaip-member-register' ),
+			'pending'   => __( 'Pending', 'uaip-member-register' ),
+			'suspended' => __( 'Suspended', 'uaip-member-register' ),
+			'expired'   => __( 'Expired', 'uaip-member-register' ),
 		);
 	}
 
@@ -184,13 +184,13 @@ final class Uaip_Sm_Fields {
 	 */
 	public static function core_label( $key ) {
 		$labels = array(
-			'member_no'   => __( 'Membership ID', 'uaip-simple-membership' ),
-			'name'        => __( 'Name', 'uaip-simple-membership' ),
-			'email'       => __( 'Email', 'uaip-simple-membership' ),
-			'type'        => __( 'Membership type', 'uaip-simple-membership' ),
-			'status'      => __( 'Status', 'uaip-simple-membership' ),
-			'valid_until' => __( 'Valid until', 'uaip-simple-membership' ),
-			'joined_on'   => __( 'Member since', 'uaip-simple-membership' ),
+			'member_no'   => __( 'Membership ID', 'uaip-member-register' ),
+			'name'        => __( 'Name', 'uaip-member-register' ),
+			'email'       => __( 'Email', 'uaip-member-register' ),
+			'type'        => __( 'Membership type', 'uaip-member-register' ),
+			'status'      => __( 'Status', 'uaip-member-register' ),
+			'valid_until' => __( 'Valid until', 'uaip-member-register' ),
+			'joined_on'   => __( 'Member since', 'uaip-member-register' ),
 		);
 		return isset( $labels[ $key ] ) ? $labels[ $key ] : $key;
 	}
@@ -343,7 +343,7 @@ final class Uaip_Sm_Fields {
 				if ( $orig !== $new ) {
 					if ( in_array( $new, $old_keys, true ) ) {
 						/* translators: %s: field key. */
-						return new WP_Error( 'uaip_sm_invalid_fields', sprintf( __( 'The key "%s" is still in use by another field. Save the list without it first.', 'uaip-simple-membership' ), $new ) );
+						return new WP_Error( 'uaip_sm_invalid_fields', sprintf( __( 'The key "%s" is still in use by another field. Save the list without it first.', 'uaip-member-register' ), $new ) );
 					}
 					$renames[ $orig ] = $new;
 				}
@@ -443,14 +443,14 @@ final class Uaip_Sm_Fields {
 			if ( ! preg_match( '/^[a-z][a-z0-9_]{0,62}$/', $key ) ) {
 				if ( $strict ) {
 					/* translators: %s: field label or key. */
-					$errors[] = sprintf( __( 'Field "%s": the key must start with a letter and use only a-z, 0-9 and _.', 'uaip-simple-membership' ), $shown );
+					$errors[] = sprintf( __( 'Field "%s": the key must start with a letter and use only a-z, 0-9 and _.', 'uaip-member-register' ), $shown );
 				}
 				continue;
 			}
 			if ( isset( $seen[ $key ] ) ) {
 				if ( $strict ) {
 					/* translators: %s: field key. */
-					$errors[] = sprintf( __( 'Two fields use the key "%s".', 'uaip-simple-membership' ), $key );
+					$errors[] = sprintf( __( 'Two fields use the key "%s".', 'uaip-member-register' ), $key );
 				}
 				continue;
 			}
@@ -458,7 +458,7 @@ final class Uaip_Sm_Fields {
 			if ( ! $is_core && in_array( $key, self::RESERVED_KEYS, true ) ) {
 				if ( $strict ) {
 					/* translators: %s: field key. */
-					$errors[] = sprintf( __( 'The key "%s" is reserved. Choose another one.', 'uaip-simple-membership' ), $key );
+					$errors[] = sprintf( __( 'The key "%s" is reserved. Choose another one.', 'uaip-member-register' ), $key );
 				}
 				continue;
 			}
@@ -485,7 +485,7 @@ final class Uaip_Sm_Fields {
 			if ( ! $is_core && '' === $field['label'] ) {
 				if ( $strict ) {
 					/* translators: %s: field key. */
-					$errors[] = sprintf( __( 'Field "%s" needs a label.', 'uaip-simple-membership' ), $key );
+					$errors[] = sprintf( __( 'Field "%s" needs a label.', 'uaip-member-register' ), $key );
 				}
 				$field['label'] = $key;
 			}
@@ -513,7 +513,7 @@ final class Uaip_Sm_Fields {
 				$field['options'] = 'select' === $field['type'] ? $options : array();
 				if ( 'select' === $field['type'] && array() === $options && $strict ) {
 					/* translators: %s: field label. */
-					$errors[] = sprintf( __( 'Field "%s" needs at least one choice.', 'uaip-simple-membership' ), $field['label'] );
+					$errors[] = sprintf( __( 'Field "%s" needs at least one choice.', 'uaip-member-register' ), $field['label'] );
 				}
 
 				$scope          = isset( $item['scope'] ) ? (string) $item['scope'] : 'person';
@@ -582,41 +582,41 @@ final class Uaip_Sm_Fields {
 				$email = sanitize_email( $value );
 				if ( ! is_email( $email ) ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'invalid', sprintf( __( '%s is not a valid email address.', 'uaip-simple-membership' ), $label ) );
+					return new WP_Error( 'invalid', sprintf( __( '%s is not a valid email address.', 'uaip-member-register' ), $label ) );
 				}
 				return strtolower( $email );
 			case 'phone':
 				if ( ! preg_match( '/^\+?[0-9 ()\-]{6,20}$/', $value ) ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'invalid', sprintf( __( '%s is not a valid phone number.', 'uaip-simple-membership' ), $label ) );
+					return new WP_Error( 'invalid', sprintf( __( '%s is not a valid phone number.', 'uaip-member-register' ), $label ) );
 				}
 				return $value;
 			case 'number':
 				$num = str_replace( ',', '', $value );
 				if ( ! is_numeric( $num ) ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'invalid', sprintf( __( '%s must be a number.', 'uaip-simple-membership' ), $label ) );
+					return new WP_Error( 'invalid', sprintf( __( '%s must be a number.', 'uaip-member-register' ), $label ) );
 				}
 				return self::trim_number( (string) ( 0 + $num ) );
 			case 'money':
 				$num = str_replace( array( ',', ' ' ), '', preg_replace( '/^[^0-9\-.]+/', '', $value ) );
 				if ( ! is_numeric( $num ) ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'invalid', sprintf( __( '%s must be an amount, e.g. 150.00.', 'uaip-simple-membership' ), $label ) );
+					return new WP_Error( 'invalid', sprintf( __( '%s must be an amount, e.g. 150.00.', 'uaip-member-register' ), $label ) );
 				}
 				return number_format( (float) $num, 2, '.', '' );
 			case 'date':
 				$date = self::parse_date( $value );
 				if ( null === $date ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'invalid', sprintf( __( '%s must be a date (YYYY-MM-DD).', 'uaip-simple-membership' ), $label ) );
+					return new WP_Error( 'invalid', sprintf( __( '%s must be a date (YYYY-MM-DD).', 'uaip-member-register' ), $label ) );
 				}
 				return $date;
 			case 'select':
 				$options = 'type' === $field['key'] ? Uaip_Sm_Types::keys() : ( 'status' === $field['key'] ? self::STATUSES : $field['options'] );
 				if ( ! in_array( $value, $options, true ) ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'invalid', sprintf( __( 'Choose one of the listed values for %s.', 'uaip-simple-membership' ), $label ) );
+					return new WP_Error( 'invalid', sprintf( __( 'Choose one of the listed values for %s.', 'uaip-member-register' ), $label ) );
 				}
 				return $value;
 			case 'url':
@@ -625,7 +625,7 @@ final class Uaip_Sm_Fields {
 				$host = (string) wp_parse_url( $url, PHP_URL_HOST );
 				if ( '' === $url || ! preg_match( '#^https?://#i', $url ) || ! preg_match( '/^[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+$/u', $host ) ) {
 					/* translators: %s: field label. */
-					return new WP_Error( 'invalid', sprintf( __( '%s must be a web address starting with https://.', 'uaip-simple-membership' ), $label ) );
+					return new WP_Error( 'invalid', sprintf( __( '%s must be a web address starting with https://.', 'uaip-member-register' ), $label ) );
 				}
 				return $url;
 			case 'id_number':
@@ -633,7 +633,7 @@ final class Uaip_Sm_Fields {
 					$digits = preg_replace( '/\D/', '', $value );
 					if ( 12 !== strlen( $digits ) || null === self::parse_date( self::mykad_birth_date( $digits ) ) ) {
 						/* translators: %s: field label. */
-						return new WP_Error( 'invalid', sprintf( __( '%s must be a MyKad number: 12 digits, e.g. 900101-10-5678.', 'uaip-simple-membership' ), $label ) );
+						return new WP_Error( 'invalid', sprintf( __( '%s must be a MyKad number: 12 digits, e.g. 900101-10-5678.', 'uaip-member-register' ), $label ) );
 					}
 					return substr( $digits, 0, 6 ) . '-' . substr( $digits, 6, 2 ) . '-' . substr( $digits, 8 );
 				}
@@ -762,7 +762,7 @@ final class Uaip_Sm_Fields {
 		}
 		switch ( $field['type'] ) {
 			case 'checkbox':
-				return '1' === $value ? __( 'Yes', 'uaip-simple-membership' ) : __( 'No', 'uaip-simple-membership' );
+				return '1' === $value ? __( 'Yes', 'uaip-member-register' ) : __( 'No', 'uaip-member-register' );
 			case 'date':
 				return '' === $value ? '' : (string) mysql2date( get_option( 'date_format' ), $value . ' 00:00:00' );
 			case 'money':
@@ -815,7 +815,7 @@ final class Uaip_Sm_Fields {
 		return array(
 			$f(
 				'ic_number',
-				__( 'IC number', 'uaip-simple-membership' ),
+				__( 'IC number', 'uaip-member-register' ),
 				'id_number',
 				array(
 					'unique'     => true,
@@ -824,12 +824,12 @@ final class Uaip_Sm_Fields {
 					'format'     => 'mykad',
 				)
 			),
-			$f( 'phone', __( 'Phone number', 'uaip-simple-membership' ), 'phone', array( 'visibility' => 'member_edit' ) ),
-			$f( 'certification_no', __( 'Certification number', 'uaip-simple-membership' ), 'text', array( 'searchable' => true ) ),
-			$f( 'certification_start', __( 'Certification start date', 'uaip-simple-membership' ), 'date' ),
+			$f( 'phone', __( 'Phone number', 'uaip-member-register' ), 'phone', array( 'visibility' => 'member_edit' ) ),
+			$f( 'certification_no', __( 'Certification number', 'uaip-member-register' ), 'text', array( 'searchable' => true ) ),
+			$f( 'certification_start', __( 'Certification start date', 'uaip-member-register' ), 'date' ),
 			$f(
 				'invoice_no',
-				__( 'Invoice number', 'uaip-simple-membership' ),
+				__( 'Invoice number', 'uaip-member-register' ),
 				'text',
 				array(
 					'searchable' => true,
@@ -838,14 +838,14 @@ final class Uaip_Sm_Fields {
 			),
 			$f(
 				'outstanding_fees',
-				__( 'Outstanding fees', 'uaip-simple-membership' ),
+				__( 'Outstanding fees', 'uaip-member-register' ),
 				'money',
 				array(
 					'list'  => true,
 					'scope' => 'company_primary',
 				)
 			),
-			$f( 'ceu_points', __( 'CEU points', 'uaip-simple-membership' ), 'number', array( 'list' => true ) ),
+			$f( 'ceu_points', __( 'CEU points', 'uaip-member-register' ), 'number', array( 'list' => true ) ),
 		);
 	}
 }

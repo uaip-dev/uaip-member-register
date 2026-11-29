@@ -5,7 +5,7 @@
  * private folder, each file is matched to a member for a preview, and nothing is added to
  * members until the admin confirms.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -46,10 +46,10 @@ final class Uaip_Sm_Cert_Zip {
 	 */
 	public static function start( $tmp, $name ) {
 		if ( ! class_exists( 'ZipArchive' ) ) {
-			return new WP_Error( 'uaip_sm_zip', __( 'This server cannot open ZIP files (the PHP zip extension is missing). Add certificates one at a time on each member instead.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_zip', __( 'This server cannot open ZIP files (the PHP zip extension is missing). Add certificates one at a time on each member instead.', 'uaip-member-register' ) );
 		}
 		if ( 'zip' !== strtolower( pathinfo( (string) $name, PATHINFO_EXTENSION ) ) || ! is_file( $tmp ) || filesize( $tmp ) > self::MAX_ZIP ) {
-			return new WP_Error( 'uaip_sm_zip', __( 'Choose a ZIP file of up to 200 MB.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_zip', __( 'Choose a ZIP file of up to 200 MB.', 'uaip-member-register' ) );
 		}
 		Uaip_Sm_Storage::clean( 'imports', DAY_IN_SECONDS );
 		$token = wp_generate_password( 24, false );
@@ -62,7 +62,7 @@ final class Uaip_Sm_Cert_Zip {
 
 		$zip = new ZipArchive();
 		if ( true !== $zip->open( $tmp ) ) {
-			return new WP_Error( 'uaip_sm_zip', __( 'The ZIP file could not be opened.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_zip', __( 'The ZIP file could not be opened.', 'uaip-member-register' ) );
 		}
 		$files = array();
 		$total = 0;
@@ -81,7 +81,7 @@ final class Uaip_Sm_Cert_Zip {
 			if ( count( $files ) >= self::MAX_FILES || $total > self::MAX_TOTAL || (int) $stat['size'] > Uaip_Sm_Files::MAX_BYTES ) {
 				$zip->close();
 				self::remove_dir( $dir );
-				return new WP_Error( 'uaip_sm_zip', __( 'The ZIP holds too many or too large files (at most 1000 files of 20 MB each). Split it into smaller ZIP files.', 'uaip-simple-membership' ) );
+				return new WP_Error( 'uaip_sm_zip', __( 'The ZIP holds too many or too large files (at most 1000 files of 20 MB each). Split it into smaller ZIP files.', 'uaip-member-register' ) );
 			}
 			$target = $dir . sprintf( '%04d', count( $files ) ) . '.' . $ext;
 			$in     = $zip->getStream( $stat['name'] );
@@ -101,7 +101,7 @@ final class Uaip_Sm_Cert_Zip {
 		$zip->close();
 		if ( array() === $files ) {
 			self::remove_dir( $dir );
-			return new WP_Error( 'uaip_sm_zip', __( 'The ZIP has no PDF, JPG or PNG files.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_zip', __( 'The ZIP has no PDF, JPG or PNG files.', 'uaip-member-register' ) );
 		}
 		set_transient(
 			'uaip_sm_certzip_' . $token,
@@ -145,7 +145,7 @@ final class Uaip_Sm_Cert_Zip {
 			$member = self::find( $match, $stem );
 			$note   = '';
 			if ( $member && isset( $used[ $member['id'] ] ) ) {
-				$note = __( 'Same member as another file; both are added.', 'uaip-simple-membership' );
+				$note = __( 'Same member as another file; both are added.', 'uaip-member-register' );
 			}
 			if ( $member ) {
 				$used[ $member['id'] ] = true;
@@ -200,7 +200,7 @@ final class Uaip_Sm_Cert_Zip {
 	public static function commit( $token, $options ) {
 		$state = self::get( $token );
 		if ( ! $state ) {
-			return new WP_Error( 'uaip_sm_zip', __( 'This upload has expired. Please upload the ZIP again.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_zip', __( 'This upload has expired. Please upload the ZIP again.', 'uaip-member-register' ) );
 		}
 		$match  = isset( $options['match'] ) && isset( self::match_fields()[ $options['match'] ] ) ? (string) $options['match'] : 'member_no';
 		$cert   = isset( $options['cert_no_field'] ) ? (string) $options['cert_no_field'] : '';

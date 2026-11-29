@@ -3,7 +3,7 @@
  * Member records: reading, validating, saving and deleting them, and keeping each one in
  * step with its WordPress user (email, display name and role, in both directions).
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -273,7 +273,7 @@ final class Uaip_Sm_Members {
 	public static function save( $input, $id = 0, $opts = array() ) {
 		$existing = $id ? self::get( $id ) : null;
 		if ( $id && ! $existing ) {
-			return new WP_Error( 'uaip_sm_not_found', __( 'That member record no longer exists.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_not_found', __( 'That member record no longer exists.', 'uaip-member-register' ) );
 		}
 		$input     = (array) $input;
 		$parent_id = $existing ? (int) $existing['parent_id'] : ( isset( $opts['parent_id'] ) ? (int) $opts['parent_id'] : 0 );
@@ -318,7 +318,7 @@ final class Uaip_Sm_Members {
 			// A staff login takes its type from the company.
 			$company = self::get( $parent_id );
 			if ( ! $company || $company['parent_id'] || ! Uaip_Sm_Types::is_company( (string) $company['type'] ) ) {
-				return new WP_Error( 'uaip_sm_invalid', __( 'Staff logins can only be added to a company membership.', 'uaip-simple-membership' ), array( 'errors' => array( '_company' => __( 'Staff logins can only be added to a company membership.', 'uaip-simple-membership' ) ) ) );
+				return new WP_Error( 'uaip_sm_invalid', __( 'Staff logins can only be added to a company membership.', 'uaip-member-register' ), array( 'errors' => array( '_company' => __( 'Staff logins can only be added to a company membership.', 'uaip-member-register' ) ) ) );
 			}
 			$type = (string) $company['type'];
 			unset( $input['type'], $input['valid_until'], $input['joined_on'] );
@@ -329,7 +329,7 @@ final class Uaip_Sm_Members {
 				$input['type'] = $type;
 			}
 			if ( $existing && $type !== (string) $existing['type'] && Uaip_Sm_Types::is_company( $type ) !== Uaip_Sm_Types::is_company( (string) $existing['type'] ) ) {
-				$errors['type'] = __( 'A member cannot be moved between a company membership and a personal one. Add a new record instead.', 'uaip-simple-membership' );
+				$errors['type'] = __( 'A member cannot be moved between a company membership and a personal one. Add a new record instead.', 'uaip-member-register' );
 			}
 		}
 		$role = self::role( $type, $parent_id );
@@ -353,12 +353,12 @@ final class Uaip_Sm_Members {
 			}
 			if ( $field['required'] && '' === $value ) {
 				/* translators: %s: field label. */
-				$errors[ $key ] = sprintf( __( '%s is required.', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( $field ) );
+				$errors[ $key ] = sprintf( __( '%s is required.', 'uaip-member-register' ), Uaip_Sm_Fields::label( $field ) );
 				continue;
 			}
 			if ( $field['unique'] && '' !== $value && self::is_taken( $field, $value, $existing ? (int) $existing['id'] : 0 ) ) {
 				/* translators: %s: field label. */
-				$errors[ $key ] = sprintf( __( 'Another member already has this %s.', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( $field ) );
+				$errors[ $key ] = sprintf( __( 'Another member already has this %s.', 'uaip-member-register' ), Uaip_Sm_Fields::label( $field ) );
 				continue;
 			}
 			$clean[ $key ] = $value;
@@ -370,7 +370,7 @@ final class Uaip_Sm_Members {
 			$owner = (int) email_exists( $clean['email'] );
 			$mine  = $existing ? (int) $existing['user_id'] : 0;
 			if ( $owner && $owner !== $mine && ( $existing || self::find_by_user( $owner ) ) ) {
-				$errors['email'] = __( 'This email address belongs to another WordPress account.', 'uaip-simple-membership' );
+				$errors['email'] = __( 'This email address belongs to another WordPress account.', 'uaip-member-register' );
 			}
 		}
 
@@ -427,8 +427,8 @@ final class Uaip_Sm_Members {
 			if ( strlen( $secret ) < 6 ) {
 				return new WP_Error(
 					'uaip_sm_invalid',
-					__( 'The first password is taken from a member field, but that field is empty or too short for this member.', 'uaip-simple-membership' ),
-					array( 'errors' => array( '_password' => __( 'The first password is taken from a member field, but that field is empty or too short for this member.', 'uaip-simple-membership' ) ) )
+					__( 'The first password is taken from a member field, but that field is empty or too short for this member.', 'uaip-member-register' ),
+					array( 'errors' => array( '_password' => __( 'The first password is taken from a member field, but that field is empty or too short for this member.', 'uaip-member-register' ) ) )
 				);
 			}
 		}
@@ -480,7 +480,7 @@ final class Uaip_Sm_Members {
 				require_once ABSPATH . 'wp-admin/includes/user.php';
 				wp_delete_user( $user_id );
 			}
-			return new WP_Error( 'uaip_sm_db', __( 'The member could not be saved. Please try again.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_db', __( 'The member could not be saved. Please try again.', 'uaip-member-register' ) );
 		}
 		$id = (int) $wpdb->insert_id;
 
@@ -678,11 +678,11 @@ final class Uaip_Sm_Members {
 	public static function reset_to_initial( $id ) {
 		$member = self::get( $id );
 		if ( ! $member || ! $member['user_id'] || ! get_userdata( (int) $member['user_id'] ) ) {
-			return new WP_Error( 'uaip_sm_no_account', __( 'This member has no WordPress account.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_no_account', __( 'This member has no WordPress account.', 'uaip-member-register' ) );
 		}
 		$secret = self::initial_password( $member );
 		if ( '' === $secret ) {
-			return new WP_Error( 'uaip_sm_no_initial', __( 'There is no first-password field set in Settings, or this member has no value in it.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_no_initial', __( 'There is no first-password field set in Settings, or this member has no value in it.', 'uaip-member-register' ) );
 		}
 		Uaip_Sm_Login::$setting_initial = true;
 		wp_set_password( $secret, (int) $member['user_id'] );
@@ -704,10 +704,10 @@ final class Uaip_Sm_Members {
 		$member = self::get( $id );
 		$user   = $member && $member['user_id'] ? get_userdata( (int) $member['user_id'] ) : false;
 		if ( ! $user ) {
-			return new WP_Error( 'uaip_sm_no_account', __( 'This member has no WordPress account.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_no_account', __( 'This member has no WordPress account.', 'uaip-member-register' ) );
 		}
 		if ( '' === (string) $user->user_email ) {
-			return new WP_Error( 'uaip_sm_no_email', __( 'This member has no email address.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_no_email', __( 'This member has no email address.', 'uaip-member-register' ) );
 		}
 		$result = retrieve_password( $user->user_login );
 		if ( is_wp_error( $result ) ) {
@@ -772,7 +772,7 @@ final class Uaip_Sm_Members {
 	public static function delete( $id, $delete_user = false ) {
 		$member = self::get( $id );
 		if ( ! $member ) {
-			return new WP_Error( 'uaip_sm_not_found', __( 'That member record no longer exists.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_not_found', __( 'That member record no longer exists.', 'uaip-member-register' ) );
 		}
 		// A company goes with its staff logins.
 		foreach ( self::staff_of( (int) $member['id'] ) as $staff ) {

@@ -48,8 +48,8 @@ Uaip_Sm_Fields::save( array_merge( Uaip_Sm_Fields::all(), array_values( $add ) )
 $page = (int) Uaip_Sm_Settings::get( 'portal_page' );
 if ( ! $page || 'publish' !== get_post_status( $page ) ) {
   // Reuse a page that already holds the portal block (e.g. after a test left the setting empty).
-  $found = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 's' => 'wp:uaip-simple-membership/portal', 'search_columns' => array( 'post_content' ), 'fields' => 'ids' ) );
-  $page = $found ? (int) $found[0] : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Member Portal', 'post_content' => '<!-- wp:uaip-simple-membership/portal /-->' ) );
+  $found = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 's' => 'wp:uaip-member-register/portal', 'search_columns' => array( 'post_content' ), 'fields' => 'ids' ) );
+  $page = $found ? (int) $found[0] : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Member Portal', 'post_content' => '<!-- wp:uaip-member-register/portal /-->' ) );
 }
 $s = (array) get_option( 'uaip_sm_settings', array() );
 $s = array_merge( $s, array( 'password_mode' => 'field', 'password_field' => 'ic_number', 'portal_page' => $page, 'portal_details' => true, 'portal_password' => true, 'currency' => 'RM', 'pay_instructions' => 'Bank transfer to Contoh Bank 1234-5678.', 'lockout_attempts' => 5, 'login_identifier' => 'both' ) );
@@ -185,7 +185,7 @@ const text = async (page, sel) => ((await page.locator(sel).first().textContent(
   await wpLogin(page, "admin", ADMIN_PW);
   await page.goto(`${BASE}/wp-admin/post-new.php?post_type=page`);
   await page.waitForFunction(() => window.wp?.blocks?.getBlockType?.("core/paragraph"), null, { timeout: 60000 });
-  const types = await page.evaluate(() => ["portal", "login"].map((b) => !!window.wp.blocks.getBlockType("uaip-simple-membership/" + b)));
+  const types = await page.evaluate(() => ["portal", "login"].map((b) => !!window.wp.blocks.getBlockType("uaip-member-register/" + b)));
   check("both blocks registered in the editor", types.every(Boolean), JSON.stringify(types));
   await ctx.close();
 }

@@ -1,8 +1,8 @@
 {
-  "name": "uaip-simple-membership",
+  "name": "uaip-member-register",
   "private": true,
   "version": "0.1.0",
-  "description": "UAIP Simple Membership for WordPress: member register and member portal for associations, NGOs and professional bodies.",
+  "description": "UAIP Member Register for WordPress: member register and member portal for associations, NGOs and professional bodies.",
   "license": "GPL-2.0-or-later",
   "type": "module",
   "engines": {

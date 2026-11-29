@@ -1,4 +1,4 @@
-=== UAIP Simple Membership ===
+=== UAIP Member Register ===
 Contributors: uaip
 Tags: membership, members, member portal, association, certificates
 Requires at least: 6.5
@@ -12,7 +12,7 @@ Member register and member portal for associations, NGOs and professional bodies
 
 == Description ==
 
-UAIP Simple Membership keeps your association's member register in WordPress and gives every member a portal to log in to. It is made for associations, NGOs, clubs and professional bodies that issue membership numbers and certificates, track validity dates and want to stop managing members in a spreadsheet. Everything in this plugin is free: no locked features, no trial limits and no nag notices.
+UAIP Member Register keeps your association's membership records in WordPress and gives every member a portal to log in to. It is made for associations, NGOs, clubs and professional bodies that issue membership numbers and certificates, track validity dates and want to stop managing members in a spreadsheet. Everything in this plugin is free: no locked features, no trial limits and no nag notices.
 
 = Your own member register =
 
@@ -73,7 +73,7 @@ English and Bahasa Melayu.
 
 = Source code =
 
-The plugin's full source, including the unminified JavaScript and CSS and the build scripts, is at [github.com/uaip-dev/uaip-simple-membership](https://github.com/uaip-dev/uaip-simple-membership).
+The plugin's full source, including the unminified JavaScript and CSS and the build scripts, is at [github.com/uaip-dev/uaip-member-register](https://github.com/uaip-dev/uaip-member-register).
 
 == Installation ==
 

@@ -5,7 +5,7 @@
  * email texts go back to their defaults. Members' WordPress accounts are kept, moved to
  * Subscriber, and pages (such as the portal page) are left alone.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -58,8 +58,8 @@ foreach ( array( 'uaip_sm_settings', 'uaip_sm_fields', 'uaip_sm_types', 'uaip_sm
 $b['_members'] = get_users( array( 'role' => 'uaip_sm_member', 'fields' => 'ID' ) );
 Uaip_Sm_Reset::run();
 $s = (array) get_option( 'uaip_sm_settings', array() );
-$found = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 's' => 'wp:uaip-simple-membership/portal', 'search_columns' => array( 'post_content' ), 'fields' => 'ids' ) );
-$s['portal_page'] = $found ? (int) $found[0] : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Member Portal', 'post_content' => '<!-- wp:uaip-simple-membership/portal /-->' ) );
+$found = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 's' => 'wp:uaip-member-register/portal', 'search_columns' => array( 'post_content' ), 'fields' => 'ids' ) );
+$s['portal_page'] = $found ? (int) $found[0] : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Member Portal', 'post_content' => '<!-- wp:uaip-member-register/portal /-->' ) );
 update_option( 'uaip_sm_settings', $s );
 echo base64_encode( serialize( $b ) );
 `);

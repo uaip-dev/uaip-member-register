@@ -4,7 +4,7 @@
  * plugins apply). Templates: welcome (login details), renewal reminder, expired, certificate
  * ready. Every email sent is written to the member's log.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -27,10 +27,10 @@ final class Uaip_Sm_Emails {
 	 */
 	public static function names() {
 		return array(
-			'welcome'     => __( 'Welcome: login details for a new member', 'uaip-simple-membership' ),
-			'reminder'    => __( 'Renewal reminder', 'uaip-simple-membership' ),
-			'expired'     => __( 'Membership expired', 'uaip-simple-membership' ),
-			'certificate' => __( 'Certificate ready', 'uaip-simple-membership' ),
+			'welcome'     => __( 'Welcome: login details for a new member', 'uaip-member-register' ),
+			'reminder'    => __( 'Renewal reminder', 'uaip-member-register' ),
+			'expired'     => __( 'Membership expired', 'uaip-member-register' ),
+			'certificate' => __( 'Certificate ready', 'uaip-member-register' ),
 		);
 	}
 
@@ -44,30 +44,30 @@ final class Uaip_Sm_Emails {
 			'welcome'     => array(
 				'enabled' => false,
 				/* translators: Email subject. {site_name} is a merge tag: keep it as it is. */
-				'subject' => __( '[{site_name}] Your member login', 'uaip-simple-membership' ),
+				'subject' => __( '[{site_name}] Your member login', 'uaip-member-register' ),
 				/* translators: Email body. Words in {braces} are merge tags: keep them as they are. */
-				'body'    => __( "Dear {name},\n\nYou can now log in to the member portal of {site_name}:\n{portal_url}\n\nMembership ID: {member_no}\n{password_hint}\n", 'uaip-simple-membership' ),
+				'body'    => __( "Dear {name},\n\nYou can now log in to the member portal of {site_name}:\n{portal_url}\n\nMembership ID: {member_no}\n{password_hint}\n", 'uaip-member-register' ),
 			),
 			'reminder'    => array(
 				'enabled' => true,
 				/* translators: Email subject. Words in {braces} are merge tags: keep them as they are. */
-				'subject' => __( '[{site_name}] Your membership expires on {valid_until}', 'uaip-simple-membership' ),
+				'subject' => __( '[{site_name}] Your membership expires on {valid_until}', 'uaip-member-register' ),
 				/* translators: Email body. Words in {braces} are merge tags: keep them as they are. */
-				'body'    => __( "Dear {name},\n\nYour membership ({member_no}) is valid until {valid_until}. Please renew it before then.\n\nYou can check your membership in the member portal:\n{portal_url}\n", 'uaip-simple-membership' ),
+				'body'    => __( "Dear {name},\n\nYour membership ({member_no}) is valid until {valid_until}. Please renew it before then.\n\nYou can check your membership in the member portal:\n{portal_url}\n", 'uaip-member-register' ),
 			),
 			'expired'     => array(
 				'enabled' => true,
 				/* translators: Email subject. {site_name} is a merge tag: keep it as it is. */
-				'subject' => __( '[{site_name}] Your membership has expired', 'uaip-simple-membership' ),
+				'subject' => __( '[{site_name}] Your membership has expired', 'uaip-member-register' ),
 				/* translators: Email body. Words in {braces} are merge tags: keep them as they are. */
-				'body'    => __( "Dear {name},\n\nYour membership ({member_no}) expired on {valid_until}. Please contact us to renew it.\n\n{portal_url}\n", 'uaip-simple-membership' ),
+				'body'    => __( "Dear {name},\n\nYour membership ({member_no}) expired on {valid_until}. Please contact us to renew it.\n\n{portal_url}\n", 'uaip-member-register' ),
 			),
 			'certificate' => array(
 				'enabled' => true,
 				/* translators: Email subject. {site_name} is a merge tag: keep it as it is. */
-				'subject' => __( '[{site_name}] Your certificate is ready', 'uaip-simple-membership' ),
+				'subject' => __( '[{site_name}] Your certificate is ready', 'uaip-member-register' ),
 				/* translators: Email body. Words in {braces} are merge tags: keep them as they are. */
-				'body'    => __( "Dear {name},\n\nA new certificate has been added to your membership. You can download it from the member portal:\n{portal_url}\n", 'uaip-simple-membership' ),
+				'body'    => __( "Dear {name},\n\nA new certificate has been added to your membership. You can download it from the member portal:\n{portal_url}\n", 'uaip-member-register' ),
 			),
 		);
 	}
@@ -157,16 +157,16 @@ final class Uaip_Sm_Emails {
 	 */
 	public static function tag_help() {
 		$tags = array(
-			'{name}'          => __( 'Name', 'uaip-simple-membership' ),
+			'{name}'          => __( 'Name', 'uaip-member-register' ),
 			'{member_no}'     => Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'member_no' ) ),
 			'{type}'          => Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'type' ) ),
 			'{status}'        => Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'status' ) ),
 			'{valid_until}'   => Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'valid_until' ) ),
-			'{days_left}'     => __( 'Days until expiry', 'uaip-simple-membership' ),
-			'{portal_url}'    => __( 'Member portal address', 'uaip-simple-membership' ),
-			'{site_name}'     => __( 'Site name', 'uaip-simple-membership' ),
-			'{company_name}'  => __( 'Company name (staff logins)', 'uaip-simple-membership' ),
-			'{password_hint}' => __( 'How to log in the first time (welcome email)', 'uaip-simple-membership' ),
+			'{days_left}'     => __( 'Days until expiry', 'uaip-member-register' ),
+			'{portal_url}'    => __( 'Member portal address', 'uaip-member-register' ),
+			'{site_name}'     => __( 'Site name', 'uaip-member-register' ),
+			'{company_name}'  => __( 'Company name (staff logins)', 'uaip-member-register' ),
+			'{password_hint}' => __( 'How to log in the first time (welcome email)', 'uaip-member-register' ),
 		);
 		foreach ( Uaip_Sm_Fields::value_fields() as $field ) {
 			if ( empty( $field['sensitive'] ) && ! isset( $tags[ '{' . $field['key'] . '}' ] ) && ! in_array( $field['key'], array( 'name', 'email' ), true ) ) {
@@ -194,7 +194,7 @@ final class Uaip_Sm_Emails {
 			'{member_no}'     => (string) $member['member_no'],
 			'{type}'          => Uaip_Sm_Types::label( (string) $holder['type'] ),
 			'{status}'        => isset( $labels[ $status ] ) ? $labels[ $status ] : $status,
-			'{valid_until}'   => '' !== $until ? Uaip_Sm_Fields::display( Uaip_Sm_Fields::get( 'valid_until' ), $until ) : __( 'no expiry', 'uaip-simple-membership' ),
+			'{valid_until}'   => '' !== $until ? Uaip_Sm_Fields::display( Uaip_Sm_Fields::get( 'valid_until' ), $until ) : __( 'no expiry', 'uaip-member-register' ),
 			'{days_left}'     => '' !== $until ? (string) max( 0, (int) round( ( strtotime( $until ) - strtotime( current_time( 'Y-m-d' ) ) ) / DAY_IN_SECONDS ) ) : '',
 			'{portal_url}'    => '' !== $portal ? $portal : home_url( '/' ),
 			'{site_name}'     => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
@@ -223,11 +223,11 @@ final class Uaip_Sm_Emails {
 			$field = Uaip_Sm_Fields::get( Uaip_Sm_Members::initial_password_field() );
 			return sprintf(
 				/* translators: %s: field label, e.g. IC number. */
-				__( 'First password: your %s, letters and digits only (no dashes or spaces). You will be asked to choose your own password when you first log in.', 'uaip-simple-membership' ),
-				$field ? Uaip_Sm_Fields::label( $field ) : __( 'identity number', 'uaip-simple-membership' )
+				__( 'First password: your %s, letters and digits only (no dashes or spaces). You will be asked to choose your own password when you first log in.', 'uaip-member-register' ),
+				$field ? Uaip_Sm_Fields::label( $field ) : __( 'identity number', 'uaip-member-register' )
 			);
 		}
-		return __( 'If you have not set a password yet, use "Forgot your password?" on the login page.', 'uaip-simple-membership' );
+		return __( 'If you have not set a password yet, use "Forgot your password?" on the login page.', 'uaip-member-register' );
 	}
 
 	/**
@@ -303,7 +303,7 @@ final class Uaip_Sm_Emails {
 	 */
 	public static function send_test( $template, $to ) {
 		$tags = array(
-			'{name}'          => __( 'Siti Contoh', 'uaip-simple-membership' ),
+			'{name}'          => __( 'Siti Contoh', 'uaip-member-register' ),
 			'{member_no}'     => 'ABC-2026-0001',
 			'{type}'          => Uaip_Sm_Types::label( (string) current( Uaip_Sm_Types::keys() ) ),
 			'{status}'        => Uaip_Sm_Fields::status_labels()['active'],
@@ -316,6 +316,6 @@ final class Uaip_Sm_Emails {
 		);
 		$mail = self::render( $template, $tags );
 		/* translators: %s: email subject. */
-		return wp_mail( $to, sprintf( __( '[Test] %s', 'uaip-simple-membership' ), $mail['subject'] ), $mail['body'] );
+		return wp_mail( $to, sprintf( __( '[Test] %s', 'uaip-member-register' ), $mail['subject'] ), $mail['body'] );
 	}
 }

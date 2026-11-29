@@ -5,7 +5,7 @@
  *   cd dev && docker compose run --rm -T cli wp eval-file /uaip-tests/import-test.php
  * Fields, types and settings are backed up and restored; test members use TST- numbers.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 // phpcs:disable WordPress.Security.EscapeOutput, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL, WordPress.WP.AlternativeFunctions

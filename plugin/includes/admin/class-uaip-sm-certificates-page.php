@@ -4,7 +4,7 @@
  * membership IDs (or another member value), with a preview of the matches first. Also shows
  * whether the private folder is really closed to the web.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,8 +39,8 @@ final class Uaip_Sm_Certificates_Page {
 	public function add_page() {
 		$hook = add_submenu_page(
 			Uaip_Sm_Admin_Menu::SLUG,
-			__( 'Certificates', 'uaip-simple-membership' ),
-			__( 'Certificates', 'uaip-simple-membership' ),
+			__( 'Certificates', 'uaip-member-register' ),
+			__( 'Certificates', 'uaip-member-register' ),
 			Uaip_Sm_Install::CAP_MANAGE,
 			self::SLUG,
 			array( $this, 'render' )
@@ -79,11 +79,11 @@ final class Uaip_Sm_Certificates_Page {
 
 		if ( 'upload' === $action ) {
 			if ( empty( $_FILES['zip']['tmp_name'] ) || ! empty( $_FILES['zip']['error'] ) ) {
-				$this->error = __( 'Choose a ZIP file to upload. It may also be larger than this server accepts.', 'uaip-simple-membership' );
+				$this->error = __( 'Choose a ZIP file to upload. It may also be larger than this server accepts.', 'uaip-member-register' );
 				return;
 			}
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the upload array goes to wp_handle_upload().
-			$got = Uaip_Sm_Storage::receive( $_FILES['zip'], array( 'zip' => 'application/zip' ), __( 'Choose a ZIP file of up to 200 MB.', 'uaip-simple-membership' ) );
+			$got = Uaip_Sm_Storage::receive( $_FILES['zip'], array( 'zip' => 'application/zip' ), __( 'Choose a ZIP file of up to 200 MB.', 'uaip-member-register' ) );
 			if ( is_wp_error( $got ) ) {
 				$this->error = $got->get_error_message();
 				return;
@@ -136,7 +136,7 @@ final class Uaip_Sm_Certificates_Page {
 	 */
 	public function render() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to manage certificates.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to manage certificates.', 'uaip-member-register' ) );
 		}
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only; the batch belongs to the current user.
 		$token = isset( $_GET['token'] ) ? sanitize_text_field( wp_unslash( $_GET['token'] ) ) : '';
@@ -151,31 +151,31 @@ final class Uaip_Sm_Certificates_Page {
 		$match  = isset( $fields[ $match ] ) ? $match : 'member_no';
 		$state  = '' !== $token ? Uaip_Sm_Cert_Zip::get( $token ) : null;
 
-		echo '<div class="wrap uaip-sm-wrap"><h1>' . esc_html__( 'Certificates', 'uaip-simple-membership' ) . '</h1>';
+		echo '<div class="wrap uaip-sm-wrap"><h1>' . esc_html__( 'Certificates', 'uaip-member-register' ) . '</h1>';
 		if ( '' !== $this->error ) {
 			echo '<div class="notice notice-error"><p>' . esc_html( $this->error ) . '</p></div>';
 		}
 		if ( $done ) {
 			$parts = array(
 				/* translators: %d: number of certificates. */
-				sprintf( _n( '%d certificate added.', '%d certificates added.', $c['added'], 'uaip-simple-membership' ), $c['added'] ),
+				sprintf( _n( '%d certificate added.', '%d certificates added.', $c['added'], 'uaip-member-register' ), $c['added'] ),
 			);
 			if ( $c['notified'] ) {
 				/* translators: %d: number of members. */
-				$parts[] = sprintf( _n( '%d member emailed.', '%d members emailed.', $c['notified'], 'uaip-simple-membership' ), $c['notified'] );
+				$parts[] = sprintf( _n( '%d member emailed.', '%d members emailed.', $c['notified'], 'uaip-member-register' ), $c['notified'] );
 			}
 			if ( $c['unmatched'] ) {
 				/* translators: %d: number of files. */
-				$parts[] = sprintf( _n( '%d file had no matching member and was left out.', '%d files had no matching member and were left out.', $c['unmatched'], 'uaip-simple-membership' ), $c['unmatched'] );
+				$parts[] = sprintf( _n( '%d file had no matching member and was left out.', '%d files had no matching member and were left out.', $c['unmatched'], 'uaip-member-register' ), $c['unmatched'] );
 			}
 			if ( $c['failed'] ) {
 				/* translators: %d: number of files. */
-				$parts[] = sprintf( _n( '%d file could not be added (not a real PDF, JPG or PNG).', '%d files could not be added (not real PDF, JPG or PNG files).', $c['failed'], 'uaip-simple-membership' ), $c['failed'] );
+				$parts[] = sprintf( _n( '%d file could not be added (not a real PDF, JPG or PNG).', '%d files could not be added (not real PDF, JPG or PNG files).', $c['failed'], 'uaip-member-register' ), $c['failed'] );
 			}
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( implode( ' ', $parts ) ) . '</p></div>';
 		}
 		if ( '' !== $token && ! $state ) {
-			echo '<div class="notice notice-warning"><p>' . esc_html__( 'This upload has expired. Please upload the ZIP again.', 'uaip-simple-membership' ) . '</p></div>';
+			echo '<div class="notice notice-warning"><p>' . esc_html__( 'This upload has expired. Please upload the ZIP again.', 'uaip-member-register' ) . '</p></div>';
 		}
 
 		if ( $state ) {
@@ -196,25 +196,25 @@ final class Uaip_Sm_Certificates_Page {
 	private function render_upload( $match, $fields ) {
 		?>
 		<div class="uaip-sm-card">
-			<h2><?php esc_html_e( 'Add many certificates at once', 'uaip-simple-membership' ); ?></h2>
-			<p><?php esc_html_e( 'Put the certificate files (PDF, JPG or PNG) in a ZIP file. Name each file after the member, for example ABC-2026-0012.pdf. You see which file goes to which member before anything is added.', 'uaip-simple-membership' ); ?></p>
-			<p><?php esc_html_e( 'To add one certificate, open the member and use "Add a certificate".', 'uaip-simple-membership' ); ?></p>
+			<h2><?php esc_html_e( 'Add many certificates at once', 'uaip-member-register' ); ?></h2>
+			<p><?php esc_html_e( 'Put the certificate files (PDF, JPG or PNG) in a ZIP file. Name each file after the member, for example ABC-2026-0012.pdf. You see which file goes to which member before anything is added.', 'uaip-member-register' ); ?></p>
+			<p><?php esc_html_e( 'To add one certificate, open the member and use "Add a certificate".', 'uaip-member-register' ); ?></p>
 			<form method="post" enctype="multipart/form-data" action="<?php echo esc_url( self::url() ); ?>">
 				<?php wp_nonce_field( self::NONCE ); ?>
 				<input type="hidden" name="uaip_sm_action" value="upload">
 				<p>
-					<label for="uaip-sm-zip"><?php esc_html_e( 'ZIP file', 'uaip-simple-membership' ); ?></label><br>
+					<label for="uaip-sm-zip"><?php esc_html_e( 'ZIP file', 'uaip-member-register' ); ?></label><br>
 					<input type="file" id="uaip-sm-zip" name="zip" accept=".zip,application/zip" required>
 				</p>
 				<p>
-					<label for="uaip-sm-zip-match"><?php esc_html_e( 'File names are the member’s', 'uaip-simple-membership' ); ?></label><br>
+					<label for="uaip-sm-zip-match"><?php esc_html_e( 'File names are the member’s', 'uaip-member-register' ); ?></label><br>
 					<select id="uaip-sm-zip-match" name="match">
 						<?php foreach ( $fields as $key => $label ) : ?>
 							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $match, $key ); ?>><?php echo esc_html( $label ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</p>
-				<?php submit_button( __( 'Upload and preview', 'uaip-simple-membership' ), 'primary', 'submit', false ); ?>
+				<?php submit_button( __( 'Upload and preview', 'uaip-member-register' ), 'primary', 'submit', false ); ?>
 			</form>
 		</div>
 		<?php
@@ -227,9 +227,9 @@ final class Uaip_Sm_Certificates_Page {
 		$state   = Uaip_Sm_Files::direct_access();
 		$recheck = wp_nonce_url( self::url( array( 'uaip_sm_action' => 'recheck' ) ), self::NONCE );
 		$texts   = array(
-			'closed'  => array( 'success', __( 'Certificate files cannot be opened directly from the web. Good.', 'uaip-simple-membership' ) ),
-			'open'    => array( 'error', __( 'Certificate files CAN be opened directly from the web: the server ignores .htaccess (normal on nginx). See Tools → Site Health for the fix.', 'uaip-simple-membership' ) ),
-			'unknown' => array( 'warning', __( 'The site could not test whether certificate files are closed to the web. See Tools → Site Health.', 'uaip-simple-membership' ) ),
+			'closed'  => array( 'success', __( 'Certificate files cannot be opened directly from the web. Good.', 'uaip-member-register' ) ),
+			'open'    => array( 'error', __( 'Certificate files CAN be opened directly from the web: the server ignores .htaccess (normal on nginx). See Tools → Site Health for the fix.', 'uaip-member-register' ) ),
+			'unknown' => array( 'warning', __( 'The site could not test whether certificate files are closed to the web. See Tools → Site Health.', 'uaip-member-register' ) ),
 		);
 		list( $kind, $text ) = $texts[ $state ];
 		printf(
@@ -237,7 +237,7 @@ final class Uaip_Sm_Certificates_Page {
 			esc_attr( $kind ),
 			esc_html( $text ),
 			esc_url( $recheck ),
-			esc_html__( 'Check again', 'uaip-simple-membership' )
+			esc_html__( 'Check again', 'uaip-member-register' )
 		);
 	}
 
@@ -274,7 +274,7 @@ final class Uaip_Sm_Certificates_Page {
 			echo esc_html(
 				sprintf(
 					/* translators: 1: ZIP name, 2: files matched, 3: all files. */
-					__( '%1$s: %2$d of %3$d files match a member.', 'uaip-simple-membership' ),
+					__( '%1$s: %2$d of %3$d files match a member.', 'uaip-member-register' ),
 					$state['name'],
 					$matched,
 					count( $rows )
@@ -285,20 +285,20 @@ final class Uaip_Sm_Certificates_Page {
 		<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="uaip-sm-rematch">
 			<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
 			<input type="hidden" name="token" value="<?php echo esc_attr( $token ); ?>">
-			<label for="uaip-sm-rematch"><?php esc_html_e( 'File names are the member’s', 'uaip-simple-membership' ); ?></label>
+			<label for="uaip-sm-rematch"><?php esc_html_e( 'File names are the member’s', 'uaip-member-register' ); ?></label>
 			<select id="uaip-sm-rematch" name="match">
 				<?php foreach ( $fields as $key => $label ) : ?>
 					<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $match, $key ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
 			</select>
-			<?php submit_button( __( 'Match again', 'uaip-simple-membership' ), 'secondary', '', false ); ?>
+			<?php submit_button( __( 'Match again', 'uaip-member-register' ), 'secondary', '', false ); ?>
 		</form>
 
 		<table class="widefat striped uaip-sm-zip-table">
 			<thead>
 				<tr>
-					<th scope="col"><?php esc_html_e( 'File', 'uaip-simple-membership' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Member', 'uaip-simple-membership' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'File', 'uaip-member-register' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Member', 'uaip-member-register' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -314,7 +314,7 @@ final class Uaip_Sm_Certificates_Page {
 								<?php endif; ?>
 							</td>
 						<?php else : ?>
-							<td class="is-unmatched"><?php esc_html_e( 'No matching member: left out', 'uaip-simple-membership' ); ?></td>
+							<td class="is-unmatched"><?php esc_html_e( 'No matching member: left out', 'uaip-member-register' ); ?></td>
 						<?php endif; ?>
 					</tr>
 				<?php endforeach; ?>
@@ -326,36 +326,36 @@ final class Uaip_Sm_Certificates_Page {
 			<input type="hidden" name="uaip_sm_action" value="add">
 			<input type="hidden" name="token" value="<?php echo esc_attr( $token ); ?>">
 			<input type="hidden" name="match" value="<?php echo esc_attr( $match ); ?>">
-			<h2><?php esc_html_e( 'Details for every certificate in the ZIP', 'uaip-simple-membership' ); ?></h2>
+			<h2><?php esc_html_e( 'Details for every certificate in the ZIP', 'uaip-member-register' ); ?></h2>
 			<div class="uaip-sm-upload-grid">
-				<p><label for="uaip-sm-zip-title"><?php esc_html_e( 'Title', 'uaip-simple-membership' ); ?></label>
-					<input type="text" id="uaip-sm-zip-title" name="cert[title]" class="regular-text" placeholder="<?php esc_attr_e( 'Certificate', 'uaip-simple-membership' ); ?>"></p>
-				<p><label for="uaip-sm-zip-issued"><?php esc_html_e( 'Issued on', 'uaip-simple-membership' ); ?></label>
+				<p><label for="uaip-sm-zip-title"><?php esc_html_e( 'Title', 'uaip-member-register' ); ?></label>
+					<input type="text" id="uaip-sm-zip-title" name="cert[title]" class="regular-text" placeholder="<?php esc_attr_e( 'Certificate', 'uaip-member-register' ); ?>"></p>
+				<p><label for="uaip-sm-zip-issued"><?php esc_html_e( 'Issued on', 'uaip-member-register' ); ?></label>
 					<input type="date" id="uaip-sm-zip-issued" name="cert[issued_on]"></p>
-				<p><label for="uaip-sm-zip-expires"><?php esc_html_e( 'Valid until', 'uaip-simple-membership' ); ?></label>
+				<p><label for="uaip-sm-zip-expires"><?php esc_html_e( 'Valid until', 'uaip-member-register' ); ?></label>
 					<input type="date" id="uaip-sm-zip-expires" name="cert[expires_on]"></p>
-				<p><label for="uaip-sm-zip-certno"><?php esc_html_e( 'Certificate no. from', 'uaip-simple-membership' ); ?></label>
+				<p><label for="uaip-sm-zip-certno"><?php esc_html_e( 'Certificate no. from', 'uaip-member-register' ); ?></label>
 					<select id="uaip-sm-zip-certno" name="cert_no_field">
-						<option value=""><?php esc_html_e( '— None —', 'uaip-simple-membership' ); ?></option>
+						<option value=""><?php esc_html_e( '— None —', 'uaip-member-register' ); ?></option>
 						<?php foreach ( $fields as $key => $label ) : ?>
 							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( 'member_no' !== $match ? $match : '', $key ); ?>><?php echo esc_html( $label ); ?></option>
 						<?php endforeach; ?>
 					</select></p>
 			</div>
-			<p><label><input type="checkbox" name="replace" value="1"> <?php esc_html_e( 'Replace a member’s certificate that has the same title', 'uaip-simple-membership' ); ?></label></p>
-			<p><label><input type="checkbox" name="notify" value="1"> <?php esc_html_e( 'Email each member that a certificate is ready', 'uaip-simple-membership' ); ?></label></p>
+			<p><label><input type="checkbox" name="replace" value="1"> <?php esc_html_e( 'Replace a member’s certificate that has the same title', 'uaip-member-register' ); ?></label></p>
+			<p><label><input type="checkbox" name="notify" value="1"> <?php esc_html_e( 'Email each member that a certificate is ready', 'uaip-member-register' ); ?></label></p>
 			<p class="uaip-sm-buttons">
 				<?php
 				submit_button(
 					/* translators: %d: number of certificates. */
-					sprintf( _n( 'Add %d certificate', 'Add %d certificates', $matched, 'uaip-simple-membership' ), $matched ),
+					sprintf( _n( 'Add %d certificate', 'Add %d certificates', $matched, 'uaip-member-register' ), $matched ),
 					'primary',
 					'submit',
 					false,
 					0 === $matched ? array( 'disabled' => 'disabled' ) : array()
 				);
 				?>
-				<a class="button" href="<?php echo esc_url( $cancel ); ?>"><?php esc_html_e( 'Cancel', 'uaip-simple-membership' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $cancel ); ?>"><?php esc_html_e( 'Cancel', 'uaip-member-register' ); ?></a>
 			</p>
 		</form>
 		<?php

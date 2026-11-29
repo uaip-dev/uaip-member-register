@@ -3,7 +3,7 @@
  * Shared parts of the "Membership" admin menu: its slug, the stylesheet of its screens and
  * the Settings link on the Plugins screen. Each screen adds its own menu item.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -34,7 +34,7 @@ final class Uaip_Sm_Admin_Menu {
 		if ( ! $screen || ! self::is_our_screen( $screen->id ) || ! current_user_can( Uaip_Sm_Install::CAP_VIEW ) || ! Uaip_Sm_Crypto::key_problem() ) {
 			return;
 		}
-		echo '<div class="notice notice-error"><p>' . esc_html__( 'Some member values are encrypted, but UAIP_SM_KEY in wp-config.php is missing or different from the key they were encrypted with. Those values show as empty until the original key is put back.', 'uaip-simple-membership' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'Some member values are encrypted, but UAIP_SM_KEY in wp-config.php is missing or different from the key they were encrypted with. Those values show as empty until the original key is put back.', 'uaip-member-register' ) . '</p></div>';
 	}
 
 	/**
@@ -75,7 +75,7 @@ final class Uaip_Sm_Admin_Menu {
 				sprintf(
 					'<a href="%s">%s</a>',
 					esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Settings_Page::SLUG ) ),
-					esc_html__( 'Settings', 'uaip-simple-membership' )
+					esc_html__( 'Settings', 'uaip-member-register' )
 				)
 			);
 		}

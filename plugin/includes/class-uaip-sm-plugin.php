@@ -2,7 +2,7 @@
 /**
  * Plugin orchestrator.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -47,12 +47,12 @@ final class Uaip_Sm_Plugin {
 	 */
 	public function load_textdomain() {
 		$locale = determine_locale();
-		if ( is_readable( WP_LANG_DIR . '/plugins/uaip-simple-membership-' . $locale . '.mo' ) ) {
+		if ( is_readable( WP_LANG_DIR . '/plugins/uaip-member-register-' . $locale . '.mo' ) ) {
 			return;
 		}
-		$mofile = UAIP_SM_DIR . 'languages/uaip-simple-membership-' . $locale . '.mo';
+		$mofile = UAIP_SM_DIR . 'languages/uaip-member-register-' . $locale . '.mo';
 		if ( is_readable( $mofile ) ) {
-			load_textdomain( 'uaip-simple-membership', $mofile, $locale );
+			load_textdomain( 'uaip-member-register', $mofile, $locale );
 		}
 	}
 

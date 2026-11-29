@@ -3,7 +3,7 @@
  * Audit log: who created, changed or deleted what, and when. Details are stored as JSON;
  * callers mask sensitive values before they get here.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -76,7 +76,7 @@ final class Uaip_Sm_Log {
 		$text = self::describe_action( $entry['action'], $d );
 		if ( isset( $d['via'] ) && 'import' === $d['via'] ) {
 			/* translators: %s: description of a change. */
-			$text = sprintf( __( '%s (CSV import)', 'uaip-simple-membership' ), $text );
+			$text = sprintf( __( '%s (CSV import)', 'uaip-member-register' ), $text );
 		}
 		return $text;
 	}
@@ -92,7 +92,7 @@ final class Uaip_Sm_Log {
 		$entry = array( 'action' => $action );
 		switch ( $action ) {
 			case 'member_created':
-				return __( 'Member added', 'uaip-simple-membership' );
+				return __( 'Member added', 'uaip-member-register' );
 			case 'member_updated':
 				$parts = array();
 				foreach ( isset( $d['changes'] ) ? (array) $d['changes'] : array() as $key => $change ) {
@@ -101,17 +101,17 @@ final class Uaip_Sm_Log {
 					$parts[] = sprintf( '%1$s: %2$s → %3$s', $label, '' === (string) $change[0] ? '–' : $change[0], '' === (string) $change[1] ? '–' : $change[1] );
 				}
 				/* translators: %s: list of changes. */
-				return sprintf( __( 'Changed %s', 'uaip-simple-membership' ), implode( '; ', $parts ) );
+				return sprintf( __( 'Changed %s', 'uaip-member-register' ), implode( '; ', $parts ) );
 			case 'user_synced':
-				return __( 'Name or email changed on the WordPress account', 'uaip-simple-membership' );
+				return __( 'Name or email changed on the WordPress account', 'uaip-member-register' );
 			case 'user_linked':
-				return __( 'Linked to an existing WordPress account', 'uaip-simple-membership' );
+				return __( 'Linked to an existing WordPress account', 'uaip-member-register' );
 			case 'password_from_field':
-				return __( 'First password set from a member field', 'uaip-simple-membership' );
+				return __( 'First password set from a member field', 'uaip-member-register' );
 			case 'password_reset_initial':
-				return __( 'Password set back to the first password', 'uaip-simple-membership' );
+				return __( 'Password set back to the first password', 'uaip-member-register' );
 			case 'password_changed':
-				return __( 'Member changed their password', 'uaip-simple-membership' );
+				return __( 'Member changed their password', 'uaip-member-register' );
 			case 'member_self_updated':
 				$keys = array();
 				foreach ( isset( $d['changes'] ) ? array_keys( (array) $d['changes'] ) : array() as $key ) {
@@ -119,33 +119,33 @@ final class Uaip_Sm_Log {
 					$keys[] = $field ? Uaip_Sm_Fields::label( $field ) : (string) $key;
 				}
 				/* translators: %s: list of field names. */
-				return sprintf( __( 'Member updated %s in the portal', 'uaip-simple-membership' ), implode( ', ', $keys ) );
+				return sprintf( __( 'Member updated %s in the portal', 'uaip-member-register' ), implode( ', ', $keys ) );
 			case 'file_added':
 				/* translators: %s: certificate title. */
-				return sprintf( __( 'Certificate added: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
+				return sprintf( __( 'Certificate added: %s', 'uaip-member-register' ), isset( $d['title'] ) ? $d['title'] : '' );
 			case 'file_deleted':
 				/* translators: %s: certificate title. */
-				return sprintf( __( 'Certificate deleted: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
+				return sprintf( __( 'Certificate deleted: %s', 'uaip-member-register' ), isset( $d['title'] ) ? $d['title'] : '' );
 			case 'file_downloaded':
 				/* translators: %s: certificate title. */
-				return sprintf( __( 'Certificate downloaded: %s', 'uaip-simple-membership' ), isset( $d['title'] ) ? $d['title'] : '' );
+				return sprintf( __( 'Certificate downloaded: %s', 'uaip-member-register' ), isset( $d['title'] ) ? $d['title'] : '' );
 			case 'certificate_notified':
-				return __( 'Emailed that a certificate is ready', 'uaip-simple-membership' );
+				return __( 'Emailed that a certificate is ready', 'uaip-member-register' );
 			case 'sensitive_viewed':
-				return __( 'Sensitive details viewed', 'uaip-simple-membership' );
+				return __( 'Sensitive details viewed', 'uaip-member-register' );
 			case 'email_sent':
 				$names = Uaip_Sm_Emails::names();
 				$tpl   = isset( $d['template'] ) ? (string) $d['template'] : '';
 				/* translators: %s: email name. */
-				return sprintf( __( 'Email sent: %s', 'uaip-simple-membership' ), isset( $names[ $tpl ] ) ? $names[ $tpl ] : $tpl );
+				return sprintf( __( 'Email sent: %s', 'uaip-member-register' ), isset( $names[ $tpl ] ) ? $names[ $tpl ] : $tpl );
 			case 'points_added':
 				/* translators: 1: amount, 2: field label. */
-				return sprintf( __( 'Added %1$s to %2$s', 'uaip-simple-membership' ), isset( $d['amount'] ) ? $d['amount'] : '', isset( $d['label'] ) ? $d['label'] : '' );
+				return sprintf( __( 'Added %1$s to %2$s', 'uaip-member-register' ), isset( $d['amount'] ) ? $d['amount'] : '', isset( $d['label'] ) ? $d['label'] : '' );
 			case 'primary_contact_set':
 				/* translators: %s: staff login ID. */
-				return sprintf( __( 'Primary contact set to %s', 'uaip-simple-membership' ), isset( $d['member_no'] ) ? $d['member_no'] : '' );
+				return sprintf( __( 'Primary contact set to %s', 'uaip-member-register' ), isset( $d['member_no'] ) ? $d['member_no'] : '' );
 			case 'password_link_sent':
-				return __( 'Set-password link emailed', 'uaip-simple-membership' );
+				return __( 'Set-password link emailed', 'uaip-member-register' );
 		}
 		return (string) $entry['action'];
 	}

@@ -6,7 +6,7 @@
  * Deletes every member on the dev site (like install-test.php); fields, types, settings and
  * email texts are put back afterwards.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 // phpcs:disable WordPress.Security.EscapeOutput, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL

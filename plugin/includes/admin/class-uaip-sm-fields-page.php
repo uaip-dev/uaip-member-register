@@ -3,7 +3,7 @@
  * Membership → Fields. The screen itself is a small script (build/admin/fields.js) that
  * edits the list and saves it through REST; this class prints its data and strings.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -38,8 +38,8 @@ final class Uaip_Sm_Fields_Page {
 	public function add_page() {
 		$this->hook = (string) add_submenu_page(
 			Uaip_Sm_Admin_Menu::SLUG,
-			__( 'Member Fields', 'uaip-simple-membership' ),
-			__( 'Fields', 'uaip-simple-membership' ),
+			__( 'Member Fields', 'uaip-member-register' ),
+			__( 'Fields', 'uaip-member-register' ),
 			Uaip_Sm_Install::CAP_MANAGE,
 			self::SLUG,
 			array( $this, 'render' )
@@ -97,64 +97,64 @@ final class Uaip_Sm_Fields_Page {
 					)
 				),
 				'i18n'            => array(
-					'add'                 => __( 'Add field', 'uaip-simple-membership' ),
-					'preset'              => __( 'Usual fields of', 'uaip-simple-membership' ),
-					'presetAdd'           => __( 'Add these fields', 'uaip-simple-membership' ),
+					'add'                 => __( 'Add field', 'uaip-member-register' ),
+					'preset'              => __( 'Usual fields of', 'uaip-member-register' ),
+					'presetAdd'           => __( 'Add these fields', 'uaip-member-register' ),
 					/* translators: %s: list of field labels. */
-					'presetAdded'         => __( 'Fields added: %s. Change what you need, then save. Membership types are set up under Membership Types.', 'uaip-simple-membership' ),
-					'presetNothing'       => __( 'Those fields are already in the list.', 'uaip-simple-membership' ),
-					'save'                => __( 'Save fields', 'uaip-simple-membership' ),
-					'saving'              => __( 'Saving…', 'uaip-simple-membership' ),
-					'saved'               => __( 'Fields saved.', 'uaip-simple-membership' ),
-					'saveFailed'          => __( 'The fields could not be saved. Please try again.', 'uaip-simple-membership' ),
-					'needLabel'           => __( 'Every field needs a label and a key.', 'uaip-simple-membership' ),
-					'label'               => __( 'Label', 'uaip-simple-membership' ),
-					'key'                 => __( 'Key', 'uaip-simple-membership' ),
-					'keyHelp'             => __( 'Used in imports, exports and email tags such as {phone}. Letters a-z, digits and _.', 'uaip-simple-membership' ),
-					'keyChangeWarn'       => __( 'Members already have values for this field. They are moved to the new key when you save.', 'uaip-simple-membership' ),
-					'type'                => __( 'Type', 'uaip-simple-membership' ),
-					'typeChangeWarn'      => __( 'Members already have values for this field. Changing the type keeps them as they are; check them afterwards.', 'uaip-simple-membership' ),
-					'options'             => __( 'Choices', 'uaip-simple-membership' ),
-					'optionsHelp'         => __( 'One per line.', 'uaip-simple-membership' ),
-					'format'              => __( 'Format', 'uaip-simple-membership' ),
-					'formatMykad'         => __( 'Malaysian MyKad number (900101-10-5678)', 'uaip-simple-membership' ),
-					'help'                => __( 'Help text', 'uaip-simple-membership' ),
-					'visibility'          => __( 'Members', 'uaip-simple-membership' ),
-					'vis_admin'           => __( 'Hidden from the member', 'uaip-simple-membership' ),
-					'vis_member_view'     => __( 'Shown in the member portal', 'uaip-simple-membership' ),
-					'vis_member_edit'     => __( 'Member can change it', 'uaip-simple-membership' ),
-					'flags'               => __( 'Options', 'uaip-simple-membership' ),
-					'required'            => __( 'Required', 'uaip-simple-membership' ),
-					'unique'              => __( 'Unique', 'uaip-simple-membership' ),
-					'sensitive'           => __( 'Sensitive (masked)', 'uaip-simple-membership' ),
-					'searchable'          => __( 'Searchable', 'uaip-simple-membership' ),
-					'inList'              => __( 'Column in member list', 'uaip-simple-membership' ),
-					'scope'               => __( 'In company memberships', 'uaip-simple-membership' ),
-					'scope_person'        => __( 'Each staff person has their own', 'uaip-simple-membership' ),
-					'scope_company'       => __( 'Belongs to the company (all staff see it)', 'uaip-simple-membership' ),
-					'scope_company_primary' => __( 'Belongs to the company (only the primary contact sees it)', 'uaip-simple-membership' ),
-					'scopeShort_company'  => __( 'Company', 'uaip-simple-membership' ),
-					'scopeShort_company_primary' => __( 'Company, primary contact', 'uaip-simple-membership' ),
-					'appliesTo'           => __( 'Membership types', 'uaip-simple-membership' ),
-					'appliesToHelp'       => __( 'Leave all unticked to use the field for every type.', 'uaip-simple-membership' ),
-					'values'              => __( 'Values', 'uaip-simple-membership' ),
-					'order'               => __( 'Order', 'uaip-simple-membership' ),
-					'actions'             => __( 'Actions', 'uaip-simple-membership' ),
-					'core'                => __( 'Core', 'uaip-simple-membership' ),
-					'coreLabelHelp'       => __( 'Core fields cannot be deleted. Leave the label empty to use the default in each site language.', 'uaip-simple-membership' ),
-					'edit'                => __( 'Edit', 'uaip-simple-membership' ),
-					'close'               => __( 'Close', 'uaip-simple-membership' ),
-					'done'                => __( 'Done', 'uaip-simple-membership' ),
-					'delete'              => __( 'Delete', 'uaip-simple-membership' ),
-					'newField'            => __( '(new field)', 'uaip-simple-membership' ),
+					'presetAdded'         => __( 'Fields added: %s. Change what you need, then save. Membership types are set up under Membership Types.', 'uaip-member-register' ),
+					'presetNothing'       => __( 'Those fields are already in the list.', 'uaip-member-register' ),
+					'save'                => __( 'Save fields', 'uaip-member-register' ),
+					'saving'              => __( 'Saving…', 'uaip-member-register' ),
+					'saved'               => __( 'Fields saved.', 'uaip-member-register' ),
+					'saveFailed'          => __( 'The fields could not be saved. Please try again.', 'uaip-member-register' ),
+					'needLabel'           => __( 'Every field needs a label and a key.', 'uaip-member-register' ),
+					'label'               => __( 'Label', 'uaip-member-register' ),
+					'key'                 => __( 'Key', 'uaip-member-register' ),
+					'keyHelp'             => __( 'Used in imports, exports and email tags such as {phone}. Letters a-z, digits and _.', 'uaip-member-register' ),
+					'keyChangeWarn'       => __( 'Members already have values for this field. They are moved to the new key when you save.', 'uaip-member-register' ),
+					'type'                => __( 'Type', 'uaip-member-register' ),
+					'typeChangeWarn'      => __( 'Members already have values for this field. Changing the type keeps them as they are; check them afterwards.', 'uaip-member-register' ),
+					'options'             => __( 'Choices', 'uaip-member-register' ),
+					'optionsHelp'         => __( 'One per line.', 'uaip-member-register' ),
+					'format'              => __( 'Format', 'uaip-member-register' ),
+					'formatMykad'         => __( 'Malaysian MyKad number (900101-10-5678)', 'uaip-member-register' ),
+					'help'                => __( 'Help text', 'uaip-member-register' ),
+					'visibility'          => __( 'Members', 'uaip-member-register' ),
+					'vis_admin'           => __( 'Hidden from the member', 'uaip-member-register' ),
+					'vis_member_view'     => __( 'Shown in the member portal', 'uaip-member-register' ),
+					'vis_member_edit'     => __( 'Member can change it', 'uaip-member-register' ),
+					'flags'               => __( 'Options', 'uaip-member-register' ),
+					'required'            => __( 'Required', 'uaip-member-register' ),
+					'unique'              => __( 'Unique', 'uaip-member-register' ),
+					'sensitive'           => __( 'Sensitive (masked)', 'uaip-member-register' ),
+					'searchable'          => __( 'Searchable', 'uaip-member-register' ),
+					'inList'              => __( 'Column in member list', 'uaip-member-register' ),
+					'scope'               => __( 'In company memberships', 'uaip-member-register' ),
+					'scope_person'        => __( 'Each staff person has their own', 'uaip-member-register' ),
+					'scope_company'       => __( 'Belongs to the company (all staff see it)', 'uaip-member-register' ),
+					'scope_company_primary' => __( 'Belongs to the company (only the primary contact sees it)', 'uaip-member-register' ),
+					'scopeShort_company'  => __( 'Company', 'uaip-member-register' ),
+					'scopeShort_company_primary' => __( 'Company, primary contact', 'uaip-member-register' ),
+					'appliesTo'           => __( 'Membership types', 'uaip-member-register' ),
+					'appliesToHelp'       => __( 'Leave all unticked to use the field for every type.', 'uaip-member-register' ),
+					'values'              => __( 'Values', 'uaip-member-register' ),
+					'order'               => __( 'Order', 'uaip-member-register' ),
+					'actions'             => __( 'Actions', 'uaip-member-register' ),
+					'core'                => __( 'Core', 'uaip-member-register' ),
+					'coreLabelHelp'       => __( 'Core fields cannot be deleted. Leave the label empty to use the default in each site language.', 'uaip-member-register' ),
+					'edit'                => __( 'Edit', 'uaip-member-register' ),
+					'close'               => __( 'Close', 'uaip-member-register' ),
+					'done'                => __( 'Done', 'uaip-member-register' ),
+					'delete'              => __( 'Delete', 'uaip-member-register' ),
+					'newField'            => __( '(new field)', 'uaip-member-register' ),
 					/* translators: %s: field label. */
-					'moveUp'              => __( 'Move %s up', 'uaip-simple-membership' ),
+					'moveUp'              => __( 'Move %s up', 'uaip-member-register' ),
 					/* translators: %s: field label. */
-					'moveDown'            => __( 'Move %s down', 'uaip-simple-membership' ),
+					'moveDown'            => __( 'Move %s down', 'uaip-member-register' ),
 					/* translators: %s: field label. */
-					'confirmDelete'       => __( 'Delete the field "%s"?', 'uaip-simple-membership' ),
+					'confirmDelete'       => __( 'Delete the field "%s"?', 'uaip-member-register' ),
 					/* translators: 1: field label, 2: number of members. */
-					'confirmDeleteValues' => __( 'Delete the field "%1$s"? %2$d members have a value for it, which will be deleted when you save.', 'uaip-simple-membership' ),
+					'confirmDeleteValues' => __( 'Delete the field "%1$s"? %2$d members have a value for it, which will be deleted when you save.', 'uaip-member-register' ),
 				),
 			)
 		);
@@ -165,14 +165,14 @@ final class Uaip_Sm_Fields_Page {
 	 */
 	public function render() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to change member fields.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to change member fields.', 'uaip-member-register' ) );
 		}
 		?>
 		<div class="wrap uaip-sm-wrap">
-			<h1><?php esc_html_e( 'Member Fields', 'uaip-simple-membership' ); ?></h1>
-			<p><?php esc_html_e( 'The details you keep for each member. Drag rows or use the arrows to change the order of the member form and portal.', 'uaip-simple-membership' ); ?></p>
+			<h1><?php esc_html_e( 'Member Fields', 'uaip-member-register' ); ?></h1>
+			<p><?php esc_html_e( 'The details you keep for each member. Drag rows or use the arrows to change the order of the member form and portal.', 'uaip-member-register' ); ?></p>
 			<div id="uaip-sm-fields-app">
-				<noscript><p><?php esc_html_e( 'This screen needs JavaScript.', 'uaip-simple-membership' ); ?></p></noscript>
+				<noscript><p><?php esc_html_e( 'This screen needs JavaScript.', 'uaip-member-register' ); ?></p></noscript>
 			</div>
 		</div>
 		<?php

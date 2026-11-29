@@ -8,7 +8,7 @@
  * These rules apply to every login path that goes through wp_authenticate(): the plugin's
  * own form, wp-login.php, XML-RPC and application passwords.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -86,7 +86,7 @@ final class Uaip_Sm_Login {
 				'uaip_sm_locked',
 				sprintf(
 					/* translators: %d: minutes. */
-					_n( 'Too many failed login attempts. Please try again in %d minute.', 'Too many failed login attempts. Please try again in %d minutes.', $wait, 'uaip-simple-membership' ),
+					_n( 'Too many failed login attempts. Please try again in %d minute.', 'Too many failed login attempts. Please try again in %d minutes.', $wait, 'uaip-member-register' ),
 					$wait
 				)
 			);
@@ -121,9 +121,9 @@ final class Uaip_Sm_Login {
 			'uaip_sm_invalid_login',
 			sprintf(
 				'%1$s <a href="%2$s">%3$s</a>',
-				esc_html__( 'The login details are not correct.', 'uaip-simple-membership' ),
+				esc_html__( 'The login details are not correct.', 'uaip-member-register' ),
 				esc_url( wp_lostpassword_url() ),
-				esc_html__( 'Forgot your password?', 'uaip-simple-membership' )
+				esc_html__( 'Forgot your password?', 'uaip-member-register' )
 			)
 		);
 	}

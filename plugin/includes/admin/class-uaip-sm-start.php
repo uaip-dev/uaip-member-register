@@ -3,7 +3,7 @@
  * Getting started: the template choice on an empty member list, loading and removing sample
  * members, and the banner shown while sample data is in the register.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -33,8 +33,8 @@ final class Uaip_Sm_Start {
 		}
 		?>
 		<div class="uaip-sm-start">
-			<h2 id="uaip-sm-start-title"><?php esc_html_e( 'Get started', 'uaip-simple-membership' ); ?></h2>
-			<p><?php esc_html_e( 'Choose the kind of organisation closest to yours. It sets up the usual fields and membership types; you can change all of them afterwards.', 'uaip-simple-membership' ); ?></p>
+			<h2 id="uaip-sm-start-title"><?php esc_html_e( 'Get started', 'uaip-member-register' ); ?></h2>
+			<p><?php esc_html_e( 'Choose the kind of organisation closest to yours. It sets up the usual fields and membership types; you can change all of them afterwards.', 'uaip-member-register' ); ?></p>
 			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 				<input type="hidden" name="action" value="uaip_sm_start">
 				<?php wp_nonce_field( 'uaip_sm_start' ); ?>
@@ -56,18 +56,18 @@ final class Uaip_Sm_Start {
 					?>
 				</fieldset>
 				<p class="uaip-sm-start-buttons">
-					<button type="submit" name="samples" value="0" class="button button-primary"><?php esc_html_e( 'Set up fields and types', 'uaip-simple-membership' ); ?></button>
-					<button type="submit" name="samples" value="1" class="button"><?php esc_html_e( 'Set up and add sample members', 'uaip-simple-membership' ); ?></button>
+					<button type="submit" name="samples" value="0" class="button button-primary"><?php esc_html_e( 'Set up fields and types', 'uaip-member-register' ); ?></button>
+					<button type="submit" name="samples" value="1" class="button"><?php esc_html_e( 'Set up and add sample members', 'uaip-member-register' ); ?></button>
 				</p>
-				<p class="description"><?php esc_html_e( 'Sample members are made-up Malaysian members, companies and certificates, in every status, so you can try every screen and the member portal. No email is sent to them, and one click removes them again.', 'uaip-simple-membership' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Sample members are made-up Malaysian members, companies and certificates, in every status, so you can try every screen and the member portal. No email is sent to them, and one click removes them again.', 'uaip-member-register' ); ?></p>
 			</form>
 			<p>
 				<?php
 				printf(
 					/* translators: 1: link to the Fields screen, 2: link to the Import screen. */
-					esc_html__( 'Or %1$s, or %2$s.', 'uaip-simple-membership' ),
-					'<a href="' . esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Fields_Page::SLUG ) ) . '">' . esc_html__( 'set up your own fields', 'uaip-simple-membership' ) . '</a>',
-					'<a href="' . esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Import_Page::SLUG ) ) . '">' . esc_html__( 'import your members from a CSV file', 'uaip-simple-membership' ) . '</a>'
+					esc_html__( 'Or %1$s, or %2$s.', 'uaip-member-register' ),
+					'<a href="' . esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Fields_Page::SLUG ) ) . '">' . esc_html__( 'set up your own fields', 'uaip-member-register' ) . '</a>',
+					'<a href="' . esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Import_Page::SLUG ) ) . '">' . esc_html__( 'import your members from a CSV file', 'uaip-member-register' ) . '</a>'
 				);
 				?>
 			</p>
@@ -80,7 +80,7 @@ final class Uaip_Sm_Start {
 	 */
 	public function start() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to change membership settings.', 'uaip-simple-membership' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to change membership settings.', 'uaip-member-register' ), 403 );
 		}
 		check_admin_referer( 'uaip_sm_start' );
 		$template = isset( $_POST['template'] ) ? sanitize_key( wp_unslash( $_POST['template'] ) ) : '';
@@ -104,7 +104,7 @@ final class Uaip_Sm_Start {
 	 */
 	public function remove() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to change membership settings.', 'uaip-simple-membership' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to change membership settings.', 'uaip-member-register' ), 403 );
 		}
 		check_admin_referer( 'uaip_sm_samples_remove' );
 		$n = Uaip_Sm_Samples::remove();
@@ -135,11 +135,11 @@ final class Uaip_Sm_Start {
 		// phpcs:enable
 		if ( 'template' === $msg && $tpl ) {
 			/* translators: %s: template name, e.g. Association / NGO. */
-			$text = sprintf( __( 'Fields and membership types for "%s" are set up. Check them under Fields and Membership Types, then add or import your members.', 'uaip-simple-membership' ), $tpl['label'] );
+			$text = sprintf( __( 'Fields and membership types for "%s" are set up. Check them under Fields and Membership Types, then add or import your members.', 'uaip-member-register' ), $tpl['label'] );
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $text ) . '</p></div>';
 		} elseif ( 'removed' === $msg ) {
 			/* translators: %s: number of records. */
-			$text = sprintf( _n( 'Sample data removed: %s record and its login deleted. Your fields and membership types are kept.', 'Sample data removed: %s records and their logins deleted. Your fields and membership types are kept.', $n, 'uaip-simple-membership' ), number_format_i18n( $n ) );
+			$text = sprintf( _n( 'Sample data removed: %s record and its login deleted. Your fields and membership types are kept.', 'Sample data removed: %s records and their logins deleted. Your fields and membership types are kept.', $n, 'uaip-member-register' ), number_format_i18n( $n ) );
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $text ) . '</p></div>';
 		} elseif ( 'error' === $msg ) {
 			$key   = 'uaip_sm_start_error_' . get_current_user_id();
@@ -153,8 +153,8 @@ final class Uaip_Sm_Start {
 		if ( ! Uaip_Sm_Samples::loaded() ) {
 			return;
 		}
-		echo '<div class="notice notice-warning uaip-sm-samples-notice"><p><strong>' . esc_html__( 'Sample data', 'uaip-simple-membership' ) . '</strong> ';
-		esc_html_e( 'The register holds made-up sample members for trying the plugin out. Remove them before you add your real members.', 'uaip-simple-membership' );
+		echo '<div class="notice notice-warning uaip-sm-samples-notice"><p><strong>' . esc_html__( 'Sample data', 'uaip-member-register' ) . '</strong> ';
+		esc_html_e( 'The register holds made-up sample members for trying the plugin out. Remove them before you add your real members.', 'uaip-member-register' );
 		echo '</p>';
 		if ( current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
 			$example = self::example_login();
@@ -163,12 +163,12 @@ final class Uaip_Sm_Start {
 				echo '<p>';
 				printf(
 					/* translators: 1: a sample membership ID, 2: the sample password, 3: link to the member portal. */
-					esc_html__( 'To see the member portal as a sample member, log out (or use a private window) and log in as %1$s with the password %2$s. %3$s', 'uaip-simple-membership' ),
+					esc_html__( 'To see the member portal as a sample member, log out (or use a private window) and log in as %1$s with the password %2$s. %3$s', 'uaip-member-register' ),
 					'<code>' . esc_html( $example ) . '</code>',
 					'<code>' . esc_html( $password ) . '</code>',
 					'' !== Uaip_Sm_Settings::portal_url()
-						? '<a href="' . esc_url( Uaip_Sm_Settings::portal_url() ) . '">' . esc_html__( 'Open the portal', 'uaip-simple-membership' ) . '</a>'
-						: '<a href="' . esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Settings_Page::SLUG ) ) . '">' . esc_html__( 'Create a portal page under Settings first.', 'uaip-simple-membership' ) . '</a>'
+						? '<a href="' . esc_url( Uaip_Sm_Settings::portal_url() ) . '">' . esc_html__( 'Open the portal', 'uaip-member-register' ) . '</a>'
+						: '<a href="' . esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Settings_Page::SLUG ) ) . '">' . esc_html__( 'Create a portal page under Settings first.', 'uaip-member-register' ) . '</a>'
 				);
 				echo '</p>';
 			}
@@ -176,7 +176,7 @@ final class Uaip_Sm_Start {
 			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 				<input type="hidden" name="action" value="uaip_sm_samples_remove">
 				<?php wp_nonce_field( 'uaip_sm_samples_remove' ); ?>
-				<p><button type="submit" class="button"><?php esc_html_e( 'Remove sample data', 'uaip-simple-membership' ); ?></button></p>
+				<p><button type="submit" class="button"><?php esc_html_e( 'Remove sample data', 'uaip-member-register' ); ?></button></p>
 			</form>
 			<?php
 		}

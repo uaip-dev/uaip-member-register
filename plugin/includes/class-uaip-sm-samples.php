@@ -6,7 +6,7 @@
  * they created, and never a real member. Samples only load into an empty register, and no
  * email is ever sent to a sample member.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -369,10 +369,10 @@ final class Uaip_Sm_Samples {
 	 */
 	public static function load( $template ) {
 		if ( ! Uaip_Sm_Templates::get( $template ) ) {
-			return new WP_Error( 'uaip_sm_samples', __( 'Unknown template.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_samples', __( 'Unknown template.', 'uaip-member-register' ) );
 		}
 		if ( ! self::register_empty() ) {
-			return new WP_Error( 'uaip_sm_samples', __( 'Sample members can only be added while there are no members. Use Settings → Start over first if you want to replace the members you have.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_samples', __( 'Sample members can only be added while there are no members. Use Settings → Start over first if you want to replace the members you have.', 'uaip-member-register' ) );
 		}
 		$applied = Uaip_Sm_Templates::apply( $template );
 		if ( is_wp_error( $applied ) ) {
@@ -493,7 +493,7 @@ final class Uaip_Sm_Samples {
 		$certs  = array(
 			array(
 				/* translators: %s: year. */
-				sprintf( __( 'Certificate of Membership %s', 'uaip-simple-membership' ), $year ),
+				sprintf( __( 'Certificate of Membership %s', 'uaip-member-register' ), $year ),
 				array(),
 				array(
 					'issued_on' => $year . '-01-15',
@@ -503,7 +503,7 @@ final class Uaip_Sm_Samples {
 		);
 		if ( ! empty( $values['certification_no'] ) ) {
 			$certs[] = array(
-				__( 'Certified Practising Professional', 'uaip-simple-membership' ),
+				__( 'Certified Practising Professional', 'uaip-member-register' ),
 				array( $values['certification_no'] ),
 				array(
 					'cert_no'    => $values['certification_no'],
@@ -552,7 +552,7 @@ final class Uaip_Sm_Samples {
 			$text .= "BT /F1 {$size} Tf 72 {$y} Td (" . $esc( $line ) . ") Tj ET\n";
 			$y    -= 0 === $i ? 56 : 28;
 		}
-		$text .= 'BT /F1 10 Tf 72 80 Td (' . $esc( __( 'Sample certificate made up for trying out the plugin. Not a real document.', 'uaip-simple-membership' ) ) . ") Tj ET\n";
+		$text .= 'BT /F1 10 Tf 72 80 Td (' . $esc( __( 'Sample certificate made up for trying out the plugin. Not a real document.', 'uaip-member-register' ) ) . ") Tj ET\n";
 		$objs  = array(
 			'<< /Type /Catalog /Pages 2 0 R >>',
 			'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

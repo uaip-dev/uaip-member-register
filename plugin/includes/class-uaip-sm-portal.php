@@ -4,7 +4,7 @@
  * handling behind them. Everything is server-rendered HTML that works without JavaScript;
  * forms post back to the page they are on, with field names that carry no URLs.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -54,7 +54,7 @@ final class Uaip_Sm_Portal {
 		wp_register_style( 'uaip-sm-front', UAIP_SM_URL . $css, array(), is_readable( UAIP_SM_DIR . $css ) ? (string) filemtime( UAIP_SM_DIR . $css ) : UAIP_SM_VERSION );
 		$js = 'build/blocks/editor.js';
 		wp_register_script( 'uaip-sm-blocks', UAIP_SM_URL . $js, array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-i18n' ), is_readable( UAIP_SM_DIR . $js ) ? (string) filemtime( UAIP_SM_DIR . $js ) : UAIP_SM_VERSION, true );
-		wp_set_script_translations( 'uaip-sm-blocks', 'uaip-simple-membership', UAIP_SM_DIR . 'languages' );
+		wp_set_script_translations( 'uaip-sm-blocks', 'uaip-member-register', UAIP_SM_DIR . 'languages' );
 
 		register_block_type( UAIP_SM_DIR . 'blocks/portal', array( 'render_callback' => array( $this, 'block_portal' ) ) );
 		register_block_type( UAIP_SM_DIR . 'blocks/login', array( 'render_callback' => array( $this, 'block_login' ) ) );
@@ -78,7 +78,7 @@ final class Uaip_Sm_Portal {
 		}
 		$content = (string) $post->post_content;
 		return has_shortcode( $content, 'uaip_member_portal' ) || has_shortcode( $content, 'uaip_member_login' )
-			|| has_block( 'uaip-simple-membership/portal', $post ) || has_block( 'uaip-simple-membership/login', $post );
+			|| has_block( 'uaip-member-register/portal', $post ) || has_block( 'uaip-member-register/login', $post );
 	}
 
 	/**
@@ -183,7 +183,7 @@ final class Uaip_Sm_Portal {
 	 */
 	private function handle_login() {
 		if ( ! isset( $_POST['_uaip_sm_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_uaip_sm_nonce'] ) ), 'uaip_sm_login' ) ) {
-			self::$errors['login']['_'] = __( 'The form has expired. Please try again.', 'uaip-simple-membership' );
+			self::$errors['login']['_'] = __( 'The form has expired. Please try again.', 'uaip-member-register' );
 			return;
 		}
 		$login = isset( $_POST['log'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['log'] ) ) ) : '';
@@ -191,7 +191,7 @@ final class Uaip_Sm_Portal {
 		$password = isset( $_POST['pwd'] ) ? (string) wp_unslash( $_POST['pwd'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		self::$posted['log'] = $login;
 		if ( '' === $login || '' === $password ) {
-			self::$errors['login']['_'] = __( 'Enter your login and password.', 'uaip-simple-membership' );
+			self::$errors['login']['_'] = __( 'Enter your login and password.', 'uaip-member-register' );
 			return;
 		}
 		$user = wp_signon(
@@ -221,7 +221,7 @@ final class Uaip_Sm_Portal {
 			return;
 		}
 		if ( ! isset( $_POST['_uaip_sm_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_uaip_sm_nonce'] ) ), 'uaip_sm_password' ) ) {
-			self::$errors['password']['_'] = __( 'The form has expired. Please try again.', 'uaip-simple-membership' );
+			self::$errors['password']['_'] = __( 'The form has expired. Please try again.', 'uaip-member-register' );
 			return;
 		}
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- passwords are used exactly as typed.
@@ -231,7 +231,7 @@ final class Uaip_Sm_Portal {
 		// phpcs:enable
 
 		if ( ! wp_check_password( $current, $user->user_pass, $user->ID ) ) {
-			self::$errors['password']['current_password'] = __( 'Your current password is not correct.', 'uaip-simple-membership' );
+			self::$errors['password']['current_password'] = __( 'Your current password is not correct.', 'uaip-member-register' );
 			return;
 		}
 		$check = self::check_new_password( $user, $member, $new, $confirm );
@@ -262,19 +262,19 @@ final class Uaip_Sm_Portal {
 	public static function check_new_password( $user, $member, $new, $confirm ) {
 		if ( strlen( $new ) < self::MIN_PASSWORD ) {
 			/* translators: %d: minimum number of characters. */
-			return new WP_Error( 'new_password', sprintf( __( 'Use at least %d characters.', 'uaip-simple-membership' ), self::MIN_PASSWORD ) );
+			return new WP_Error( 'new_password', sprintf( __( 'Use at least %d characters.', 'uaip-member-register' ), self::MIN_PASSWORD ) );
 		}
 		if ( $new !== $confirm ) {
-			return new WP_Error( 'confirm_password', __( 'The two new passwords do not match.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'confirm_password', __( 'The two new passwords do not match.', 'uaip-member-register' ) );
 		}
 		$plain   = strtolower( preg_replace( '/[^A-Za-z0-9]/', '', $new ) );
 		$initial = strtolower( Uaip_Sm_Members::initial_password( $member ) );
 		$no      = strtolower( preg_replace( '/[^A-Za-z0-9]/', '', (string) $member['member_no'] ) );
 		if ( ( '' !== $initial && $plain === $initial ) || $plain === $no ) {
-			return new WP_Error( 'new_password', __( 'Do not use your membership ID or identity number as your password.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'new_password', __( 'Do not use your membership ID or identity number as your password.', 'uaip-member-register' ) );
 		}
 		if ( wp_check_password( $new, $user->user_pass, $user->ID ) ) {
-			return new WP_Error( 'new_password', __( 'Choose a password different from your current one.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'new_password', __( 'Choose a password different from your current one.', 'uaip-member-register' ) );
 		}
 		return true;
 	}
@@ -289,7 +289,7 @@ final class Uaip_Sm_Portal {
 			return;
 		}
 		if ( ! isset( $_POST['_uaip_sm_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_uaip_sm_nonce'] ) ), 'uaip_sm_details' ) ) {
-			self::$errors['details']['_'] = __( 'The form has expired. Please try again.', 'uaip-simple-membership' );
+			self::$errors['details']['_'] = __( 'The form has expired. Please try again.', 'uaip-member-register' );
 			return;
 		}
 		// Sanitised here (keeping line breaks for multi-line fields), then checked per field type.
@@ -436,9 +436,9 @@ final class Uaip_Sm_Portal {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$msg   = isset( $_GET['uaip_sm_msg'] ) ? sanitize_key( wp_unslash( $_GET['uaip_sm_msg'] ) ) : '';
 		$texts = array(
-			'password'  => __( 'Your password has been changed.', 'uaip-simple-membership' ),
-			'details'   => __( 'Your details have been saved.', 'uaip-simple-membership' ),
-			'loggedout' => __( 'You have logged out.', 'uaip-simple-membership' ),
+			'password'  => __( 'Your password has been changed.', 'uaip-member-register' ),
+			'details'   => __( 'Your details have been saved.', 'uaip-member-register' ),
+			'loggedout' => __( 'You have logged out.', 'uaip-member-register' ),
 		);
 		if ( ! isset( $texts[ $msg ] ) ) {
 			return '';
@@ -494,12 +494,12 @@ final class Uaip_Sm_Portal {
 		$portal = Uaip_Sm_Settings::portal_url();
 		$html   = '<p>' . esc_html(
 			/* translators: %s: the member's name. */
-			sprintf( __( 'You are logged in as %s.', 'uaip-simple-membership' ), $user->display_name )
+			sprintf( __( 'You are logged in as %s.', 'uaip-member-register' ), $user->display_name )
 		) . '</p><p class="uaip-sm-actions">';
 		if ( '' !== $portal ) {
-			$html .= '<a class="wp-element-button" href="' . esc_url( $portal ) . '">' . esc_html__( 'Go to the member portal', 'uaip-simple-membership' ) . '</a> ';
+			$html .= '<a class="wp-element-button" href="' . esc_url( $portal ) . '">' . esc_html__( 'Go to the member portal', 'uaip-member-register' ) . '</a> ';
 		}
-		$html .= '<a href="' . esc_url( wp_logout_url() ) . '">' . esc_html__( 'Log out', 'uaip-simple-membership' ) . '</a></p>';
+		$html .= '<a href="' . esc_url( wp_logout_url() ) . '">' . esc_html__( 'Log out', 'uaip-member-register' ) . '</a></p>';
 		return $html;
 	}
 
@@ -511,9 +511,9 @@ final class Uaip_Sm_Portal {
 	private function render_login_form() {
 		$mode  = (string) Uaip_Sm_Settings::get( 'login_identifier' );
 		$label = array(
-			'both'      => __( 'Membership ID or email address', 'uaip-simple-membership' ),
-			'member_no' => __( 'Membership ID', 'uaip-simple-membership' ),
-			'email'     => __( 'Email address', 'uaip-simple-membership' ),
+			'both'      => __( 'Membership ID or email address', 'uaip-member-register' ),
+			'member_no' => __( 'Membership ID', 'uaip-member-register' ),
+			'email'     => __( 'Email address', 'uaip-member-register' ),
 		);
 		$id    = 'uaip-sm-log-' . wp_unique_id();
 		ob_start();
@@ -525,17 +525,17 @@ final class Uaip_Sm_Portal {
 				<input type="text" id="<?php echo esc_attr( $id ); ?>" name="log" value="<?php echo esc_attr( isset( self::$posted['log'] ) ? self::$posted['log'] : '' ); ?>" autocomplete="username" autocapitalize="off" spellcheck="false" required>
 			</p>
 			<p>
-				<label for="<?php echo esc_attr( $id ); ?>-pwd"><?php esc_html_e( 'Password', 'uaip-simple-membership' ); ?></label>
+				<label for="<?php echo esc_attr( $id ); ?>-pwd"><?php esc_html_e( 'Password', 'uaip-member-register' ); ?></label>
 				<input type="password" id="<?php echo esc_attr( $id ); ?>-pwd" name="pwd" autocomplete="current-password" required>
 			</p>
 			<p class="uaip-sm-check">
-				<label><input type="checkbox" name="rememberme" value="1"> <?php esc_html_e( 'Remember me', 'uaip-simple-membership' ); ?></label>
+				<label><input type="checkbox" name="rememberme" value="1"> <?php esc_html_e( 'Remember me', 'uaip-member-register' ); ?></label>
 			</p>
 			<input type="hidden" name="uaip_sm_form" value="login">
 			<?php wp_nonce_field( 'uaip_sm_login', '_uaip_sm_nonce', false ); ?>
 			<p class="uaip-sm-actions">
-				<button type="submit" class="wp-element-button"><?php esc_html_e( 'Log in', 'uaip-simple-membership' ); ?></button>
-				<a href="<?php echo esc_url( wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Forgot your password?', 'uaip-simple-membership' ); ?></a>
+				<button type="submit" class="wp-element-button"><?php esc_html_e( 'Log in', 'uaip-member-register' ); ?></button>
+				<a href="<?php echo esc_url( wp_lostpassword_url() ); ?>"><?php esc_html_e( 'Forgot your password?', 'uaip-member-register' ); ?></a>
 			</p>
 		</form>
 		<?php
@@ -554,26 +554,26 @@ final class Uaip_Sm_Portal {
 		$user   = wp_get_current_user();
 		$member = Uaip_Sm_Members::find_by_user( $user->ID );
 		if ( ! $member ) {
-			return '<p>' . esc_html__( 'Your account has no membership record. If you think this is wrong, please contact us.', 'uaip-simple-membership' ) . '</p>'
-				. '<p><a href="' . esc_url( wp_logout_url() ) . '">' . esc_html__( 'Log out', 'uaip-simple-membership' ) . '</a></p>';
+			return '<p>' . esc_html__( 'Your account has no membership record. If you think this is wrong, please contact us.', 'uaip-member-register' ) . '</p>'
+				. '<p><a href="' . esc_url( wp_logout_url() ) . '">' . esc_html__( 'Log out', 'uaip-member-register' ) . '</a></p>';
 		}
 
 		$head = $this->render_head( $member );
 		if ( $member['must_change_password'] ) {
-			return $head . '<div class="uaip-sm-panel"><h3>' . esc_html__( 'Choose your own password', 'uaip-simple-membership' ) . '</h3>'
-				. '<p>' . esc_html__( 'You logged in with your first password. Please choose a new password before you continue.', 'uaip-simple-membership' ) . '</p>'
+			return $head . '<div class="uaip-sm-panel"><h3>' . esc_html__( 'Choose your own password', 'uaip-member-register' ) . '</h3>'
+				. '<p>' . esc_html__( 'You logged in with your first password. Please choose a new password before you continue.', 'uaip-member-register' ) . '</p>'
 				. $this->render_password_form( $member, true ) . '</div>';
 		}
 
-		$tabs = array( 'overview' => __( 'Overview', 'uaip-simple-membership' ) );
+		$tabs = array( 'overview' => __( 'Overview', 'uaip-member-register' ) );
 		if ( Uaip_Sm_Settings::get( 'portal_details' ) ) {
-			$tabs['details'] = __( 'My details', 'uaip-simple-membership' );
+			$tabs['details'] = __( 'My details', 'uaip-member-register' );
 		}
 		if ( Uaip_Sm_Settings::get( 'portal_certificates' ) ) {
-			$tabs['certificates'] = __( 'Certificates', 'uaip-simple-membership' );
+			$tabs['certificates'] = __( 'Certificates', 'uaip-member-register' );
 		}
 		if ( Uaip_Sm_Settings::get( 'portal_password' ) ) {
-			$tabs['password'] = __( 'Password', 'uaip-simple-membership' );
+			$tabs['password'] = __( 'Password', 'uaip-member-register' );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only selects which tab to show.
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview';
@@ -584,7 +584,7 @@ final class Uaip_Sm_Portal {
 		}
 		$tab = isset( $tabs[ $tab ] ) ? $tab : 'overview';
 
-		$nav = '<nav class="uaip-sm-tabs" aria-label="' . esc_attr__( 'Member portal', 'uaip-simple-membership' ) . '"><ul>';
+		$nav = '<nav class="uaip-sm-tabs" aria-label="' . esc_attr__( 'Member portal', 'uaip-member-register' ) . '"><ul>';
 		foreach ( $tabs as $key => $label ) {
 			$url  = 'overview' === $key ? self::here() : self::here( array( 'tab' => $key ) );
 			$nav .= '<li><a href="' . esc_url( $url ) . '"' . ( $key === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a></li>';
@@ -596,7 +596,7 @@ final class Uaip_Sm_Portal {
 		} elseif ( 'certificates' === $tab ) {
 			$panel = $this->render_certificates( $member );
 		} elseif ( 'password' === $tab ) {
-			$panel = '<h3>' . esc_html__( 'Change your password', 'uaip-simple-membership' ) . '</h3>' . $this->render_password_form( $member, false );
+			$panel = '<h3>' . esc_html__( 'Change your password', 'uaip-member-register' ) . '</h3>' . $this->render_password_form( $member, false );
 		} else {
 			$panel = $this->render_overview( $member );
 		}
@@ -612,13 +612,13 @@ final class Uaip_Sm_Portal {
 	private function render_head( $member ) {
 		$name    = Uaip_Sm_Members::value( $member, 'name' );
 		$company = $member['parent_id'] ? Uaip_Sm_Members::parent_of( $member ) : null;
-		$id_text = $company ? __( 'Login ID', 'uaip-simple-membership' ) : Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'member_no' ) );
+		$id_text = $company ? __( 'Login ID', 'uaip-member-register' ) : Uaip_Sm_Fields::label( Uaip_Sm_Fields::get( 'member_no' ) );
 		$sub     = '<p class="uaip-sm-sub">' . esc_html( $id_text . ': ' . $member['member_no'] ) . '</p>';
 		if ( $company ) {
 			$sub .= '<p class="uaip-sm-sub">' . esc_html(
 				sprintf(
 					/* translators: 1: company name, 2: company membership ID. */
-					$member['is_primary'] ? __( 'Primary contact of %1$s (%2$s)', 'uaip-simple-membership' ) : __( 'Staff of %1$s (%2$s)', 'uaip-simple-membership' ),
+					$member['is_primary'] ? __( 'Primary contact of %1$s (%2$s)', 'uaip-member-register' ) : __( 'Staff of %1$s (%2$s)', 'uaip-member-register' ),
 					Uaip_Sm_Members::value( $company, 'name' ),
 					$company['member_no']
 				)
@@ -627,7 +627,7 @@ final class Uaip_Sm_Portal {
 		return self::flash()
 			. '<header class="uaip-sm-head"><div><h2 class="uaip-sm-name">' . esc_html( $name ) . '</h2>'
 			. $sub . '</div>'
-			. '<a class="uaip-sm-logout" href="' . esc_url( wp_logout_url() ) . '">' . esc_html__( 'Log out', 'uaip-simple-membership' ) . '</a></header>';
+			. '<a class="uaip-sm-logout" href="' . esc_url( wp_logout_url() ) . '">' . esc_html__( 'Log out', 'uaip-member-register' ) . '</a></header>';
 	}
 
 	/**
@@ -646,7 +646,7 @@ final class Uaip_Sm_Portal {
 		if ( 'active' === $status && null !== $days && $days <= 30 ) {
 			$status = 'expiring';
 			/* translators: %d: number of days. */
-			$badge = 0 === $days ? __( 'Expires today', 'uaip-simple-membership' ) : sprintf( _n( 'Expires in %d day', 'Expires in %d days', $days, 'uaip-simple-membership' ), $days );
+			$badge = 0 === $days ? __( 'Expires today', 'uaip-member-register' ) : sprintf( _n( 'Expires in %d day', 'Expires in %d days', $days, 'uaip-member-register' ), $days );
 		}
 
 		$rows = array(
@@ -660,7 +660,7 @@ final class Uaip_Sm_Portal {
 			}
 			$value = Uaip_Sm_Members::value( $holder, $key );
 			if ( 'valid_until' === $key && '' === $value ) {
-				$text = __( 'No expiry', 'uaip-simple-membership' );
+				$text = __( 'No expiry', 'uaip-member-register' );
 			} else {
 				$text = Uaip_Sm_Fields::display( $field, $value );
 			}
@@ -684,13 +684,13 @@ final class Uaip_Sm_Portal {
 		$note = '';
 		if ( 'expired' === $status ) {
 			/* translators: %s: date. */
-			$note = sprintf( __( 'Your membership expired on %s. Please contact us to renew it.', 'uaip-simple-membership' ), Uaip_Sm_Fields::display( Uaip_Sm_Fields::get( 'valid_until' ), (string) $holder['valid_until'] ) );
+			$note = sprintf( __( 'Your membership expired on %s. Please contact us to renew it.', 'uaip-member-register' ), Uaip_Sm_Fields::display( Uaip_Sm_Fields::get( 'valid_until' ), (string) $holder['valid_until'] ) );
 		} elseif ( 'expiring' === $status ) {
-			$note = __( 'Your membership is due for renewal soon.', 'uaip-simple-membership' );
+			$note = __( 'Your membership is due for renewal soon.', 'uaip-member-register' );
 		} elseif ( 'pending' === $status ) {
-			$note = __( 'Your membership is waiting for approval.', 'uaip-simple-membership' );
+			$note = __( 'Your membership is waiting for approval.', 'uaip-member-register' );
 		} elseif ( 'suspended' === $status ) {
-			$note = __( 'Your membership is suspended. Please contact us.', 'uaip-simple-membership' );
+			$note = __( 'Your membership is suspended. Please contact us.', 'uaip-member-register' );
 		}
 		if ( '' !== $note ) {
 			$html .= '<div class="uaip-sm-notice is-warning"><p>' . esc_html( $note ) . '</p></div>';
@@ -703,7 +703,7 @@ final class Uaip_Sm_Portal {
 		$html .= '</dl>';
 
 		if ( array() !== $owing ) {
-			$html .= '<section class="uaip-sm-owing" aria-labelledby="uaip-sm-owing-title"><h3 id="uaip-sm-owing-title">' . esc_html__( 'Amount due', 'uaip-simple-membership' ) . '</h3><dl class="uaip-sm-summary">';
+			$html .= '<section class="uaip-sm-owing" aria-labelledby="uaip-sm-owing-title"><h3 id="uaip-sm-owing-title">' . esc_html__( 'Amount due', 'uaip-member-register' ) . '</h3><dl class="uaip-sm-summary">';
 			foreach ( $owing as $row ) {
 				$html .= '<div><dt>' . esc_html( $row[0] ) . '</dt><dd><strong>' . esc_html( $row[1] ) . '</strong></dd></div>';
 			}
@@ -724,9 +724,9 @@ final class Uaip_Sm_Portal {
 	 * @return string HTML.
 	 */
 	private function render_certificates( $member ) {
-		$html = '<h3>' . esc_html__( 'Certificates', 'uaip-simple-membership' ) . '</h3>';
+		$html = '<h3>' . esc_html__( 'Certificates', 'uaip-member-register' ) . '</h3>';
 		if ( ! Uaip_Sm_Files::member_may_download( $member ) ) {
-			return $html . '<div class="uaip-sm-notice is-warning"><p>' . esc_html__( 'Your certificates are available again once your membership is active.', 'uaip-simple-membership' ) . '</p></div>';
+			return $html . '<div class="uaip-sm-notice is-warning"><p>' . esc_html__( 'Your certificates are available again once your membership is active.', 'uaip-member-register' ) . '</p></div>';
 		}
 		$files = Uaip_Sm_Files::for_member( (int) $member['id'] );
 		if ( $member['parent_id'] ) {
@@ -737,7 +737,7 @@ final class Uaip_Sm_Portal {
 			}
 		}
 		if ( array() === $files ) {
-			return $html . '<p>' . esc_html__( 'There are no certificates for you yet.', 'uaip-simple-membership' ) . '</p>';
+			return $html . '<p>' . esc_html__( 'There are no certificates for you yet.', 'uaip-member-register' ) . '</p>';
 		}
 		$date  = Uaip_Sm_Fields::get( 'valid_until' );
 		$today = current_time( 'Y-m-d' );
@@ -746,30 +746,30 @@ final class Uaip_Sm_Portal {
 			$facts = array();
 			if ( '' !== (string) $file['cert_no'] ) {
 				/* translators: %s: certificate number. */
-				$facts[] = esc_html( sprintf( __( 'No. %s', 'uaip-simple-membership' ), $file['cert_no'] ) );
+				$facts[] = esc_html( sprintf( __( 'No. %s', 'uaip-member-register' ), $file['cert_no'] ) );
 			}
 			if ( ! empty( $file['issued_on'] ) ) {
 				/* translators: %s: date. */
-				$facts[] = esc_html( sprintf( __( 'Issued %s', 'uaip-simple-membership' ), Uaip_Sm_Fields::display( $date, (string) $file['issued_on'] ) ) );
+				$facts[] = esc_html( sprintf( __( 'Issued %s', 'uaip-member-register' ), Uaip_Sm_Fields::display( $date, (string) $file['issued_on'] ) ) );
 			}
 			if ( ! empty( $file['expires_on'] ) ) {
 				$expired = $file['expires_on'] < $today;
 				$facts[] = esc_html(
 					sprintf(
 						/* translators: %s: date. */
-						__( 'Valid until %s', 'uaip-simple-membership' ),
+						__( 'Valid until %s', 'uaip-member-register' ),
 						Uaip_Sm_Fields::display( $date, (string) $file['expires_on'] )
 					)
-				) . ( $expired ? ' <span class="uaip-sm-status is-expired">' . esc_html__( 'Expired', 'uaip-simple-membership' ) . '</span>' : '' );
+				) . ( $expired ? ' <span class="uaip-sm-status is-expired">' . esc_html__( 'Expired', 'uaip-member-register' ) . '</span>' : '' );
 			}
 			$kind  = 'application/pdf' === $file['mime'] ? 'PDF' : strtoupper( (string) pathinfo( (string) $file['path'], PATHINFO_EXTENSION ) );
 			if ( ! empty( $file['_company'] ) ) {
-				$facts[] = esc_html__( 'Company certificate', 'uaip-simple-membership' );
+				$facts[] = esc_html__( 'Company certificate', 'uaip-member-register' );
 			}
 			$html .= '<li><div><strong>' . esc_html( $file['title'] ) . '</strong>'
 				. ( array() !== $facts ? '<span class="uaip-sm-file-facts">' . implode( ' · ', $facts ) . '</span>' : '' ) . '</div>'
 				. '<a class="wp-element-button" href="' . esc_url( Uaip_Sm_Files::url( (int) $file['id'] ) ) . '" download>'
-				. esc_html__( 'Download', 'uaip-simple-membership' )
+				. esc_html__( 'Download', 'uaip-member-register' )
 				. '<span class="screen-reader-text"> ' . esc_html( $file['title'] ) . '</span>'
 				. ' <span class="uaip-sm-file-size">(' . esc_html( $kind . ', ' . size_format( (int) $file['size'] ) ) . ')</span></a></li>';
 		}
@@ -784,7 +784,7 @@ final class Uaip_Sm_Portal {
 	 */
 	private function render_details( $member ) {
 		$editable = wp_list_pluck( self::editable_fields( $member ), 'key' );
-		$html     = '<h3>' . esc_html__( 'My details', 'uaip-simple-membership' ) . '</h3>' . self::error_box( 'details' );
+		$html     = '<h3>' . esc_html__( 'My details', 'uaip-member-register' ) . '</h3>' . self::error_box( 'details' );
 		$list     = '';
 		$inputs   = '';
 		$company  = '';
@@ -810,22 +810,22 @@ final class Uaip_Sm_Portal {
 				continue;
 			}
 			$text  = Uaip_Sm_Fields::display( $field, Uaip_Sm_Members::value( $member, $key ), true );
-			$list .= '<div><dt>' . esc_html( Uaip_Sm_Fields::label( $field ) ) . '</dt><dd>' . ( '' === $text ? '<span aria-hidden="true">–</span><span class="screen-reader-text">' . esc_html__( 'none', 'uaip-simple-membership' ) . '</span>' : esc_html( $text ) ) . '</dd></div>';
+			$list .= '<div><dt>' . esc_html( Uaip_Sm_Fields::label( $field ) ) . '</dt><dd>' . ( '' === $text ? '<span aria-hidden="true">–</span><span class="screen-reader-text">' . esc_html__( 'none', 'uaip-member-register' ) . '</span>' : esc_html( $text ) ) . '</dd></div>';
 		}
 		$html .= str_replace( '<dl class="uaip-sm-summary"></dl>', '', '<dl class="uaip-sm-summary">' . $list . '</dl>' );
 		if ( '' !== $company ) {
-			$html .= '<h4>' . esc_html__( 'Company', 'uaip-simple-membership' ) . '</h4><dl class="uaip-sm-summary">' . $company . '</dl>';
+			$html .= '<h4>' . esc_html__( 'Company', 'uaip-member-register' ) . '</h4><dl class="uaip-sm-summary">' . $company . '</dl>';
 		}
 
 		if ( '' !== $inputs ) {
 			$html .= '<form class="uaip-sm-form" method="post" action="' . esc_url( self::here( array( 'tab' => 'details' ) ) ) . '">'
-				. '<h4>' . esc_html__( 'Keep these up to date', 'uaip-simple-membership' ) . '</h4>'
+				. '<h4>' . esc_html__( 'Keep these up to date', 'uaip-member-register' ) . '</h4>'
 				. $inputs
 				. '<input type="hidden" name="uaip_sm_form" value="details">'
 				. wp_nonce_field( 'uaip_sm_details', '_uaip_sm_nonce', false, false )
-				. '<p class="uaip-sm-actions"><button type="submit" class="wp-element-button">' . esc_html__( 'Save my details', 'uaip-simple-membership' ) . '</button></p></form>';
+				. '<p class="uaip-sm-actions"><button type="submit" class="wp-element-button">' . esc_html__( 'Save my details', 'uaip-member-register' ) . '</button></p></form>';
 		}
-		$html .= '<p class="uaip-sm-small">' . esc_html__( 'To correct anything else, please contact us.', 'uaip-simple-membership' ) . '</p>';
+		$html .= '<p class="uaip-sm-small">' . esc_html__( 'To correct anything else, please contact us.', 'uaip-member-register' ) . '</p>';
 		return $html;
 	}
 
@@ -887,9 +887,9 @@ final class Uaip_Sm_Portal {
 	 */
 	private function render_password_form( $member, $forced ) {
 		$fields = array(
-			'current_password' => array( $forced ? __( 'First password (the one you just used)', 'uaip-simple-membership' ) : __( 'Current password', 'uaip-simple-membership' ), 'current-password' ),
-			'new_password'     => array( __( 'New password', 'uaip-simple-membership' ), 'new-password' ),
-			'confirm_password' => array( __( 'New password again', 'uaip-simple-membership' ), 'new-password' ),
+			'current_password' => array( $forced ? __( 'First password (the one you just used)', 'uaip-member-register' ) : __( 'Current password', 'uaip-member-register' ), 'current-password' ),
+			'new_password'     => array( __( 'New password', 'uaip-member-register' ), 'new-password' ),
+			'confirm_password' => array( __( 'New password again', 'uaip-member-register' ), 'new-password' ),
 		);
 		$html   = self::error_box( 'password' ) . '<form class="uaip-sm-form" method="post" action="' . esc_url( self::here( array( 'tab' => 'password' ) ) ) . '">'
 			// Lets password managers save the new password under the right login.
@@ -901,7 +901,7 @@ final class Uaip_Sm_Portal {
 			if ( 'new_password' === $key ) {
 				$hint = '<span class="uaip-sm-help" id="' . esc_attr( $id ) . '-hint">' . esc_html(
 					/* translators: %d: minimum number of characters. */
-					sprintf( __( 'At least %d characters. Not your membership ID or identity number.', 'uaip-simple-membership' ), self::MIN_PASSWORD )
+					sprintf( __( 'At least %d characters. Not your membership ID or identity number.', 'uaip-member-register' ), self::MIN_PASSWORD )
 				) . '</span>';
 				$aria = '' === $aria ? ' aria-describedby="' . esc_attr( $id ) . '-hint"' : str_replace( 'aria-describedby="', 'aria-describedby="' . esc_attr( $id ) . '-hint ', $aria );
 			}
@@ -911,7 +911,7 @@ final class Uaip_Sm_Portal {
 		}
 		$html .= '<input type="hidden" name="uaip_sm_form" value="password">'
 			. wp_nonce_field( 'uaip_sm_password', '_uaip_sm_nonce', false, false )
-			. '<p class="uaip-sm-actions"><button type="submit" class="wp-element-button">' . esc_html__( 'Change password', 'uaip-simple-membership' ) . '</button></p></form>';
+			. '<p class="uaip-sm-actions"><button type="submit" class="wp-element-button">' . esc_html__( 'Change password', 'uaip-member-register' ) . '</button></p></form>';
 		return $html;
 	}
 }

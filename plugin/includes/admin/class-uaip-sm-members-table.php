@@ -3,7 +3,7 @@
  * The member list (WP_List_Table): search, type/status/fees filters, sortable columns,
  * columns chosen in Screen Options, bulk actions.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -95,13 +95,13 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 			return array();
 		}
 		return array(
-			'activate' => __( 'Set status: Active', 'uaip-simple-membership' ),
-			'pending'  => __( 'Set status: Pending', 'uaip-simple-membership' ),
-			'suspend'  => __( 'Set status: Suspended', 'uaip-simple-membership' ),
-			'renew'    => __( 'Renew (extend by the type’s validity)', 'uaip-simple-membership' ),
-			'send_link' => __( 'Email a set-password link', 'uaip-simple-membership' ),
-			'export'    => __( 'Export to CSV', 'uaip-simple-membership' ),
-			'delete'   => __( 'Delete', 'uaip-simple-membership' ),
+			'activate' => __( 'Set status: Active', 'uaip-member-register' ),
+			'pending'  => __( 'Set status: Pending', 'uaip-member-register' ),
+			'suspend'  => __( 'Set status: Suspended', 'uaip-member-register' ),
+			'renew'    => __( 'Renew (extend by the type’s validity)', 'uaip-member-register' ),
+			'send_link' => __( 'Email a set-password link', 'uaip-member-register' ),
+			'export'    => __( 'Export to CSV', 'uaip-member-register' ),
+			'delete'   => __( 'Delete', 'uaip-member-register' ),
 		);
 	}
 
@@ -141,17 +141,17 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 		$counts  = Uaip_Sm_Members::status_counts();
 		$labels  = array(
 			/* translators: %s: number of members. */
-			'all'       => __( 'All <span class="count">(%s)</span>', 'uaip-simple-membership' ),
+			'all'       => __( 'All <span class="count">(%s)</span>', 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'active'    => __( 'Active <span class="count">(%s)</span>', 'uaip-simple-membership' ),
+			'active'    => __( 'Active <span class="count">(%s)</span>', 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'expiring'  => __( 'Expiring in 30 days <span class="count">(%s)</span>', 'uaip-simple-membership' ),
+			'expiring'  => __( 'Expiring in 30 days <span class="count">(%s)</span>', 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'expired'   => __( 'Expired <span class="count">(%s)</span>', 'uaip-simple-membership' ),
+			'expired'   => __( 'Expired <span class="count">(%s)</span>', 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'pending'   => __( 'Pending <span class="count">(%s)</span>', 'uaip-simple-membership' ),
+			'pending'   => __( 'Pending <span class="count">(%s)</span>', 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'suspended' => __( 'Suspended <span class="count">(%s)</span>', 'uaip-simple-membership' ),
+			'suspended' => __( 'Suspended <span class="count">(%s)</span>', 'uaip-member-register' ),
 		);
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- list filter only.
 		$current = isset( $_REQUEST['member_status'] ) ? sanitize_key( wp_unslash( $_REQUEST['member_status'] ) ) : '';
@@ -193,22 +193,22 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 			}
 		}
 		echo '<div class="alignleft actions">';
-		echo '<label class="screen-reader-text" for="uaip-sm-filter-type">' . esc_html__( 'Filter by membership type', 'uaip-simple-membership' ) . '</label>';
-		echo '<select name="member_type" id="uaip-sm-filter-type"><option value="">' . esc_html__( 'All types', 'uaip-simple-membership' ) . '</option>';
+		echo '<label class="screen-reader-text" for="uaip-sm-filter-type">' . esc_html__( 'Filter by membership type', 'uaip-member-register' ) . '</label>';
+		echo '<select name="member_type" id="uaip-sm-filter-type"><option value="">' . esc_html__( 'All types', 'uaip-member-register' ) . '</option>';
 		foreach ( Uaip_Sm_Types::all() as $t ) {
 			printf( '<option value="%s" %s>%s</option>', esc_attr( $t['key'] ), selected( $type, $t['key'], false ), esc_html( Uaip_Sm_Types::label( $t['key'] ) ) );
 		}
 		echo '</select>';
 		if ( array() !== $money ) {
-			echo '<label class="screen-reader-text" for="uaip-sm-filter-owing">' . esc_html__( 'Filter by amount', 'uaip-simple-membership' ) . '</label>';
-			echo '<select name="owing" id="uaip-sm-filter-owing"><option value="">' . esc_html__( 'Any amount', 'uaip-simple-membership' ) . '</option>';
+			echo '<label class="screen-reader-text" for="uaip-sm-filter-owing">' . esc_html__( 'Filter by amount', 'uaip-member-register' ) . '</label>';
+			echo '<select name="owing" id="uaip-sm-filter-owing"><option value="">' . esc_html__( 'Any amount', 'uaip-member-register' ) . '</option>';
 			foreach ( $money as $key => $label ) {
 				/* translators: %s: field label, e.g. Outstanding fees. */
-				printf( '<option value="%s" %s>%s</option>', esc_attr( $key ), selected( $owing, $key, false ), esc_html( sprintf( __( '%s above 0', 'uaip-simple-membership' ), $label ) ) );
+				printf( '<option value="%s" %s>%s</option>', esc_attr( $key ), selected( $owing, $key, false ), esc_html( sprintf( __( '%s above 0', 'uaip-member-register' ), $label ) ) );
 			}
 			echo '</select>';
 		}
-		submit_button( __( 'Filter', 'uaip-simple-membership' ), '', 'filter_action', false );
+		submit_button( __( 'Filter', 'uaip-member-register' ), '', 'filter_action', false );
 		echo '</div>';
 
 		// Add points (or any number) to the ticked members, e.g. CEU points after a course.
@@ -220,15 +220,15 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 		}
 		if ( array() !== $numbers && current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
 			echo '<div class="alignleft actions uaip-sm-add-number">';
-			echo '<label for="uaip-sm-add-amount">' . esc_html__( 'Add', 'uaip-simple-membership' ) . '</label> ';
+			echo '<label for="uaip-sm-add-amount">' . esc_html__( 'Add', 'uaip-member-register' ) . '</label> ';
 			echo '<input type="number" step="any" id="uaip-sm-add-amount" name="add_amount" class="small-text"> ';
-			echo '<label for="uaip-sm-add-field">' . esc_html__( 'to', 'uaip-simple-membership' ) . '</label> ';
+			echo '<label for="uaip-sm-add-field">' . esc_html__( 'to', 'uaip-member-register' ) . '</label> ';
 			echo '<select id="uaip-sm-add-field" name="add_field">';
 			foreach ( $numbers as $key => $label ) {
 				printf( '<option value="%s">%s</option>', esc_attr( $key ), esc_html( $label ) );
 			}
 			echo '</select>';
-			submit_button( __( 'for ticked members', 'uaip-simple-membership' ), '', 'uaip_sm_add_number', false );
+			submit_button( __( 'for ticked members', 'uaip-member-register' ), '', 'uaip_sm_add_number', false );
 			echo '</div>';
 		}
 	}
@@ -237,7 +237,7 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 	 * Message when the list is empty.
 	 */
 	public function no_items() {
-		esc_html_e( 'No members found.', 'uaip-simple-membership' );
+		esc_html_e( 'No members found.', 'uaip-member-register' );
 	}
 
 	/**
@@ -251,7 +251,7 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 			'<label class="screen-reader-text" for="uaip-sm-cb-%1$d">%2$s</label><input type="checkbox" id="uaip-sm-cb-%1$d" name="member[]" value="%1$d">',
 			(int) $item['id'],
 			/* translators: %s: membership ID. */
-			esc_html( sprintf( __( 'Select %s', 'uaip-simple-membership' ), $item['member_no'] ) )
+			esc_html( sprintf( __( 'Select %s', 'uaip-member-register' ), $item['member_no'] ) )
 		);
 	}
 
@@ -290,25 +290,25 @@ final class Uaip_Sm_Members_Table extends WP_List_Table {
 			'edit' => sprintf(
 				'<a href="%1$s">%2$s</a>',
 				esc_url( $edit ),
-				current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ? esc_html__( 'Edit', 'uaip-simple-membership' ) : esc_html__( 'View', 'uaip-simple-membership' )
+				current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ? esc_html__( 'Edit', 'uaip-member-register' ) : esc_html__( 'View', 'uaip-member-register' )
 			),
 		);
 		if ( current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
 			$actions['delete'] = sprintf(
 				'<a href="%1$s" class="submitdelete">%2$s</a>',
 				esc_url( Uaip_Sm_Members_Page::delete_url( array( (int) $item['id'] ) ) ),
-				esc_html__( 'Delete', 'uaip-simple-membership' )
+				esc_html__( 'Delete', 'uaip-member-register' )
 			);
 		}
 		$note = '';
 		if ( $item['parent_id'] ) {
 			$company = Uaip_Sm_Members::parent_of( $item );
 			/* translators: %s: company membership ID. */
-			$note = $company ? sprintf( __( 'Staff of %s', 'uaip-simple-membership' ), $company['member_no'] ) . ( $item['is_primary'] ? ' · ' . __( 'primary contact', 'uaip-simple-membership' ) : '' ) : '';
+			$note = $company ? sprintf( __( 'Staff of %s', 'uaip-member-register' ), $company['member_no'] ) . ( $item['is_primary'] ? ' · ' . __( 'primary contact', 'uaip-member-register' ) : '' ) : '';
 		} elseif ( Uaip_Sm_Types::is_company( (string) $item['type'] ) ) {
 			$n = count( Uaip_Sm_Members::staff_of( (int) $item['id'] ) );
 			/* translators: %d: number of staff logins. */
-			$note = sprintf( _n( 'Company · %d staff login', 'Company · %d staff logins', $n, 'uaip-simple-membership' ), $n );
+			$note = sprintf( _n( 'Company · %d staff login', 'Company · %d staff logins', $n, 'uaip-member-register' ), $n );
 		}
 		return sprintf( '<strong><a class="row-title" href="%1$s">%2$s</a></strong>', esc_url( $edit ), esc_html( $item['member_no'] ) )
 			. ( '' !== $note ? '<br><span class="uaip-sm-row-note">' . esc_html( $note ) . '</span>' : '' )

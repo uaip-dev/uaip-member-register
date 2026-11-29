@@ -3,7 +3,7 @@
  * WordPress privacy tools (Tools → Export / Erase Personal Data) for member records, and
  * suggested text for the privacy policy.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -52,8 +52,8 @@ final class Uaip_Sm_Privacy {
 	 * @return array<string,mixed>
 	 */
 	public static function exporters( $exporters ) {
-		$exporters['uaip-simple-membership'] = array(
-			'exporter_friendly_name' => __( 'Membership record', 'uaip-simple-membership' ),
+		$exporters['uaip-member-register'] = array(
+			'exporter_friendly_name' => __( 'Membership record', 'uaip-member-register' ),
 			'callback'               => array( __CLASS__, 'export' ),
 		);
 		return $exporters;
@@ -66,8 +66,8 @@ final class Uaip_Sm_Privacy {
 	 * @return array<string,mixed>
 	 */
 	public static function erasers( $erasers ) {
-		$erasers['uaip-simple-membership'] = array(
-			'eraser_friendly_name' => __( 'Membership record', 'uaip-simple-membership' ),
+		$erasers['uaip-member-register'] = array(
+			'eraser_friendly_name' => __( 'Membership record', 'uaip-member-register' ),
 			'callback'             => array( __CLASS__, 'erase' ),
 		);
 		return $erasers;
@@ -104,7 +104,7 @@ final class Uaip_Sm_Privacy {
 		$items = array(
 			array(
 				'group_id'    => 'uaip-sm-member',
-				'group_label' => __( 'Membership record', 'uaip-simple-membership' ),
+				'group_label' => __( 'Membership record', 'uaip-member-register' ),
 				'item_id'     => 'uaip-sm-member-' . (int) $member['id'],
 				'data'        => $data,
 			),
@@ -112,23 +112,23 @@ final class Uaip_Sm_Privacy {
 		foreach ( Uaip_Sm_Files::for_member( (int) $member['id'] ) as $file ) {
 			$items[] = array(
 				'group_id'    => 'uaip-sm-certificates',
-				'group_label' => __( 'Certificates', 'uaip-simple-membership' ),
+				'group_label' => __( 'Certificates', 'uaip-member-register' ),
 				'item_id'     => 'uaip-sm-file-' . (int) $file['id'],
 				'data'        => array(
 					array(
-						'name'  => __( 'Title', 'uaip-simple-membership' ),
+						'name'  => __( 'Title', 'uaip-member-register' ),
 						'value' => $file['title'],
 					),
 					array(
-						'name'  => __( 'Certificate no.', 'uaip-simple-membership' ),
+						'name'  => __( 'Certificate no.', 'uaip-member-register' ),
 						'value' => $file['cert_no'],
 					),
 					array(
-						'name'  => __( 'Issued', 'uaip-simple-membership' ),
+						'name'  => __( 'Issued', 'uaip-member-register' ),
 						'value' => (string) $file['issued_on'],
 					),
 					array(
-						'name'  => __( 'Valid until', 'uaip-simple-membership' ),
+						'name'  => __( 'Valid until', 'uaip-member-register' ),
 						'value' => (string) $file['expires_on'],
 					),
 				),
@@ -137,15 +137,15 @@ final class Uaip_Sm_Privacy {
 		foreach ( Uaip_Sm_Log::for_member( (int) $member['id'], 200 ) as $entry ) {
 			$items[] = array(
 				'group_id'    => 'uaip-sm-activity',
-				'group_label' => __( 'Membership activity', 'uaip-simple-membership' ),
+				'group_label' => __( 'Membership activity', 'uaip-member-register' ),
 				'item_id'     => 'uaip-sm-log-' . (int) $entry['id'],
 				'data'        => array(
 					array(
-						'name'  => __( 'Date', 'uaip-simple-membership' ),
+						'name'  => __( 'Date', 'uaip-member-register' ),
 						'value' => get_date_from_gmt( $entry['created_at'] ),
 					),
 					array(
-						'name'  => __( 'Activity', 'uaip-simple-membership' ),
+						'name'  => __( 'Activity', 'uaip-member-register' ),
 						'value' => Uaip_Sm_Log::describe( $entry ),
 					),
 				),
@@ -179,14 +179,14 @@ final class Uaip_Sm_Privacy {
 		$retained = false;
 		if ( 'company' === Uaip_Sm_Members::role_of( $member ) && array() !== Uaip_Sm_Members::staff_of( (int) $member['id'] ) ) {
 			$retained   = true;
-			$messages[] = __( 'This email belongs to a company membership with staff logins. Delete the company from Membership → Members if it should go.', 'uaip-simple-membership' );
+			$messages[] = __( 'This email belongs to a company membership with staff logins. Delete the company from Membership → Members if it should go.', 'uaip-member-register' );
 		} else {
 			Uaip_Sm_Members::delete( (int) $member['id'], false );
 			global $wpdb;
 			// Keep the audit trail of what happened, without names or values.
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
 			$wpdb->query( $wpdb->prepare( "UPDATE %i SET details = '{}' WHERE member_id = %d", Uaip_Sm_Install::table( 'log' ), (int) $member['id'] ) );
-			$messages[] = __( 'The membership record, its field values and certificate files were deleted.', 'uaip-simple-membership' );
+			$messages[] = __( 'The membership record, its field values and certificate files were deleted.', 'uaip-member-register' );
 		}
 		return array(
 			'items_removed'  => ! $retained,
@@ -203,10 +203,10 @@ final class Uaip_Sm_Privacy {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
-		$text  = '<p>' . esc_html__( 'Suggested text:', 'uaip-simple-membership' ) . ' ';
-		$text .= esc_html__( 'We keep a register of our members with the details listed in our membership form, such as your name, membership number, contact details, identity number, membership status and validity, fees and certificates. We use them to run the membership: to confirm your status, issue certificates and remind you to renew.', 'uaip-simple-membership' ) . '</p>';
-		$text .= '<p>' . esc_html__( 'You can log in to the member portal to see your details and download your certificates. Membership staff can see and change the register; every change and every export is recorded. Identity numbers are shown masked except to membership staff.', 'uaip-simple-membership' ) . '</p>';
-		$text .= '<p>' . esc_html__( 'We send emails about your membership (login details, renewal reminders, certificates). The plugin that runs the register does not send your data to any other service.', 'uaip-simple-membership' ) . '</p>';
-		wp_add_privacy_policy_content( __( 'UAIP Simple Membership', 'uaip-simple-membership' ), wp_kses_post( $text ) );
+		$text  = '<p>' . esc_html__( 'Suggested text:', 'uaip-member-register' ) . ' ';
+		$text .= esc_html__( 'We keep a register of our members with the details listed in our membership form, such as your name, membership number, contact details, identity number, membership status and validity, fees and certificates. We use them to run the membership: to confirm your status, issue certificates and remind you to renew.', 'uaip-member-register' ) . '</p>';
+		$text .= '<p>' . esc_html__( 'You can log in to the member portal to see your details and download your certificates. Membership staff can see and change the register; every change and every export is recorded. Identity numbers are shown masked except to membership staff.', 'uaip-member-register' ) . '</p>';
+		$text .= '<p>' . esc_html__( 'We send emails about your membership (login details, renewal reminders, certificates). The plugin that runs the register does not send your data to any other service.', 'uaip-member-register' ) . '</p>';
+		wp_add_privacy_policy_content( __( 'UAIP Member Register', 'uaip-member-register' ), wp_kses_post( $text ) );
 	}
 }

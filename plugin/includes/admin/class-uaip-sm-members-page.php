@@ -4,7 +4,7 @@
  * member screen. Forms post back to their own screen and are handled on its load hook, so
  * a failed save shows the form again with what was typed.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -85,23 +85,23 @@ final class Uaip_Sm_Members_Page {
 	 */
 	public function add_pages() {
 		$list = add_menu_page(
-			__( 'Members', 'uaip-simple-membership' ),
-			__( 'Membership', 'uaip-simple-membership' ),
+			__( 'Members', 'uaip-member-register' ),
+			__( 'Membership', 'uaip-member-register' ),
 			Uaip_Sm_Install::CAP_VIEW,
 			Uaip_Sm_Admin_Menu::SLUG,
 			array( $this, 'render_list' ),
 			'dashicons-id-alt',
 			71
 		);
-		add_submenu_page( Uaip_Sm_Admin_Menu::SLUG, __( 'Members', 'uaip-simple-membership' ), __( 'Members', 'uaip-simple-membership' ), Uaip_Sm_Install::CAP_VIEW, Uaip_Sm_Admin_Menu::SLUG, array( $this, 'render_list' ) );
+		add_submenu_page( Uaip_Sm_Admin_Menu::SLUG, __( 'Members', 'uaip-member-register' ), __( 'Members', 'uaip-member-register' ), Uaip_Sm_Install::CAP_VIEW, Uaip_Sm_Admin_Menu::SLUG, array( $this, 'render_list' ) );
 
 		// Viewers open member records read-only through the same screen, without an
 		// "Add Member" menu item.
 		$can_manage = current_user_can( Uaip_Sm_Install::CAP_MANAGE );
 		$edit       = add_submenu_page(
 			$can_manage ? Uaip_Sm_Admin_Menu::SLUG : '',
-			__( 'Add Member', 'uaip-simple-membership' ),
-			__( 'Add Member', 'uaip-simple-membership' ),
+			__( 'Add Member', 'uaip-member-register' ),
+			__( 'Add Member', 'uaip-member-register' ),
 			Uaip_Sm_Install::CAP_VIEW,
 			self::EDIT_SLUG,
 			array( $this, 'render_edit' )
@@ -189,7 +189,7 @@ final class Uaip_Sm_Members_Page {
 			return;
 		}
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to change members.', 'uaip-simple-membership' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to change members.', 'uaip-member-register' ), 403 );
 		}
 		check_admin_referer( 'bulk-members' );
 
@@ -296,7 +296,7 @@ final class Uaip_Sm_Members_Page {
 	 */
 	private function handle_delete() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to delete members.', 'uaip-simple-membership' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to delete members.', 'uaip-member-register' ), 403 );
 		}
 		check_admin_referer( self::DELETE_NONCE . '_confirm' );
 		$ids         = isset( $_POST['member'] ) ? array_filter( array_map( 'intval', (array) wp_unslash( $_POST['member'] ) ) ) : array();
@@ -313,7 +313,7 @@ final class Uaip_Sm_Members_Page {
 	 */
 	public function render_list() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_VIEW ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to view members.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to view members.', 'uaip-member-register' ) );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the confirmation is checked below.
 		if ( isset( $_GET['view'] ) && 'delete' === $_GET['view'] ) {
@@ -323,9 +323,9 @@ final class Uaip_Sm_Members_Page {
 		$this->table->prepare_items();
 		?>
 		<div class="wrap uaip-sm-wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Members', 'uaip-simple-membership' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Members', 'uaip-member-register' ); ?></h1>
 			<?php if ( current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) : ?>
-				<a href="<?php echo esc_url( self::edit_url() ); ?>" class="page-title-action"><?php esc_html_e( 'Add Member', 'uaip-simple-membership' ); ?></a>
+				<a href="<?php echo esc_url( self::edit_url() ); ?>" class="page-title-action"><?php esc_html_e( 'Add Member', 'uaip-member-register' ); ?></a>
 			<?php endif; ?>
 			<hr class="wp-header-end">
 			<?php $this->list_notice(); ?>
@@ -343,7 +343,7 @@ final class Uaip_Sm_Members_Page {
 					printf( '<input type="hidden" name="member_status" value="%s">', esc_attr( sanitize_key( wp_unslash( $_GET['member_status'] ) ) ) );
 				}
 				// phpcs:enable
-				$this->table->search_box( __( 'Search members', 'uaip-simple-membership' ), 'uaip-sm-search' );
+				$this->table->search_box( __( 'Search members', 'uaip-member-register' ), 'uaip-sm-search' );
 				$this->table->display();
 				?>
 			</form>
@@ -361,18 +361,18 @@ final class Uaip_Sm_Members_Page {
 		// phpcs:enable
 		$texts = array(
 			/* translators: %s: number of members. */
-			'deleted' => _n( '%s member deleted.', '%s members deleted.', $n, 'uaip-simple-membership' ),
+			'deleted' => _n( '%s member deleted.', '%s members deleted.', $n, 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'status'  => _n( 'Status changed for %s member.', 'Status changed for %s members.', $n, 'uaip-simple-membership' ),
+			'status'  => _n( 'Status changed for %s member.', 'Status changed for %s members.', $n, 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'renewed' => _n( '%s member renewed.', '%s members renewed.', $n, 'uaip-simple-membership' ),
+			'renewed' => _n( '%s member renewed.', '%s members renewed.', $n, 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'links'   => _n( 'Set-password link emailed to %s member.', 'Set-password link emailed to %s members.', $n, 'uaip-simple-membership' ),
+			'links'   => _n( 'Set-password link emailed to %s member.', 'Set-password link emailed to %s members.', $n, 'uaip-member-register' ),
 			/* translators: %s: number of members. */
-			'added'   => _n( 'Added for %s member.', 'Added for %s members.', $n, 'uaip-simple-membership' ),
+			'added'   => _n( 'Added for %s member.', 'Added for %s members.', $n, 'uaip-member-register' ),
 		);
 		if ( 'add_invalid' === $msg ) {
-			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Enter an amount (not 0) and choose a number field.', 'uaip-simple-membership' ) . '</p></div>';
+			echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__( 'Enter an amount (not 0) and choose a number field.', 'uaip-member-register' ) . '</p></div>';
 		}
 		if ( isset( $texts[ $msg ] ) ) {
 			printf( '<div class="notice notice-success is-dismissible"><p>%s</p></div>', esc_html( sprintf( $texts[ $msg ], number_format_i18n( $n ) ) ) );
@@ -384,20 +384,20 @@ final class Uaip_Sm_Members_Page {
 	 */
 	private function render_delete_confirm() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to delete members.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to delete members.', 'uaip-member-register' ) );
 		}
 		check_admin_referer( self::DELETE_NONCE );
 		$ids     = isset( $_GET['member'] ) ? array_filter( array_map( 'intval', (array) wp_unslash( $_GET['member'] ) ) ) : array();
 		$members = array_filter( array_map( array( 'Uaip_Sm_Members', 'get' ), $ids ) );
 		?>
 		<div class="wrap uaip-sm-wrap">
-			<h1><?php esc_html_e( 'Delete members', 'uaip-simple-membership' ); ?></h1>
+			<h1><?php esc_html_e( 'Delete members', 'uaip-member-register' ); ?></h1>
 			<?php if ( array() === $members ) : ?>
-				<p><?php esc_html_e( 'No members selected.', 'uaip-simple-membership' ); ?></p>
+				<p><?php esc_html_e( 'No members selected.', 'uaip-member-register' ); ?></p>
 			<?php else : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG ) ); ?>">
 					<?php wp_nonce_field( self::DELETE_NONCE . '_confirm' ); ?>
-					<p><?php echo esc_html( _n( 'This member record will be deleted, with its field values and file entries:', 'These member records will be deleted, with their field values and file entries:', count( $members ), 'uaip-simple-membership' ) ); ?></p>
+					<p><?php echo esc_html( _n( 'This member record will be deleted, with its field values and file entries:', 'These member records will be deleted, with their field values and file entries:', count( $members ), 'uaip-member-register' ) ); ?></p>
 					<ul class="ul-disc">
 						<?php foreach ( $members as $m ) : ?>
 							<li>
@@ -407,20 +407,20 @@ final class Uaip_Sm_Members_Page {
 								$n_staff = count( Uaip_Sm_Members::staff_of( (int) $m['id'] ) );
 								if ( $n_staff ) {
 									/* translators: %d: number of staff logins. */
-									echo ' ' . esc_html( sprintf( _n( '(and its %d staff login)', '(and its %d staff logins)', $n_staff, 'uaip-simple-membership' ), $n_staff ) );
+									echo ' ' . esc_html( sprintf( _n( '(and its %d staff login)', '(and its %d staff logins)', $n_staff, 'uaip-member-register' ), $n_staff ) );
 								}
 								?>
 							</li>
 						<?php endforeach; ?>
 					</ul>
 					<p>
-						<label><input type="checkbox" name="delete_user" value="1" checked> <?php esc_html_e( 'Also delete their WordPress user accounts', 'uaip-simple-membership' ); ?></label>
+						<label><input type="checkbox" name="delete_user" value="1" checked> <?php esc_html_e( 'Also delete their WordPress user accounts', 'uaip-member-register' ); ?></label>
 					</p>
-					<p class="description"><?php esc_html_e( 'Accounts that can do more than log in to the member portal (editors, administrators, membership staff) are never deleted here; they only lose the member role.', 'uaip-simple-membership' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Accounts that can do more than log in to the member portal (editors, administrators, membership staff) are never deleted here; they only lose the member role.', 'uaip-member-register' ); ?></p>
 					<p>
 						<input type="hidden" name="uaip_sm_confirm_delete" value="1">
-						<?php submit_button( __( 'Delete', 'uaip-simple-membership' ), 'primary', 'submit', false ); ?>
-						<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG ) ); ?>"><?php esc_html_e( 'Cancel', 'uaip-simple-membership' ); ?></a>
+						<?php submit_button( __( 'Delete', 'uaip-member-register' ), 'primary', 'submit', false ); ?>
+						<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG ) ); ?>"><?php esc_html_e( 'Cancel', 'uaip-member-register' ); ?></a>
 					</p>
 				</form>
 			<?php endif; ?>
@@ -439,7 +439,7 @@ final class Uaip_Sm_Members_Page {
 			return;
 		}
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to change members.', 'uaip-simple-membership' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to change members.', 'uaip-member-register' ), 403 );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked inside.
 		if ( ! empty( $_POST['uaip_sm_staff_primary'] ) && ! empty( $_POST['member_id'] ) ) {
@@ -541,17 +541,17 @@ final class Uaip_Sm_Members_Page {
 	 */
 	public function render_edit() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_VIEW ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to view members.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to view members.', 'uaip-member-register' ) );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification -- the id only selects which record to show.
 		$id     = isset( $_REQUEST['id'] ) ? (int) $_REQUEST['id'] : ( isset( $_POST['member_id'] ) ? (int) $_POST['member_id'] : 0 );
 		$member = $id ? Uaip_Sm_Members::get( $id ) : null;
 		if ( $id && ! $member ) {
-			wp_die( esc_html__( 'That member record no longer exists.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'That member record no longer exists.', 'uaip-member-register' ) );
 		}
 		$can_edit = current_user_can( Uaip_Sm_Install::CAP_MANAGE );
 		if ( ! $member && ! $can_edit ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to add members.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to add members.', 'uaip-member-register' ) );
 		}
 		// The company of a staff login (existing, or the one a new staff login is added to).
 		// phpcs:ignore WordPress.Security.NonceVerification -- only selects the company to show.
@@ -590,42 +590,42 @@ final class Uaip_Sm_Members_Page {
 		}
 		$title = $member
 			/* translators: %s: membership ID. */
-			? sprintf( $can_edit ? __( 'Edit Member %s', 'uaip-simple-membership' ) : __( 'Member %s', 'uaip-simple-membership' ), $member['member_no'] )
+			? sprintf( $can_edit ? __( 'Edit Member %s', 'uaip-member-register' ) : __( 'Member %s', 'uaip-member-register' ), $member['member_no'] )
 			: ( $company
 				/* translators: %s: company name. */
-				? sprintf( __( 'Add Staff Login to %s', 'uaip-simple-membership' ), Uaip_Sm_Members::value( $company, 'name' ) )
-				: __( 'Add Member', 'uaip-simple-membership' ) );
+				? sprintf( __( 'Add Staff Login to %s', 'uaip-member-register' ), Uaip_Sm_Members::value( $company, 'name' ) )
+				: __( 'Add Member', 'uaip-member-register' ) );
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only.
 		$msg = isset( $_GET['uaip_sm_msg'] ) ? sanitize_key( wp_unslash( $_GET['uaip_sm_msg'] ) ) : '';
 		?>
 		<div class="wrap uaip-sm-wrap">
 			<h1 class="wp-heading-inline"><?php echo esc_html( $title ); ?></h1>
 			<?php if ( $member && $can_edit ) : ?>
-				<a href="<?php echo esc_url( self::edit_url() ); ?>" class="page-title-action"><?php esc_html_e( 'Add Member', 'uaip-simple-membership' ); ?></a>
+				<a href="<?php echo esc_url( self::edit_url() ); ?>" class="page-title-action"><?php esc_html_e( 'Add Member', 'uaip-member-register' ); ?></a>
 			<?php endif; ?>
 			<hr class="wp-header-end">
 			<?php if ( 'created' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Member added.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Member added.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'updated' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Member saved.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Member saved.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'reset' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The password is back to the first password. The member was logged out and must choose a new password at the next login.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The password is back to the first password. The member was logged out and must choose a new password at the next login.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'link' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'A set-password link was emailed to the member.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'A set-password link was emailed to the member.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'unlocked' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The member can try to log in again.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'The member can try to log in again.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'cert_added' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate added. The member can download it in the portal.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate added. The member can download it in the portal.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'cert_added_notified' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate added, and the member was emailed.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate added, and the member was emailed.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'primary' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Primary contact changed.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Primary contact changed.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'cert_deleted' === $msg ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate deleted.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Certificate deleted.', 'uaip-member-register' ); ?></p></div>
 			<?php endif; ?>
 			<?php if ( array() !== $this->errors ) : ?>
 				<div class="notice notice-error" id="uaip-sm-errors" tabindex="-1">
-					<p><?php esc_html_e( 'The member was not saved:', 'uaip-simple-membership' ); ?></p>
+					<p><?php esc_html_e( 'The member was not saved:', 'uaip-member-register' ); ?></p>
 					<ul class="ul-disc">
 						<?php foreach ( $this->errors as $key => $error ) : ?>
 							<li>
@@ -714,19 +714,19 @@ final class Uaip_Sm_Members_Page {
 		$labels = Uaip_Sm_Fields::status_labels();
 		?>
 		<div class="postbox">
-			<div class="postbox-header"><h2><?php esc_html_e( 'Staff login', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="postbox-header"><h2><?php esc_html_e( 'Staff login', 'uaip-member-register' ); ?></h2></div>
 			<div class="inside uaip-sm-side">
 				<p>
-					<?php esc_html_e( 'Company', 'uaip-simple-membership' ); ?>:
+					<?php esc_html_e( 'Company', 'uaip-member-register' ); ?>:
 					<a href="<?php echo esc_url( self::edit_url( (int) $company['id'] ) ); ?>"><?php echo esc_html( Uaip_Sm_Members::value( $company, 'name' ) . ' (' . $company['member_no'] . ')' ); ?></a>
 				</p>
 				<?php if ( $member ) : ?>
 					<?php $status = Uaip_Sm_Members::status( $member ); ?>
 					<p><span class="uaip-sm-status is-<?php echo esc_attr( $status ); ?>"><?php echo esc_html( $labels[ $status ] ); ?></span></p>
 				<?php endif; ?>
-				<p class="description"><?php esc_html_e( 'Type and validity come from the company.', 'uaip-simple-membership' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Type and validity come from the company.', 'uaip-member-register' ); ?></p>
 				<p>
-					<label for="uaip-sm-status"><?php esc_html_e( 'This login', 'uaip-simple-membership' ); ?></label>
+					<label for="uaip-sm-status"><?php esc_html_e( 'This login', 'uaip-member-register' ); ?></label>
 					<select id="uaip-sm-status" name="uaip_sm[status]" class="widefat">
 						<?php foreach ( Uaip_Sm_Fields::STATUSES as $s ) : ?>
 							<option value="<?php echo esc_attr( $s ); ?>" <?php selected( $value( 'status' ), $s ); ?>><?php echo esc_html( $labels[ $s ] ); ?></option>
@@ -734,15 +734,15 @@ final class Uaip_Sm_Members_Page {
 					</select>
 				</p>
 				<p>
-					<label class="uaip-sm-inline"><input type="checkbox" name="uaip_sm_primary" value="1" <?php checked( $member && $member['is_primary'] ); ?> <?php disabled( $member && $member['is_primary'] ); ?>> <?php esc_html_e( 'Primary contact (sees fees and invoices)', 'uaip-simple-membership' ); ?></label>
+					<label class="uaip-sm-inline"><input type="checkbox" name="uaip_sm_primary" value="1" <?php checked( $member && $member['is_primary'] ); ?> <?php disabled( $member && $member['is_primary'] ); ?>> <?php esc_html_e( 'Primary contact (sees fees and invoices)', 'uaip-member-register' ); ?></label>
 				</p>
 			</div>
 			<?php if ( $can_edit ) : ?>
 				<div class="uaip-sm-side-actions">
 					<?php if ( $member ) : ?>
-						<a class="submitdelete" href="<?php echo esc_url( self::delete_url( array( (int) $member['id'] ) ) ); ?>"><?php esc_html_e( 'Delete', 'uaip-simple-membership' ); ?></a>
+						<a class="submitdelete" href="<?php echo esc_url( self::delete_url( array( (int) $member['id'] ) ) ); ?>"><?php esc_html_e( 'Delete', 'uaip-member-register' ); ?></a>
 					<?php endif; ?>
-					<?php submit_button( $member ? __( 'Save staff login', 'uaip-simple-membership' ) : __( 'Add staff login', 'uaip-simple-membership' ), 'primary', 'submit', false ); ?>
+					<?php submit_button( $member ? __( 'Save staff login', 'uaip-member-register' ) : __( 'Add staff login', 'uaip-member-register' ), 'primary', 'submit', false ); ?>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -760,11 +760,11 @@ final class Uaip_Sm_Members_Page {
 		$labels = Uaip_Sm_Fields::status_labels();
 		?>
 		<div class="postbox uaip-sm-certificates" id="uaip-sm-staff">
-			<div class="postbox-header"><h2><?php esc_html_e( 'Staff logins', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="postbox-header"><h2><?php esc_html_e( 'Staff logins', 'uaip-member-register' ); ?></h2></div>
 			<div class="inside">
-				<p class="description"><?php esc_html_e( 'Each staff person logs in with their own login ID and password and sees this company’s membership. Only the primary contact sees fields marked "primary contact only", such as fees.', 'uaip-simple-membership' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Each staff person logs in with their own login ID and password and sees this company’s membership. Only the primary contact sees fields marked "primary contact only", such as fees.', 'uaip-member-register' ); ?></p>
 				<?php if ( array() === $staff ) : ?>
-					<p><?php esc_html_e( 'No staff logins yet.', 'uaip-simple-membership' ); ?></p>
+					<p><?php esc_html_e( 'No staff logins yet.', 'uaip-member-register' ); ?></p>
 				<?php else : ?>
 					<form method="post" action="<?php echo esc_url( self::edit_url( (int) $company['id'] ) ); ?>">
 						<?php wp_nonce_field( 'uaip_sm_staff' ); ?>
@@ -772,11 +772,11 @@ final class Uaip_Sm_Members_Page {
 						<table class="widefat striped">
 							<thead>
 								<tr>
-									<th scope="col"><?php esc_html_e( 'Login ID', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Name', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Email', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Status', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Primary contact', 'uaip-simple-membership' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Login ID', 'uaip-member-register' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Name', 'uaip-member-register' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Email', 'uaip-member-register' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Status', 'uaip-member-register' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Primary contact', 'uaip-member-register' ); ?></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -789,9 +789,9 @@ final class Uaip_Sm_Members_Page {
 										<td><span class="uaip-sm-status is-<?php echo esc_attr( $st ); ?>"><?php echo esc_html( $labels[ $st ] ); ?></span></td>
 										<td>
 											<?php if ( $person['is_primary'] ) : ?>
-												<strong><?php esc_html_e( 'Yes', 'uaip-simple-membership' ); ?></strong>
+												<strong><?php esc_html_e( 'Yes', 'uaip-member-register' ); ?></strong>
 											<?php elseif ( $can_edit ) : ?>
-												<button type="submit" class="button-link" name="uaip_sm_staff_primary" value="<?php echo (int) $person['id']; ?>"><?php esc_html_e( 'Make primary contact', 'uaip-simple-membership' ); ?><span class="screen-reader-text"> <?php echo esc_html( $person['member_no'] ); ?></span></button>
+												<button type="submit" class="button-link" name="uaip_sm_staff_primary" value="<?php echo (int) $person['id']; ?>"><?php esc_html_e( 'Make primary contact', 'uaip-member-register' ); ?><span class="screen-reader-text"> <?php echo esc_html( $person['member_no'] ); ?></span></button>
 											<?php endif; ?>
 										</td>
 									</tr>
@@ -801,7 +801,7 @@ final class Uaip_Sm_Members_Page {
 					</form>
 				<?php endif; ?>
 				<?php if ( $can_edit ) : ?>
-					<p><a class="button" href="<?php echo esc_url( add_query_arg( 'company', (int) $company['id'], self::edit_url() ) ); ?>"><?php esc_html_e( 'Add staff login', 'uaip-simple-membership' ); ?></a></p>
+					<p><a class="button" href="<?php echo esc_url( add_query_arg( 'company', (int) $company['id'], self::edit_url() ) ); ?>"><?php esc_html_e( 'Add staff login', 'uaip-member-register' ); ?></a></p>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -820,13 +820,13 @@ final class Uaip_Sm_Members_Page {
 		$date  = Uaip_Sm_Fields::get( 'valid_until' );
 		?>
 		<div class="postbox uaip-sm-certificates" id="uaip-sm-certificates">
-			<div class="postbox-header"><h2><?php esc_html_e( 'Certificates', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="postbox-header"><h2><?php esc_html_e( 'Certificates', 'uaip-member-register' ); ?></h2></div>
 			<div class="inside">
 				<?php if ( isset( $this->errors['_files'] ) ) : ?>
 					<div class="notice notice-error inline"><p><?php echo esc_html( $this->errors['_files'] ); ?></p></div>
 				<?php endif; ?>
 				<?php if ( array() === $files ) : ?>
-					<p><?php esc_html_e( 'No certificates yet.', 'uaip-simple-membership' ); ?></p>
+					<p><?php esc_html_e( 'No certificates yet.', 'uaip-member-register' ); ?></p>
 				<?php else : ?>
 					<form method="post" action="<?php echo esc_url( self::edit_url( (int) $member['id'] ) ); ?>">
 						<?php wp_nonce_field( 'uaip_sm_files' ); ?>
@@ -835,12 +835,12 @@ final class Uaip_Sm_Members_Page {
 						<table class="widefat striped">
 							<thead>
 								<tr>
-									<th scope="col"><?php esc_html_e( 'Title', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Certificate no.', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Issued', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'Valid until', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><?php esc_html_e( 'File', 'uaip-simple-membership' ); ?></th>
-									<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'uaip-simple-membership' ); ?></span></th>
+									<th scope="col"><?php esc_html_e( 'Title', 'uaip-member-register' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Certificate no.', 'uaip-member-register' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Issued', 'uaip-member-register' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'Valid until', 'uaip-member-register' ); ?></th>
+									<th scope="col"><?php esc_html_e( 'File', 'uaip-member-register' ); ?></th>
+									<th scope="col"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'uaip-member-register' ); ?></span></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -852,9 +852,9 @@ final class Uaip_Sm_Members_Page {
 										<td><?php echo esc_html( Uaip_Sm_Fields::display( $date, (string) $file['expires_on'] ) ); ?></td>
 										<td><?php echo esc_html( size_format( (int) $file['size'] ) ); ?></td>
 										<td class="uaip-sm-actions">
-											<a href="<?php echo esc_url( Uaip_Sm_Files::url( (int) $file['id'] ) ); ?>"><?php esc_html_e( 'Download', 'uaip-simple-membership' ); ?><span class="screen-reader-text"> <?php echo esc_html( $file['title'] ); ?></span></a>
+											<a href="<?php echo esc_url( Uaip_Sm_Files::url( (int) $file['id'] ) ); ?>"><?php esc_html_e( 'Download', 'uaip-member-register' ); ?><span class="screen-reader-text"> <?php echo esc_html( $file['title'] ); ?></span></a>
 											<?php if ( $can_edit ) : ?>
-												| <button type="submit" class="button-link button-link-delete" name="file_id" value="<?php echo (int) $file['id']; ?>" onclick="return confirm(this.dataset.confirm)" data-confirm="<?php esc_attr_e( 'Delete this certificate? The member can no longer download it.', 'uaip-simple-membership' ); ?>"><?php esc_html_e( 'Delete', 'uaip-simple-membership' ); ?><span class="screen-reader-text"> <?php echo esc_html( $file['title'] ); ?></span></button>
+												| <button type="submit" class="button-link button-link-delete" name="file_id" value="<?php echo (int) $file['id']; ?>" onclick="return confirm(this.dataset.confirm)" data-confirm="<?php esc_attr_e( 'Delete this certificate? The member can no longer download it.', 'uaip-member-register' ); ?>"><?php esc_html_e( 'Delete', 'uaip-member-register' ); ?><span class="screen-reader-text"> <?php echo esc_html( $file['title'] ); ?></span></button>
 											<?php endif; ?>
 										</td>
 									</tr>
@@ -869,23 +869,23 @@ final class Uaip_Sm_Members_Page {
 						<?php wp_nonce_field( 'uaip_sm_files' ); ?>
 						<input type="hidden" name="member_id" value="<?php echo (int) $member['id']; ?>">
 						<input type="hidden" name="uaip_sm_files_action" value="upload">
-						<h3><?php esc_html_e( 'Add a certificate', 'uaip-simple-membership' ); ?></h3>
+						<h3><?php esc_html_e( 'Add a certificate', 'uaip-member-register' ); ?></h3>
 						<p>
-							<label for="uaip-sm-cert-file"><?php esc_html_e( 'File (PDF, JPG or PNG, up to 20 MB)', 'uaip-simple-membership' ); ?></label>
+							<label for="uaip-sm-cert-file"><?php esc_html_e( 'File (PDF, JPG or PNG, up to 20 MB)', 'uaip-member-register' ); ?></label>
 							<input type="file" id="uaip-sm-cert-file" name="certificate" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required>
 						</p>
 						<div class="uaip-sm-upload-grid">
-							<p><label for="uaip-sm-cert-title"><?php esc_html_e( 'Title', 'uaip-simple-membership' ); ?></label>
-								<input type="text" id="uaip-sm-cert-title" name="cert[title]" class="regular-text" placeholder="<?php esc_attr_e( 'Certificate', 'uaip-simple-membership' ); ?>"></p>
-							<p><label for="uaip-sm-cert-no"><?php esc_html_e( 'Certificate no.', 'uaip-simple-membership' ); ?></label>
+							<p><label for="uaip-sm-cert-title"><?php esc_html_e( 'Title', 'uaip-member-register' ); ?></label>
+								<input type="text" id="uaip-sm-cert-title" name="cert[title]" class="regular-text" placeholder="<?php esc_attr_e( 'Certificate', 'uaip-member-register' ); ?>"></p>
+							<p><label for="uaip-sm-cert-no"><?php esc_html_e( 'Certificate no.', 'uaip-member-register' ); ?></label>
 								<input type="text" id="uaip-sm-cert-no" name="cert[cert_no]" class="regular-text"></p>
-							<p><label for="uaip-sm-cert-issued"><?php esc_html_e( 'Issued on', 'uaip-simple-membership' ); ?></label>
+							<p><label for="uaip-sm-cert-issued"><?php esc_html_e( 'Issued on', 'uaip-member-register' ); ?></label>
 								<input type="date" id="uaip-sm-cert-issued" name="cert[issued_on]"></p>
-							<p><label for="uaip-sm-cert-expires"><?php esc_html_e( 'Valid until', 'uaip-simple-membership' ); ?></label>
+							<p><label for="uaip-sm-cert-expires"><?php esc_html_e( 'Valid until', 'uaip-member-register' ); ?></label>
 								<input type="date" id="uaip-sm-cert-expires" name="cert[expires_on]"></p>
 						</div>
-						<p><label><input type="checkbox" name="notify" value="1"> <?php esc_html_e( 'Email the member that a certificate is ready (with a link to the portal, not the file)', 'uaip-simple-membership' ); ?></label></p>
-						<?php submit_button( __( 'Upload certificate', 'uaip-simple-membership' ), 'secondary', 'submit', false ); ?>
+						<p><label><input type="checkbox" name="notify" value="1"> <?php esc_html_e( 'Email the member that a certificate is ready (with a link to the portal, not the file)', 'uaip-member-register' ); ?></label></p>
+						<?php submit_button( __( 'Upload certificate', 'uaip-member-register' ), 'secondary', 'submit', false ); ?>
 					</form>
 				<?php endif; ?>
 			</div>
@@ -911,7 +911,7 @@ final class Uaip_Sm_Members_Page {
 			}
 		} elseif ( 'upload' === $action ) {
 			if ( empty( $_FILES['certificate']['tmp_name'] ) || ! empty( $_FILES['certificate']['error'] ) ) {
-				$this->errors = array( '_files' => __( 'Choose a file to upload. It may also be larger than this server accepts.', 'uaip-simple-membership' ) );
+				$this->errors = array( '_files' => __( 'Choose a file to upload. It may also be larger than this server accepts.', 'uaip-member-register' ) );
 				return;
 			}
 			$meta = isset( $_POST['cert'] ) && is_array( $_POST['cert'] ) ? map_deep( wp_unslash( $_POST['cert'] ), 'sanitize_text_field' ) : array();
@@ -922,7 +922,7 @@ final class Uaip_Sm_Members_Page {
 					'jpg|jpeg|jpe' => 'image/jpeg',
 					'png'          => 'image/png',
 				),
-				__( 'Only PDF, JPG and PNG files can be added.', 'uaip-simple-membership' )
+				__( 'Only PDF, JPG and PNG files can be added.', 'uaip-member-register' )
 			);
 			if ( is_wp_error( $got ) ) {
 				$this->errors = array( '_files' => $got->get_error_message() );
@@ -1053,7 +1053,7 @@ final class Uaip_Sm_Members_Page {
 					esc_attr( $name ),
 					checked( $value, '1', false ),
 					$aria, // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
-					esc_html__( 'Yes', 'uaip-simple-membership' )
+					esc_html__( 'Yes', 'uaip-member-register' )
 				);
 				break;
 			default:
@@ -1084,7 +1084,7 @@ final class Uaip_Sm_Members_Page {
 					$aria // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from escaped parts.
 				);
 				if ( 'member_no' === $key ) {
-					printf( ' <button type="button" class="button" id="uaip-sm-suggest" hidden>%s</button>', esc_html__( 'Use next number', 'uaip-simple-membership' ) );
+					printf( ' <button type="button" class="button" id="uaip-sm-suggest" hidden>%s</button>', esc_html__( 'Use next number', 'uaip-member-register' ) );
 				}
 		}
 		if ( '' !== $error ) {
@@ -1119,7 +1119,7 @@ final class Uaip_Sm_Members_Page {
 		};
 		?>
 		<div class="postbox">
-			<div class="postbox-header"><h2><?php esc_html_e( 'Membership', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="postbox-header"><h2><?php esc_html_e( 'Membership', 'uaip-member-register' ); ?></h2></div>
 			<div class="inside uaip-sm-side">
 				<?php if ( $member ) : ?>
 					<p>
@@ -1164,8 +1164,8 @@ final class Uaip_Sm_Members_Page {
 						<?php
 						echo esc_html(
 							$member
-								? __( 'Empty means the membership does not expire.', 'uaip-simple-membership' )
-								: __( 'Leave empty to use the validity of the membership type.', 'uaip-simple-membership' )
+								? __( 'Empty means the membership does not expire.', 'uaip-member-register' )
+								: __( 'Leave empty to use the validity of the membership type.', 'uaip-member-register' )
 						);
 						?>
 					</span>
@@ -1179,9 +1179,9 @@ final class Uaip_Sm_Members_Page {
 			<?php if ( $can_edit ) : ?>
 				<div class="uaip-sm-side-actions">
 					<?php if ( $member ) : ?>
-						<a class="submitdelete" href="<?php echo esc_url( self::delete_url( array( (int) $member['id'] ) ) ); ?>"><?php esc_html_e( 'Delete', 'uaip-simple-membership' ); ?></a>
+						<a class="submitdelete" href="<?php echo esc_url( self::delete_url( array( (int) $member['id'] ) ) ); ?>"><?php esc_html_e( 'Delete', 'uaip-member-register' ); ?></a>
 					<?php endif; ?>
-					<?php submit_button( $member ? __( 'Save member', 'uaip-simple-membership' ) : __( 'Add member', 'uaip-simple-membership' ), 'primary', 'submit', false ); ?>
+					<?php submit_button( $member ? __( 'Save member', 'uaip-member-register' ) : __( 'Add member', 'uaip-member-register' ), 'primary', 'submit', false ); ?>
 				</div>
 			<?php endif; ?>
 		</div>
@@ -1197,31 +1197,31 @@ final class Uaip_Sm_Members_Page {
 	 */
 	private function render_account_box( $member, $can_edit, $role = '' ) {
 		if ( 'company' === $role ) {
-			echo '<div class="postbox"><div class="postbox-header"><h2>' . esc_html__( 'Login', 'uaip-simple-membership' ) . '</h2></div><div class="inside uaip-sm-side"><p>'
-				. esc_html__( 'A company has no login of its own. Its staff log in with their own staff logins (below).', 'uaip-simple-membership' )
+			echo '<div class="postbox"><div class="postbox-header"><h2>' . esc_html__( 'Login', 'uaip-member-register' ) . '</h2></div><div class="inside uaip-sm-side"><p>'
+				. esc_html__( 'A company has no login of its own. Its staff log in with their own staff logins (below).', 'uaip-member-register' )
 				. '</p></div></div>';
 			return;
 		}
 		?>
 		<div class="postbox" <?php echo ! $member && '' === $role ? 'data-hide-company' : ''; ?>>
-			<div class="postbox-header"><h2><?php esc_html_e( 'Login', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="postbox-header"><h2><?php esc_html_e( 'Login', 'uaip-member-register' ); ?></h2></div>
 			<div class="inside uaip-sm-side">
 				<?php
 				if ( $member ) {
 					$user = $member['user_id'] ? get_userdata( (int) $member['user_id'] ) : false;
 					if ( ! $user ) {
-						echo '<p>' . esc_html__( 'No WordPress account.', 'uaip-simple-membership' ) . '</p>';
+						echo '<p>' . esc_html__( 'No WordPress account.', 'uaip-member-register' ) . '</p>';
 					} else {
 						/* translators: %s: WordPress username. */
-						echo '<p>' . esc_html( sprintf( __( 'WordPress username: %s', 'uaip-simple-membership' ), $user->user_login ) ) . '</p>';
+						echo '<p>' . esc_html( sprintf( __( 'WordPress username: %s', 'uaip-member-register' ), $user->user_login ) ) . '</p>';
 						if ( $member['must_change_password'] ) {
-							echo '<p>' . esc_html__( 'Still has the first password; asked to choose a new one at the next login.', 'uaip-simple-membership' ) . '</p>';
+							echo '<p>' . esc_html__( 'Still has the first password; asked to choose a new one at the next login.', 'uaip-member-register' ) . '</p>';
 						}
 						if ( $can_edit ) {
 							$this->render_account_buttons( $member, $user );
 						}
 						if ( current_user_can( 'edit_user', $user->ID ) ) {
-							printf( '<p><a href="%1$s">%2$s</a></p>', esc_url( get_edit_user_link( $user->ID ) ), esc_html__( 'Open the WordPress account', 'uaip-simple-membership' ) );
+							printf( '<p><a href="%1$s">%2$s</a></p>', esc_url( get_edit_user_link( $user->ID ) ), esc_html__( 'Open the WordPress account', 'uaip-member-register' ) );
 						}
 					}
 				} elseif ( $can_edit ) {
@@ -1232,19 +1232,19 @@ final class Uaip_Sm_Members_Page {
 					$current = isset( $_POST['first_password'] ) ? sanitize_key( wp_unslash( $_POST['first_password'] ) ) : $default;
 					?>
 					<fieldset>
-						<legend><?php esc_html_e( 'First password', 'uaip-simple-membership' ); ?></legend>
+						<legend><?php esc_html_e( 'First password', 'uaip-member-register' ); ?></legend>
 						<?php if ( $def ) : ?>
 							<label><input type="radio" name="first_password" value="field" <?php checked( $current, 'field' ); ?>>
 								<?php
 								/* translators: %s: field label, e.g. IC number. */
-								echo esc_html( sprintf( __( 'From the %s (must be changed at first login)', 'uaip-simple-membership' ), Uaip_Sm_Fields::label( $def ) ) );
+								echo esc_html( sprintf( __( 'From the %s (must be changed at first login)', 'uaip-member-register' ), Uaip_Sm_Fields::label( $def ) ) );
 								?>
 							</label><br>
 						<?php endif; ?>
-						<label><input type="radio" name="first_password" value="link" <?php checked( $current, 'link' ); ?>> <?php esc_html_e( 'Email a link to set a password', 'uaip-simple-membership' ); ?></label><br>
-						<label><input type="radio" name="first_password" value="none" <?php checked( $current, 'none' ); ?>> <?php esc_html_e( 'Not now', 'uaip-simple-membership' ); ?></label>
+						<label><input type="radio" name="first_password" value="link" <?php checked( $current, 'link' ); ?>> <?php esc_html_e( 'Email a link to set a password', 'uaip-member-register' ); ?></label><br>
+						<label><input type="radio" name="first_password" value="none" <?php checked( $current, 'none' ); ?>> <?php esc_html_e( 'Not now', 'uaip-member-register' ); ?></label>
 					</fieldset>
-					<p class="description"><?php esc_html_e( 'A WordPress account is created for the member, or an existing account with the same email address is linked.', 'uaip-simple-membership' ); ?></p>
+					<p class="description"><?php esc_html_e( 'A WordPress account is created for the member, or an existing account with the same email address is linked.', 'uaip-member-register' ); ?></p>
 					<?php
 				}
 				?>
@@ -1268,18 +1268,18 @@ final class Uaip_Sm_Members_Page {
 			echo '<p>' . esc_html(
 				sprintf(
 					/* translators: %d: minutes. */
-					_n( 'Login blocked for %d more minute after failed attempts.', 'Login blocked for %d more minutes after failed attempts.', $locked, 'uaip-simple-membership' ),
+					_n( 'Login blocked for %d more minute after failed attempts.', 'Login blocked for %d more minutes after failed attempts.', $locked, 'uaip-member-register' ),
 					$locked
 				)
 			) . '</p>';
-			echo '<p><button type="submit" class="button" name="uaip_sm_account" value="unlock" formnovalidate>' . esc_html__( 'Unblock login', 'uaip-simple-membership' ) . '</button></p>';
+			echo '<p><button type="submit" class="button" name="uaip_sm_account" value="unlock" formnovalidate>' . esc_html__( 'Unblock login', 'uaip-member-register' ) . '</button></p>';
 		}
 		echo '<p class="uaip-sm-account-buttons">';
 		if ( '' !== Uaip_Sm_Members::initial_password( $member ) ) {
-			echo '<button type="submit" class="button" name="uaip_sm_account" value="reset_initial" formnovalidate>' . esc_html__( 'Reset to first password', 'uaip-simple-membership' ) . '</button> ';
+			echo '<button type="submit" class="button" name="uaip_sm_account" value="reset_initial" formnovalidate>' . esc_html__( 'Reset to first password', 'uaip-member-register' ) . '</button> ';
 		}
 		if ( '' !== (string) $user->user_email ) {
-			echo '<button type="submit" class="button" name="uaip_sm_account" value="send_link" formnovalidate>' . esc_html__( 'Email a set-password link', 'uaip-simple-membership' ) . '</button>';
+			echo '<button type="submit" class="button" name="uaip_sm_account" value="send_link" formnovalidate>' . esc_html__( 'Email a set-password link', 'uaip-member-register' ) . '</button>';
 		}
 		echo '</p>';
 	}
@@ -1293,10 +1293,10 @@ final class Uaip_Sm_Members_Page {
 		$entries = Uaip_Sm_Log::for_member( (int) $member['id'], 20 );
 		?>
 		<div class="postbox">
-			<div class="postbox-header"><h2><?php esc_html_e( 'Activity', 'uaip-simple-membership' ); ?></h2></div>
+			<div class="postbox-header"><h2><?php esc_html_e( 'Activity', 'uaip-member-register' ); ?></h2></div>
 			<div class="inside uaip-sm-side">
 				<?php if ( array() === $entries ) : ?>
-					<p><?php esc_html_e( 'Nothing yet.', 'uaip-simple-membership' ); ?></p>
+					<p><?php esc_html_e( 'Nothing yet.', 'uaip-member-register' ); ?></p>
 				<?php else : ?>
 					<ul class="uaip-sm-activity">
 						<?php foreach ( $entries as $e ) : ?>

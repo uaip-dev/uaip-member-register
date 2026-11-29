@@ -3,7 +3,7 @@
  * Membership → Membership Types: name, default validity and member number pattern of each
  * type. A plain form that posts back to the same screen.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -45,8 +45,8 @@ final class Uaip_Sm_Types_Page {
 	public function add_page() {
 		$hook = add_submenu_page(
 			Uaip_Sm_Admin_Menu::SLUG,
-			__( 'Membership Types', 'uaip-simple-membership' ),
-			__( 'Membership Types', 'uaip-simple-membership' ),
+			__( 'Membership Types', 'uaip-member-register' ),
+			__( 'Membership Types', 'uaip-member-register' ),
 			Uaip_Sm_Install::CAP_MANAGE,
 			self::SLUG,
 			array( $this, 'render' )
@@ -64,7 +64,7 @@ final class Uaip_Sm_Types_Page {
 			return;
 		}
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to change membership types.', 'uaip-simple-membership' ), 403 );
+			wp_die( esc_html__( 'Sorry, you are not allowed to change membership types.', 'uaip-member-register' ), 403 );
 		}
 		check_admin_referer( self::NONCE );
 
@@ -105,7 +105,7 @@ final class Uaip_Sm_Types_Page {
 	 */
 	public function render() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to change membership types.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to change membership types.', 'uaip-member-register' ) );
 		}
 		$saved    = Uaip_Sm_Types::all();
 		$rows     = null !== $this->posted ? $this->posted : $saved;
@@ -121,25 +121,25 @@ final class Uaip_Sm_Types_Page {
 		);
 		?>
 		<div class="wrap uaip-sm-wrap">
-			<h1><?php esc_html_e( 'Membership Types', 'uaip-simple-membership' ); ?></h1>
+			<h1><?php esc_html_e( 'Membership Types', 'uaip-member-register' ); ?></h1>
 			<?php if ( '' !== $this->error ) : ?>
 				<div class="notice notice-error"><p><?php echo esc_html( $this->error ); ?></p></div>
 			<?php elseif ( isset( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only. ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Membership types saved.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Membership types saved.', 'uaip-member-register' ); ?></p></div>
 			<?php endif; ?>
-			<p><?php esc_html_e( 'For example Individual, Corporate or Student. The validity fills in "Valid until" for new members and renewals. A number pattern suggests the next membership ID; you can always type your own.', 'uaip-simple-membership' ); ?></p>
+			<p><?php esc_html_e( 'For example Individual, Corporate or Student. The validity fills in "Valid until" for new members and renewals. A number pattern suggests the next membership ID; you can always type your own.', 'uaip-member-register' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ); ?>">
 				<?php wp_nonce_field( self::NONCE ); ?>
 				<table class="widefat striped uaip-sm-types-table">
 					<thead>
 						<tr>
-							<th scope="col"><?php esc_html_e( 'Name', 'uaip-simple-membership' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Key', 'uaip-simple-membership' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Validity', 'uaip-simple-membership' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Number pattern', 'uaip-simple-membership' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Company with staff logins', 'uaip-simple-membership' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Members', 'uaip-simple-membership' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Remove', 'uaip-simple-membership' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Name', 'uaip-member-register' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Key', 'uaip-member-register' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Validity', 'uaip-member-register' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Number pattern', 'uaip-member-register' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Company with staff logins', 'uaip-member-register' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Members', 'uaip-member-register' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Remove', 'uaip-member-register' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -152,20 +152,20 @@ final class Uaip_Sm_Types_Page {
 							?>
 							<tr>
 								<td>
-									<label class="screen-reader-text" for="uaip-sm-type-label-<?php echo (int) $i; ?>"><?php esc_html_e( 'Name', 'uaip-simple-membership' ); ?></label>
-									<input type="text" class="regular-text" id="uaip-sm-type-label-<?php echo (int) $i; ?>" name="<?php echo esc_attr( $name ); ?>[label]" value="<?php echo esc_attr( $label ); ?>" maxlength="100" <?php echo '' === $row['key'] ? 'placeholder="' . esc_attr__( 'New type', 'uaip-simple-membership' ) . '"' : ''; ?>>
+									<label class="screen-reader-text" for="uaip-sm-type-label-<?php echo (int) $i; ?>"><?php esc_html_e( 'Name', 'uaip-member-register' ); ?></label>
+									<input type="text" class="regular-text" id="uaip-sm-type-label-<?php echo (int) $i; ?>" name="<?php echo esc_attr( $name ); ?>[label]" value="<?php echo esc_attr( $label ); ?>" maxlength="100" <?php echo '' === $row['key'] ? 'placeholder="' . esc_attr__( 'New type', 'uaip-member-register' ) . '"' : ''; ?>>
 								</td>
 								<td>
 									<?php if ( $is_new ) : ?>
-										<label class="screen-reader-text" for="uaip-sm-type-key-<?php echo (int) $i; ?>"><?php esc_html_e( 'Key', 'uaip-simple-membership' ); ?></label>
-										<input type="text" class="code" id="uaip-sm-type-key-<?php echo (int) $i; ?>" name="<?php echo esc_attr( $name ); ?>[key]" value="<?php echo esc_attr( $row['key'] ); ?>" maxlength="64" pattern="[a-z][a-z0-9_\-]*" placeholder="<?php esc_attr_e( 'from the name', 'uaip-simple-membership' ); ?>">
+										<label class="screen-reader-text" for="uaip-sm-type-key-<?php echo (int) $i; ?>"><?php esc_html_e( 'Key', 'uaip-member-register' ); ?></label>
+										<input type="text" class="code" id="uaip-sm-type-key-<?php echo (int) $i; ?>" name="<?php echo esc_attr( $name ); ?>[key]" value="<?php echo esc_attr( $row['key'] ); ?>" maxlength="64" pattern="[a-z][a-z0-9_\-]*" placeholder="<?php esc_attr_e( 'from the name', 'uaip-member-register' ); ?>">
 									<?php else : ?>
 										<code><?php echo esc_html( $row['key'] ); ?></code>
 										<input type="hidden" name="<?php echo esc_attr( $name ); ?>[key]" value="<?php echo esc_attr( $row['key'] ); ?>">
 									<?php endif; ?>
 								</td>
 								<td>
-									<label class="screen-reader-text" for="uaip-sm-type-validity-<?php echo (int) $i; ?>"><?php esc_html_e( 'Validity', 'uaip-simple-membership' ); ?></label>
+									<label class="screen-reader-text" for="uaip-sm-type-validity-<?php echo (int) $i; ?>"><?php esc_html_e( 'Validity', 'uaip-member-register' ); ?></label>
 									<select id="uaip-sm-type-validity-<?php echo (int) $i; ?>" name="<?php echo esc_attr( $name ); ?>[validity]">
 										<?php foreach ( $validity as $value => $text ) : ?>
 											<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $row['validity'], (string) $value ); ?>><?php echo esc_html( $text ); ?></option>
@@ -173,13 +173,13 @@ final class Uaip_Sm_Types_Page {
 									</select>
 								</td>
 								<td>
-									<label class="screen-reader-text" for="uaip-sm-type-pattern-<?php echo (int) $i; ?>"><?php esc_html_e( 'Number pattern', 'uaip-simple-membership' ); ?></label>
+									<label class="screen-reader-text" for="uaip-sm-type-pattern-<?php echo (int) $i; ?>"><?php esc_html_e( 'Number pattern', 'uaip-member-register' ); ?></label>
 									<input type="text" class="code" id="uaip-sm-type-pattern-<?php echo (int) $i; ?>" name="<?php echo esc_attr( $name ); ?>[pattern]" value="<?php echo esc_attr( $row['pattern'] ); ?>" maxlength="60" placeholder="ABC-{YYYY}-{####}">
 								</td>
 								<td>
 									<label>
 										<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[company]" value="1" <?php checked( ! empty( $row['company'] ) ); ?>>
-										<span class="screen-reader-text"><?php esc_html_e( 'Company membership with staff logins', 'uaip-simple-membership' ); ?></span>
+										<span class="screen-reader-text"><?php esc_html_e( 'Company membership with staff logins', 'uaip-member-register' ); ?></span>
 									</label>
 								</td>
 								<td><?php echo '' === $row['key'] ? '' : esc_html( number_format_i18n( $count ) ); ?></td>
@@ -187,7 +187,7 @@ final class Uaip_Sm_Types_Page {
 									<?php if ( '' !== $row['key'] ) : ?>
 										<label>
 											<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[remove]" value="1" <?php disabled( $count > 0 ); ?>>
-											<span class="screen-reader-text"><?php esc_html_e( 'Remove this type', 'uaip-simple-membership' ); ?></span>
+											<span class="screen-reader-text"><?php esc_html_e( 'Remove this type', 'uaip-member-register' ); ?></span>
 										</label>
 									<?php endif; ?>
 								</td>
@@ -195,9 +195,9 @@ final class Uaip_Sm_Types_Page {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
-				<p class="description"><?php esc_html_e( 'Pattern tokens: {YYYY} year, {YY} short year, {MM} month, {####} running number with that many digits. Fill in the empty last row to add a type.', 'uaip-simple-membership' ); ?></p>
-				<p class="description"><?php esc_html_e( 'Company with staff logins: the company record holds the membership (validity, invoice, fees, certificates) and has no login of its own. Each staff person gets a login of their own, numbered from the company\'s membership ID (e.g. ABC-0003-01), and sees the company\'s membership in the portal. Choose this before adding members of the type.', 'uaip-simple-membership' ); ?></p>
-				<?php submit_button( __( 'Save types', 'uaip-simple-membership' ) ); ?>
+				<p class="description"><?php esc_html_e( 'Pattern tokens: {YYYY} year, {YY} short year, {MM} month, {####} running number with that many digits. Fill in the empty last row to add a type.', 'uaip-member-register' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Company with staff logins: the company record holds the membership (validity, invoice, fees, certificates) and has no login of its own. Each staff person gets a login of their own, numbered from the company\'s membership ID (e.g. ABC-0003-01), and sees the company\'s membership in the portal. Choose this before adding members of the type.', 'uaip-member-register' ); ?></p>
+				<?php submit_button( __( 'Save types', 'uaip-member-register' ) ); ?>
 			</form>
 		</div>
 		<?php

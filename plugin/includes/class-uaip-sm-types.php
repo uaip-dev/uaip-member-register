@@ -3,7 +3,7 @@
  * Membership types (e.g. Individual, Corporate): a label, a default validity and an optional
  * pattern that suggests the next member number. Stored in the `uaip_sm_types` option.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -83,7 +83,7 @@ final class Uaip_Sm_Types {
 			return (string) $key;
 		}
 		if ( '' === $type['label'] ) {
-			return 'member' === $type['key'] ? __( 'Member', 'uaip-simple-membership' ) : $type['key'];
+			return 'member' === $type['key'] ? __( 'Member', 'uaip-member-register' ) : $type['key'];
 		}
 		return $type['label'];
 	}
@@ -95,12 +95,12 @@ final class Uaip_Sm_Types {
 	 */
 	public static function validity_labels() {
 		return array(
-			'0'        => __( 'No expiry', 'uaip-simple-membership' ),
-			'12'       => __( '1 year', 'uaip-simple-membership' ),
-			'24'       => __( '2 years', 'uaip-simple-membership' ),
-			'36'       => __( '3 years', 'uaip-simple-membership' ),
-			'60'       => __( '5 years', 'uaip-simple-membership' ),
-			'calendar' => __( 'Until 31 December', 'uaip-simple-membership' ),
+			'0'        => __( 'No expiry', 'uaip-member-register' ),
+			'12'       => __( '1 year', 'uaip-member-register' ),
+			'24'       => __( '2 years', 'uaip-member-register' ),
+			'36'       => __( '3 years', 'uaip-member-register' ),
+			'60'       => __( '5 years', 'uaip-member-register' ),
+			'calendar' => __( 'Until 31 December', 'uaip-member-register' ),
 		);
 	}
 
@@ -179,21 +179,21 @@ final class Uaip_Sm_Types {
 			$clean = self::clean( $type );
 			if ( ! preg_match( '/^[a-z][a-z0-9_\-]*$/', $clean['key'] ) ) {
 				/* translators: %s: type key. */
-				return new WP_Error( 'uaip_sm_invalid_type', sprintf( __( 'The type key "%s" must start with a letter and use only a-z, 0-9, - and _.', 'uaip-simple-membership' ), $clean['key'] ) );
+				return new WP_Error( 'uaip_sm_invalid_type', sprintf( __( 'The type key "%s" must start with a letter and use only a-z, 0-9, - and _.', 'uaip-member-register' ), $clean['key'] ) );
 			}
 			if ( isset( $seen[ $clean['key'] ] ) ) {
 				/* translators: %s: type key. */
-				return new WP_Error( 'uaip_sm_invalid_type', sprintf( __( 'Two types use the key "%s".', 'uaip-simple-membership' ), $clean['key'] ) );
+				return new WP_Error( 'uaip_sm_invalid_type', sprintf( __( 'Two types use the key "%s".', 'uaip-member-register' ), $clean['key'] ) );
 			}
 			if ( '' === $clean['label'] && 'member' !== $clean['key'] ) {
 				/* translators: %s: type key. */
-				return new WP_Error( 'uaip_sm_invalid_type', sprintf( __( 'The type "%s" needs a name.', 'uaip-simple-membership' ), $clean['key'] ) );
+				return new WP_Error( 'uaip_sm_invalid_type', sprintf( __( 'The type "%s" needs a name.', 'uaip-member-register' ), $clean['key'] ) );
 			}
 			$seen[ $clean['key'] ] = true;
 			$out[]                 = $clean;
 		}
 		if ( array() === $out ) {
-			return new WP_Error( 'uaip_sm_invalid_type', __( 'Keep at least one membership type.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_invalid_type', __( 'Keep at least one membership type.', 'uaip-member-register' ) );
 		}
 		$before = array();
 		foreach ( self::all() as $type ) {
@@ -203,13 +203,13 @@ final class Uaip_Sm_Types {
 			$n = isset( self::counts()[ $type['key'] ] ) ? self::counts()[ $type['key'] ] : 0;
 			if ( $n > 0 && isset( $before[ $type['key'] ] ) && $before[ $type['key'] ] !== $type['company'] ) {
 				/* translators: %s: type name. */
-				return new WP_Error( 'uaip_sm_type_in_use', sprintf( __( 'The type "%s" already has members, so it cannot be switched between a company and a personal membership.', 'uaip-simple-membership' ), self::label( $type['key'] ) ) );
+				return new WP_Error( 'uaip_sm_type_in_use', sprintf( __( 'The type "%s" already has members, so it cannot be switched between a company and a personal membership.', 'uaip-member-register' ), self::label( $type['key'] ) ) );
 			}
 		}
 		foreach ( self::counts() as $key => $n ) {
 			if ( $n > 0 && '' !== $key && ! isset( $seen[ $key ] ) ) {
 				/* translators: 1: type name, 2: number of members. */
-				return new WP_Error( 'uaip_sm_type_in_use', sprintf( _n( 'The type "%1$s" still has %2$d member. Move them to another type first.', 'The type "%1$s" still has %2$d members. Move them to another type first.', $n, 'uaip-simple-membership' ), self::label( $key ), $n ) );
+				return new WP_Error( 'uaip_sm_type_in_use', sprintf( _n( 'The type "%1$s" still has %2$d member. Move them to another type first.', 'The type "%1$s" still has %2$d members. Move them to another type first.', $n, 'uaip-member-register' ), self::label( $key ), $n ) );
 			}
 		}
 		update_option( self::OPTION, $out, false );

@@ -40,7 +40,7 @@ services:
         define( 'SCRIPT_DEBUG', true );
     volumes:
       - wp:/var/www/html
-      - ../plugin:/var/www/html/wp-content/plugins/uaip-simple-membership
+      - ../plugin:/var/www/html/wp-content/plugins/uaip-member-register
       - ../tests:/uaip-tests:ro
       - ./:/uaip-dev:ro
 
@@ -59,7 +59,7 @@ services:
         define( 'WP_ENVIRONMENT_TYPE', 'local' );
     volumes:
       - wp:/var/www/html
-      - ../plugin:/var/www/html/wp-content/plugins/uaip-simple-membership
+      - ../plugin:/var/www/html/wp-content/plugins/uaip-member-register
       - ../tests:/uaip-tests:ro
       - ./:/uaip-dev:ro
 

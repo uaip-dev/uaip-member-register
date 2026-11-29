@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       UAIP Simple Membership
- * Plugin URI:        https://github.com/uaip-dev/uaip-simple-membership
+ * Plugin Name:       UAIP Member Register
+ * Plugin URI:        https://github.com/uaip-dev/uaip-member-register
  * Description:       Member register and member portal for associations, NGOs and professional bodies: your own member fields, member number login, certificates and validity tracking. Free, with no locked features.
  * Version:           0.1.0
  * Requires at least: 6.5
@@ -10,10 +10,10 @@
  * Author URI:        https://uaip.dev/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       uaip-simple-membership
+ * Text Domain:       uaip-member-register
  * Domain Path:       /languages
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

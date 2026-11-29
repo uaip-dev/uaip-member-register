@@ -6,7 +6,7 @@
  * The uninstall test drops and re-creates the plugin's tables (member records are lost; fields,
  * types, settings and the roles of test users are put back), so only run it on the dev site.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 // phpcs:disable WordPress.Security.EscapeOutput, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL

@@ -4,7 +4,7 @@
  * UTF-8 with or without BOM (or Windows-1252, as older Excel saves it), and cells that
  * Excel would run as formulas made harmless on export.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -26,7 +26,7 @@ final class Uaip_Sm_Csv {
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- reading an uploaded file line by line.
 		$h = fopen( $path, 'rb' );
 		if ( ! $h ) {
-			return new WP_Error( 'uaip_sm_csv', __( 'The file could not be read.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_csv', __( 'The file could not be read.', 'uaip-member-register' ) );
 		}
 		$sample = (string) fread( $h, 65536 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
 		fclose( $h ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
@@ -54,12 +54,12 @@ final class Uaip_Sm_Csv {
 		);
 		$row  = self::read_row( $path, $meta, $bom );
 		if ( null === $row ) {
-			return new WP_Error( 'uaip_sm_csv', __( 'The file is empty.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_csv', __( 'The file is empty.', 'uaip-member-register' ) );
 		}
 		$meta['headers']     = array_map( 'trim', $row['cells'] );
 		$meta['data_offset'] = $row['next'];
 		if ( count( array_filter( $meta['headers'], 'strlen' ) ) < 1 ) {
-			return new WP_Error( 'uaip_sm_csv', __( 'The first row must hold the column titles.', 'uaip-simple-membership' ) );
+			return new WP_Error( 'uaip_sm_csv', __( 'The first row must hold the column titles.', 'uaip-member-register' ) );
 		}
 		return $meta;
 	}

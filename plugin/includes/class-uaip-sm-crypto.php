@@ -9,7 +9,7 @@
  *
  * Losing the key loses the encrypted values: the Settings screen says so before it is used.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

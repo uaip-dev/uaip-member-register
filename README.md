@@ -1,4 +1,4 @@
-# UAIP Simple Membership
+# UAIP Member Register
 
 A free WordPress plugin for associations, NGOs and professional bodies. It keeps the
 member register in WordPress, with fields the admin sets up, and gives every member a
@@ -26,7 +26,7 @@ pnpm install
 pnpm build        # src/ → plugin/build/
 pnpm watch        # rebuild on change, with source maps
 pnpm check        # type-check the admin scripts
-pnpm zip          # build + dist/uaip-simple-membership.zip
+pnpm zip          # build + dist/uaip-member-register.zip
 ```
 
 ## Local WordPress
@@ -94,10 +94,10 @@ strings:
 
 ```sh
 cd dev
-docker compose run --rm -T cli sh -c 'cd /var/www/html/wp-content/plugins/uaip-simple-membership &&   wp i18n make-pot . languages/uaip-simple-membership.pot --slug=uaip-simple-membership &&   wp i18n update-po languages/uaip-simple-membership.pot languages/ &&   wp i18n make-mo languages/ && wp i18n make-json languages/ --no-purge'
+docker compose run --rm -T cli sh -c 'cd /var/www/html/wp-content/plugins/uaip-member-register &&   wp i18n make-pot . languages/uaip-member-register.pot --slug=uaip-member-register &&   wp i18n update-po languages/uaip-member-register.pot languages/ &&   wp i18n make-mo languages/ && wp i18n make-json languages/ --no-purge'
 ```
 
-then translate the new entries in `languages/uaip-simple-membership-ms_MY.po` and run the
+then translate the new entries in `languages/uaip-member-register-ms_MY.po` and run the
 last two commands again. Accessibility: `node tests/a11y.mjs <password-file>` (needs
 `axe-core`).
 

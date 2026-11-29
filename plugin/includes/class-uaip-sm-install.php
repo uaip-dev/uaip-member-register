@@ -3,7 +3,7 @@
  * Database tables, roles and capabilities: created on activation and kept up to date on
  * upgrade (compared against the stored DB version on every load, which is one option read).
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

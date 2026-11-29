@@ -4,7 +4,7 @@
  * correctly; column titles are the field labels, which the import recognises again.
  * Sensitive fields are left out unless asked for, and every export is logged.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -63,7 +63,7 @@ final class Uaip_Sm_Exporter {
 			}
 		}
 		if ( array() === $fields ) {
-			wp_die( esc_html__( 'Choose at least one column to export.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Choose at least one column to export.', 'uaip-member-register' ) );
 		}
 
 		$name = $template ? 'members-import-template.csv' : 'members-' . current_time( 'Y-m-d' ) . '.csv';
@@ -79,7 +79,7 @@ final class Uaip_Sm_Exporter {
 		$company = Uaip_Sm_Types::has_company();
 		if ( $company ) {
 			// Staff logins name their company, so the file can be imported again.
-			$headers[] = __( 'Company membership ID', 'uaip-simple-membership' );
+			$headers[] = __( 'Company membership ID', 'uaip-member-register' );
 		}
 		fputcsv( $out, array_map( array( 'Uaip_Sm_Csv', 'safe_cell' ), $headers ), ',', '"', '' );
 

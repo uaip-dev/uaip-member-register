@@ -3,7 +3,7 @@
  * Keeps members on the front end: no wp-admin and no admin bar for them (both settings,
  * on by default). Staff with any editing or membership capability are never affected.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

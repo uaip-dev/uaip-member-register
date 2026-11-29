@@ -1,9 +1,9 @@
 <?php
 /**
- * REST routes for the admin screens (namespace uaip-simple-membership/v1). JSON bodies only,
+ * REST routes for the admin screens (namespace uaip-member-register/v1). JSON bodies only,
  * so firewalls that inspect form parameters leave them alone.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Uaip_Sm_Rest {
 
-	const NS = 'uaip-simple-membership/v1';
+	const NS = 'uaip-member-register/v1';
 
 	/**
 	 * Registers hooks.

@@ -5,7 +5,7 @@
  *   cd dev && docker compose run --rm -T cli wp eval-file /uaip-tests/privacy-test.php
  * The key is defined here for this run only. Options are backed up and restored.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 // phpcs:disable WordPress.Security.EscapeOutput, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL
@@ -205,7 +205,7 @@ $pdf = wp_tempnam( 'uaip-sm' );
 file_put_contents( $pdf, "%PDF-1.4\n%%EOF\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 Uaip_Sm_Files::add( $a, $pdf, 'c.pdf', array( 'title' => 'CPI Certificate' ), false );
 $exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
-t_check( 'exporter registered', true, isset( $exporters['uaip-simple-membership'] ) );
+t_check( 'exporter registered', true, isset( $exporters['uaip-member-register'] ) );
 $export = Uaip_Sm_Privacy::export( 'kunci@tst.example.com' );
 $groups = array_unique( wp_list_pluck( $export['data'], 'group_id' ) );
 t_check( 'export has record, certificates and activity', array( 'uaip-sm-member', 'uaip-sm-certificates', 'uaip-sm-activity' ), array_values( $groups ) );

@@ -3,7 +3,7 @@
  * Membership → Emails: switch emails on or off, edit their subject and text, choose the
  * reminder days, send yourself a test, and see (or start) the daily check.
  *
- * @package UaipSimpleMembership
+ * @package UaipMemberRegister
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,8 +31,8 @@ final class Uaip_Sm_Emails_Page {
 	public function add_page() {
 		$hook = add_submenu_page(
 			Uaip_Sm_Admin_Menu::SLUG,
-			__( 'Member Emails', 'uaip-simple-membership' ),
-			__( 'Emails', 'uaip-simple-membership' ),
+			__( 'Member Emails', 'uaip-member-register' ),
+			__( 'Emails', 'uaip-member-register' ),
 			Uaip_Sm_Install::CAP_MANAGE,
 			self::SLUG,
 			array( $this, 'render' )
@@ -78,15 +78,15 @@ final class Uaip_Sm_Emails_Page {
 	 */
 	public function render() {
 		if ( ! current_user_can( Uaip_Sm_Install::CAP_MANAGE ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to change member emails.', 'uaip-simple-membership' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to change member emails.', 'uaip-member-register' ) );
 		}
 		$all   = Uaip_Sm_Emails::all();
 		$names = Uaip_Sm_Emails::names();
 		$when  = array(
-			'welcome'     => __( 'Sent when a member gets a new login (added by hand or imported) and has an email address.', 'uaip-simple-membership' ),
-			'reminder'    => __( 'Sent by the daily check before a membership expires, on the days below.', 'uaip-simple-membership' ),
-			'expired'     => __( 'Sent by the daily check the day after a membership expired (once).', 'uaip-simple-membership' ),
-			'certificate' => __( 'Sent when you tick "Email the member" while adding a certificate.', 'uaip-simple-membership' ),
+			'welcome'     => __( 'Sent when a member gets a new login (added by hand or imported) and has an email address.', 'uaip-member-register' ),
+			'reminder'    => __( 'Sent by the daily check before a membership expires, on the days below.', 'uaip-member-register' ),
+			'expired'     => __( 'Sent by the daily check the day after a membership expired (once).', 'uaip-member-register' ),
+			'certificate' => __( 'Sent when you tick "Email the member" while adding a certificate.', 'uaip-member-register' ),
 		);
 		$last  = get_option( Uaip_Sm_Cron::LAST_RUN_OPTION );
 		$next  = wp_next_scheduled( Uaip_Sm_Cron::HOOK );
@@ -97,11 +97,11 @@ final class Uaip_Sm_Emails_Page {
 		// phpcs:enable
 		?>
 		<div class="wrap uaip-sm-wrap">
-			<h1><?php esc_html_e( 'Member Emails', 'uaip-simple-membership' ); ?></h1>
+			<h1><?php esc_html_e( 'Member Emails', 'uaip-member-register' ); ?></h1>
 			<?php if ( 'sent' === $test ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Saved. A test email with example values was sent to your address.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Saved. A test email with example values was sent to your address.', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( 'failed' === $test ) : ?>
-				<div class="notice notice-error"><p><?php esc_html_e( 'Saved, but the test email could not be sent. Check that this site can send email (an SMTP plugin often helps).', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-error"><p><?php esc_html_e( 'Saved, but the test email could not be sent. Check that this site can send email (an SMTP plugin often helps).', 'uaip-member-register' ); ?></p></div>
 			<?php elseif ( $ran ) : ?>
 				<div class="notice notice-success is-dismissible"><p>
 					<?php
@@ -109,7 +109,7 @@ final class Uaip_Sm_Emails_Page {
 					echo esc_html(
 						sprintf(
 							/* translators: 1: number of reminders, 2: number of expired emails. */
-							__( 'Daily check done: %1$d reminders and %2$d "expired" emails sent.', 'uaip-simple-membership' ),
+							__( 'Daily check done: %1$d reminders and %2$d "expired" emails sent.', 'uaip-member-register' ),
 							isset( $_GET['reminders'] ) ? absint( $_GET['reminders'] ) : 0,
 							isset( $_GET['expired'] ) ? absint( $_GET['expired'] ) : 0
 						)
@@ -118,33 +118,33 @@ final class Uaip_Sm_Emails_Page {
 					?>
 				</p></div>
 			<?php elseif ( isset( $_GET['updated'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display only. ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Emails saved.', 'uaip-simple-membership' ); ?></p></div>
+				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Emails saved.', 'uaip-member-register' ); ?></p></div>
 			<?php endif; ?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ); ?>">
 				<?php wp_nonce_field( self::NONCE ); ?>
 				<div class="uaip-sm-card">
-					<h2><?php esc_html_e( 'Daily check', 'uaip-simple-membership' ); ?></h2>
-					<p><?php esc_html_e( 'Once a day the plugin sends renewal reminders and "expired" emails, and moves expired members to the "role when expired" (Settings), if you chose one.', 'uaip-simple-membership' ); ?></p>
+					<h2><?php esc_html_e( 'Daily check', 'uaip-member-register' ); ?></h2>
+					<p><?php esc_html_e( 'Once a day the plugin sends renewal reminders and "expired" emails, and moves expired members to the "role when expired" (Settings), if you chose one.', 'uaip-member-register' ); ?></p>
 					<p>
 						<?php
 						if ( $next ) {
 							/* translators: %s: date and time. */
-							echo esc_html( sprintf( __( 'Next check: %s.', 'uaip-simple-membership' ), wp_date( $fmt, $next ) ) ) . ' ';
+							echo esc_html( sprintf( __( 'Next check: %s.', 'uaip-member-register' ), wp_date( $fmt, $next ) ) ) . ' ';
 						}
 						if ( is_array( $last ) && ! empty( $last['time'] ) ) {
 							/* translators: %s: date and time. */
-							echo esc_html( sprintf( __( 'Last check: %s.', 'uaip-simple-membership' ), wp_date( $fmt, (int) $last['time'] ) ) );
+							echo esc_html( sprintf( __( 'Last check: %s.', 'uaip-member-register' ), wp_date( $fmt, (int) $last['time'] ) ) );
 						}
 						?>
 					</p>
-					<p class="description"><?php esc_html_e( 'WordPress runs scheduled tasks when someone visits the site. On a quiet site, set up a real cron job for wp-cron.php so the check runs every day.', 'uaip-simple-membership' ); ?></p>
+					<p class="description"><?php esc_html_e( 'WordPress runs scheduled tasks when someone visits the site. On a quiet site, set up a real cron job for wp-cron.php so the check runs every day.', 'uaip-member-register' ); ?></p>
 					<p>
-						<label for="uaip-sm-reminder-days"><strong><?php esc_html_e( 'Send reminders this many days before expiry', 'uaip-simple-membership' ); ?></strong></label><br>
+						<label for="uaip-sm-reminder-days"><strong><?php esc_html_e( 'Send reminders this many days before expiry', 'uaip-member-register' ); ?></strong></label><br>
 						<input type="text" id="uaip-sm-reminder-days" name="emails[reminder_days]" value="<?php echo esc_attr( implode( ', ', $all['reminder_days'] ) ); ?>" class="regular-text" aria-describedby="uaip-sm-reminder-days-help">
-						<span class="description" id="uaip-sm-reminder-days-help"><?php esc_html_e( 'Comma-separated, up to five, 0 = on the day. Each member gets each reminder once per expiry date.', 'uaip-simple-membership' ); ?></span>
+						<span class="description" id="uaip-sm-reminder-days-help"><?php esc_html_e( 'Comma-separated, up to five, 0 = on the day. Each member gets each reminder once per expiry date.', 'uaip-member-register' ); ?></span>
 					</p>
-					<p><button type="submit" class="button" name="run_check" value="1"><?php esc_html_e( 'Run the daily check now', 'uaip-simple-membership' ); ?></button></p>
+					<p><button type="submit" class="button" name="run_check" value="1"><?php esc_html_e( 'Run the daily check now', 'uaip-member-register' ); ?></button></p>
 				</div>
 
 				<?php foreach ( Uaip_Sm_Emails::TEMPLATES as $key ) : ?>
@@ -155,28 +155,28 @@ final class Uaip_Sm_Emails_Page {
 						<?php if ( 'certificate' !== $key ) : ?>
 							<p>
 								<input type="hidden" name="emails[<?php echo esc_attr( $key ); ?>][enabled]" value="0">
-								<label><input type="checkbox" name="emails[<?php echo esc_attr( $key ); ?>][enabled]" value="1" <?php checked( $t['enabled'] ); ?>> <?php esc_html_e( 'Send this email', 'uaip-simple-membership' ); ?></label>
+								<label><input type="checkbox" name="emails[<?php echo esc_attr( $key ); ?>][enabled]" value="1" <?php checked( $t['enabled'] ); ?>> <?php esc_html_e( 'Send this email', 'uaip-member-register' ); ?></label>
 							</p>
 						<?php else : ?>
 							<input type="hidden" name="emails[certificate][enabled]" value="1">
 						<?php endif; ?>
 						<p>
-							<label for="uaip-sm-<?php echo esc_attr( $key ); ?>-subject"><?php esc_html_e( 'Subject', 'uaip-simple-membership' ); ?></label>
+							<label for="uaip-sm-<?php echo esc_attr( $key ); ?>-subject"><?php esc_html_e( 'Subject', 'uaip-member-register' ); ?></label>
 							<input type="text" class="large-text" id="uaip-sm-<?php echo esc_attr( $key ); ?>-subject" name="emails[<?php echo esc_attr( $key ); ?>][subject]" value="<?php echo esc_attr( $t['subject'] ); ?>">
 						</p>
 						<p>
-							<label for="uaip-sm-<?php echo esc_attr( $key ); ?>-body"><?php esc_html_e( 'Text', 'uaip-simple-membership' ); ?></label>
+							<label for="uaip-sm-<?php echo esc_attr( $key ); ?>-body"><?php esc_html_e( 'Text', 'uaip-member-register' ); ?></label>
 							<textarea class="large-text code" rows="8" id="uaip-sm-<?php echo esc_attr( $key ); ?>-body" name="emails[<?php echo esc_attr( $key ); ?>][body]"><?php echo esc_textarea( $t['body'] ); ?></textarea>
 						</p>
 						<p class="uaip-sm-buttons">
-							<button type="submit" class="button" name="test" value="<?php echo esc_attr( $key ); ?>"><?php esc_html_e( 'Save and send me a test', 'uaip-simple-membership' ); ?></button>
+							<button type="submit" class="button" name="test" value="<?php echo esc_attr( $key ); ?>"><?php esc_html_e( 'Save and send me a test', 'uaip-member-register' ); ?></button>
 						</p>
 					</div>
 				<?php endforeach; ?>
 
 				<div class="uaip-sm-card">
-					<h2><?php esc_html_e( 'Merge tags', 'uaip-simple-membership' ); ?></h2>
-					<p class="description"><?php esc_html_e( 'Put these in a subject or text; each is replaced with the member’s own value. Sensitive fields such as IC numbers are never offered. Leave a subject or text empty to go back to the default.', 'uaip-simple-membership' ); ?></p>
+					<h2><?php esc_html_e( 'Merge tags', 'uaip-member-register' ); ?></h2>
+					<p class="description"><?php esc_html_e( 'Put these in a subject or text; each is replaced with the member’s own value. Sensitive fields such as IC numbers are never offered. Leave a subject or text empty to go back to the default.', 'uaip-member-register' ); ?></p>
 					<dl class="uaip-sm-tags">
 						<?php foreach ( Uaip_Sm_Emails::tag_help() as $tag => $label ) : ?>
 							<dt><code><?php echo esc_html( $tag ); ?></code></dt>
@@ -184,7 +184,7 @@ final class Uaip_Sm_Emails_Page {
 						<?php endforeach; ?>
 					</dl>
 				</div>
-				<?php submit_button( __( 'Save emails', 'uaip-simple-membership' ) ); ?>
+				<?php submit_button( __( 'Save emails', 'uaip-member-register' ) ); ?>
 			</form>
 		</div>
 		<?php

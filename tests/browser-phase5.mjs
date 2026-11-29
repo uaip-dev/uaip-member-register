@@ -86,8 +86,8 @@ $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '%uaip_sm_lf_
 $page = (int) Uaip_Sm_Settings::get( 'portal_page' );
 if ( ! $page || 'publish' !== get_post_status( $page ) ) {
   // Reuse a page that already holds the portal block (e.g. after a test left the setting empty).
-  $found = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 's' => 'wp:uaip-simple-membership/portal', 'search_columns' => array( 'post_content' ), 'fields' => 'ids' ) );
-  $page = $found ? (int) $found[0] : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Member Portal', 'post_content' => '<!-- wp:uaip-simple-membership/portal /-->' ) );
+  $found = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'ASC', 's' => 'wp:uaip-member-register/portal', 'search_columns' => array( 'post_content' ), 'fields' => 'ids' ) );
+  $page = $found ? (int) $found[0] : wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Member Portal', 'post_content' => '<!-- wp:uaip-member-register/portal /-->' ) );
 }
 $s = array_merge( (array) get_option( 'uaip_sm_settings', array() ), array( 'portal_page' => $page, 'portal_certificates' => true, 'cert_hide_expired' => false ) );
 update_option( 'uaip_sm_settings', $s );

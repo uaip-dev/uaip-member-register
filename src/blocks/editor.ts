@@ -13,14 +13,14 @@ const { useBlockProps } = wp.blockEditor;
 
 const blocks: [string, () => string, () => string][] = [
   [
-    "uaip-simple-membership/portal",
-    () => wp.i18n.__("Member Portal", "uaip-simple-membership"),
-    () => wp.i18n.__("Logged-in members see their membership here; visitors see the login form.", "uaip-simple-membership"),
+    "uaip-member-register/portal",
+    () => wp.i18n.__("Member Portal", "uaip-member-register"),
+    () => wp.i18n.__("Logged-in members see their membership here; visitors see the login form.", "uaip-member-register"),
   ],
   [
-    "uaip-simple-membership/login",
-    () => wp.i18n.__("Member Login", "uaip-simple-membership"),
-    () => wp.i18n.__("A login form for members.", "uaip-simple-membership"),
+    "uaip-member-register/login",
+    () => wp.i18n.__("Member Login", "uaip-member-register"),
+    () => wp.i18n.__("A login form for members.", "uaip-member-register"),
   ],
 ];
 

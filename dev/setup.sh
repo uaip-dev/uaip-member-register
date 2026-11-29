@@ -29,5 +29,5 @@ else
 fi
 wp rewrite structure '/%postname%/' --hard >/dev/null
 wp plugin is-installed plugin-check || wp plugin install plugin-check
-wp plugin activate uaip-simple-membership plugin-check
+wp plugin activate uaip-member-register plugin-check
 echo "Site ready: http://localhost:8098/wp-admin/admin.php?page=uaip-sm-members  (user: admin, password in dev/.data/admin-password.txt)"
