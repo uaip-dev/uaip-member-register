@@ -166,6 +166,14 @@ for ( $i = 0; $i < 3 * Uaip_Sm_Login::IP_FACTOR; $i++ ) {
 t_check( 'one IP guessing many names is locked', 'uaip_sm_locked', t_login( 'TST-P-1', '850505081234' ) );
 $_SERVER['REMOTE_ADDR'] = '203.0.113.10';
 t_check( 'other IPs are not', $uid, t_login( 'TST-P-1', '850505081234' ) );
+t_clear_locks();
+$_SERVER['REMOTE_ADDR'] = '203.0.113.20';
+for ( $i = 0; $i < 3; $i++ ) {
+	t_login( 'TST-P-1', 'attacker-' . $i );
+}
+t_check( 'the account is locked for the guessing IP', 'uaip_sm_locked', t_login( 'TST-P-1', '850505081234' ) );
+$_SERVER['REMOTE_ADDR'] = '203.0.113.21';
+t_check( 'but the member can still log in from elsewhere', $uid, t_login( 'TST-P-1', '850505081234' ) );
 unset( $_SERVER['REMOTE_ADDR'] );
 t_clear_locks();
 

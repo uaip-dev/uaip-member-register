@@ -394,7 +394,7 @@ final class Uaip_Sm_Files {
 			trailingslashit( $uploads['baseurl'] ) . Uaip_Sm_Storage::DIR . '/files/probe.txt',
 			array(
 				'timeout'   => 5,
-				'sslverify' => false,
+				'sslverify' => apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own loopback filter.
 			)
 		);
 		wp_delete_file( $dir . 'probe.txt' );

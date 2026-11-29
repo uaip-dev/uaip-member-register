@@ -438,14 +438,13 @@ final class Uaip_Sm_Import_Page {
 					'token' => $token,
 				)
 			),
-			'cancelUrl'  => wp_nonce_url(
-				self::url(
-					array(
-						'uaip_sm_action' => 'cancel',
-						'token'          => $token,
-					)
-				),
-				self::NONCE
+			// Raw URL (no &amp;): the script uses it as a link address.
+			'cancelUrl'  => self::url(
+				array(
+					'uaip_sm_action' => 'cancel',
+					'token'          => $token,
+					'_wpnonce'       => wp_create_nonce( self::NONCE ),
+				)
 			),
 			'i18n'       => array(
 				'checking'     => __( 'Checking rows…', 'uaip-member-register' ),

@@ -18,7 +18,7 @@ UAIP Member Register keeps your association's membership records in WordPress an
 
 * Set up the fields you keep for each member: membership ID, name, email, identity number, phone, certification numbers, invoice number, outstanding fees, CEU points, or anything else. Twelve field types, including dates, amounts of money, choice lists and identity numbers (with a Malaysian MyKad format check).
 * Start from a template for your kind of organisation: professional body, association / NGO, club / society, alumni association, or trade / business association. Each sets up the usual fields and membership types; change them as you like.
-* Try it first with sample members: made-up Malaysian members, companies and certificates in every status, that one click removes again. No email is ever sent to them.
+* Try it first with sample members: invented Malaysian names, companies, identity numbers and certificates in every status (any likeness to real people is coincidental), that one click removes again. No email is ever sent to them.
 * Membership types (e.g. Individual, Student, Corporate) with their own validity (1, 2, 3 or 5 years, or until 31 December) and an optional membership ID pattern that suggests the next number.
 * A searchable member list with filters (active, expiring in 30 days, expired, pending, suspended, by type, fees outstanding), columns you choose, and bulk actions: change status, renew, email a set-password link, add CEU points, export, delete.
 * Every change is written to the member's activity log: who changed what, and when.
@@ -28,7 +28,7 @@ UAIP Member Register keeps your association's membership records in WordPress an
 * Every member is a WordPress user with a Member role, kept out of the WordPress dashboard. A Membership Manager role lets secretariat staff run the register without being WordPress administrators.
 * Members log in with their membership ID or email address, on your site or through the normal WordPress login page.
 * The first password can be the member's IC (identity) number, which they must change at their first login, or a set-password link sent by email.
-* Failed logins are limited per account and per IP address, and the error message never reveals whether an account exists.
+* Failed member logins are limited per account and per IP address, and the error message never reveals whether a membership ID exists. Only member logins are affected: administrators, editors and other accounts log in exactly as WordPress (and your security plugin) decides.
 
 = The member portal =
 
@@ -65,7 +65,7 @@ Import your member list from a CSV file (comma, semicolon or tab separated; Exce
 * Sensitive fields (such as IC numbers) are masked everywhere except the member's edit screen, never put in emails, left out of exports unless you choose them, and every export is logged.
 * Optional encryption of sensitive fields in the database, with a key you keep in wp-config.php.
 * Works with the WordPress personal data export and erase tools, and suggests text for your privacy policy.
-* No external services: the plugin makes no requests to other servers, loads nothing from other sites and adds no tracking.
+* No external services: the plugin makes no requests to other servers, loads nothing from other sites and adds no tracking. The only request it makes is the Site Health check, which asks your own site whether the private certificate folder can be opened from the web.
 
 = Languages =
 
@@ -77,10 +77,10 @@ The plugin's full source, including the unminified JavaScript and CSS and the bu
 
 == Installation ==
 
-1. Install and activate the plugin from Plugins → Add New.
+1. Install and activate the plugin from Plugins → Add New Plugin.
 2. Go to Membership → Members and choose the kind of organisation closest to yours under "Get started". Click "Set up fields and types", or "Set up and add sample members" to try the plugin with made-up members first.
 3. Check the fields (Membership → Fields) and membership types and their validity (Membership → Membership Types), and change what you need.
-4. Go to Membership → Settings: choose how members log in and get their first password, and click "Create a Member Portal page".
+4. Go to Membership → Settings: choose how members log in and get their first password and click "Save Changes", then click "Create a Member Portal page".
 5. Add members one by one (Membership → Add Member) or import them from a CSV file (Membership → Import / Export).
 
 == Frequently Asked Questions ==
@@ -91,7 +91,7 @@ Yes. There is no premium version, licence key or locked feature.
 
 = Can members log in with their IC number as the password? =
 
-Yes, as their first password. Under Membership → Settings choose "Set the first password from a member field" and pick the IC number field. The member logs in with their membership ID and IC number (digits only) and must choose their own password straight away. Failed logins are limited, so IC numbers cannot be guessed one after another.
+Yes, as their first password. Under Membership → Settings choose "Set the first password from a member field" and pick the IC number field (if your template has none, add an "Identity number" field under Membership → Fields first). The member logs in with their membership ID and IC number (digits only) and must choose their own password straight away. Failed logins are limited, so IC numbers cannot be guessed one after another.
 
 = What does a member see if their membership has expired? =
 
@@ -119,7 +119,7 @@ Encrypted values cannot be read without it. Keep a copy of UAIP_SM_KEY from wp-c
 
 = I tried it out with test data. Can I start again? =
 
-Yes. Membership → Settings → Start over deletes all members, certificates and the activity log and puts fields, membership types, settings and email texts back to their defaults. Members' WordPress user accounts are kept as Subscribers. Only administrators see it, and you type RESET to confirm.
+Yes. Membership → Settings → Start over deletes all members, certificates and the activity log and puts fields, membership types, settings and email texts back to their defaults. Members' WordPress user accounts are kept as Subscribers; only the accounts made for sample members are deleted. Only administrators see it, and you type RESET to confirm.
 
 = I loaded the sample members. How do I get rid of them? =
 
@@ -131,21 +131,21 @@ Nothing, unless you turn on "Delete all members, fields, files and settings when
 
 = Does the plugin ever delete WordPress user accounts? =
 
-Only in these three cases, and only plain member accounts, whose roles are all member roles such as Member or Subscriber:
+Only in these cases:
 
-* You delete members on the Members screen and leave "Also delete their WordPress user accounts" ticked.
-* You remove the sample data: the accounts made for the sample members are deleted.
+* You delete members on the Members screen and leave "Also delete their WordPress user accounts" ticked. Only accounts that hold nothing but member rights are deleted; a Membership Manager can only delete the member logins the plugin created.
+* You remove the sample data, or use Start over while sample members are loaded: the accounts made for the sample members are deleted.
 * You delete the plugin with "Delete all members, fields, files and settings" turned on: again only the accounts made for sample members.
 
-The accounts of editors, administrators, Membership Managers and anyone else with more rights than a member are never deleted, and neither is your own account. Start over and deleting a member with the box unticked keep the account.
+The accounts of editors, administrators, Membership Managers and anyone else with more rights than a member are never deleted, and neither is your own account. Real members keep their accounts on Start over (as Subscribers) and when you delete a member with the box unticked.
 
-= Can a Membership Manager change an administrator's account? =
+= Can a Membership Manager change other people's WordPress accounts? =
 
-No. A member record can be linked to an existing WordPress account with the same email address, but if that account has more rights than a member, only someone who may edit that user in WordPress (normally an administrator) can link it, change its email address, reset its password or delete it.
+Only the member logins this plugin created. When a new member's email address already belongs to a WordPress account (a shop customer, a subscriber, staff, or a user of another site in the network), only someone WordPress lets edit that user, normally an administrator, can link it to the member. The same applies to changing that account's email address, resetting its password or deleting it.
 
 = Does the plugin send data anywhere? =
 
-No. It makes no requests to other servers. Emails are sent by your own site.
+No. It makes no requests to other servers (the Site Health check only asks your own site). Emails are sent by your own site. The activity log records which staff member or member did what, and from which IP address.
 
 == Screenshots ==
 

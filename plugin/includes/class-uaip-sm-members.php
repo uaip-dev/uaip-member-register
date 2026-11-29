@@ -436,10 +436,10 @@ final class Uaip_Sm_Members {
 		$linked  = false;
 		$user_id = ( 'company' !== $role && $email ) ? (int) email_exists( $email ) : 0;
 		if ( $user_id ) {
-			// An existing account with this email becomes the member's login, but never one with
-			// more rights than a member's unless the current user may edit it in WordPress.
+			// An existing account with this email becomes the member's login, but only when the
+			// current user may edit that account (see Uaip_Sm_Access::can_manage_account()).
 			if ( ! Uaip_Sm_Access::can_manage_account( $user_id ) ) {
-				$message = __( 'This email address belongs to a WordPress account with more rights than a member (for example an editor or administrator). Use another email address, or ask an administrator to add this member.', 'uaip-member-register' );
+				$message = __( 'This email address already belongs to a WordPress account. Only an administrator can link an existing account to a member: use another email address, or ask an administrator to add this member.', 'uaip-member-register' );
 				return new WP_Error( 'uaip_sm_invalid', $message, array( 'errors' => array( 'email' => $message ) ) );
 			}
 			$linked = true;
@@ -487,6 +487,7 @@ final class Uaip_Sm_Members {
 				$wpdb->delete( Uaip_Sm_Install::table( 'members' ), array( 'id' => $id ) );
 				return $user_id;
 			}
+			Uaip_Sm_Access::mark_created( $user_id );
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
 			$wpdb->update( Uaip_Sm_Install::table( 'members' ), array( 'user_id' => $user_id ), array( 'id' => $id ) );
 		}
@@ -505,8 +506,17 @@ final class Uaip_Sm_Members {
 		} elseif ( '' !== $secret ) {
 			Uaip_Sm_Log::add( 'password_from_field', $id );
 		} elseif ( 'link' === $password && '' !== $email && $user_id ) {
+			// Logged as sent only when the email really went out.
+			$mail_failed = false;
+			$on_fail     = static function () use ( &$mail_failed ) {
+				$mail_failed = true;
+			};
+			add_action( 'wp_mail_failed', $on_fail );
 			wp_new_user_notification( $user_id, null, 'user' );
-			Uaip_Sm_Log::add( 'password_link_sent', $id );
+			remove_action( 'wp_mail_failed', $on_fail );
+			if ( ! $mail_failed ) {
+				Uaip_Sm_Log::add( 'password_link_sent', $id );
+			}
 		}
 		if ( $user_id && ! $linked && '' !== $email ) {
 			// Login details, when the welcome email is switched on.
@@ -530,7 +540,7 @@ final class Uaip_Sm_Members {
 		$columns = array();
 		$manage  = $member['user_id'] ? Uaip_Sm_Access::can_manage_account( (int) $member['user_id'] ) : true;
 		if ( ! $manage && isset( $clean['email'] ) && self::value( $member, 'email' ) !== $clean['email'] ) {
-			$message = __( 'This member logs in with a WordPress account that has more rights than a member, so only an administrator can change its email address.', 'uaip-member-register' );
+			$message = __( 'This member logs in with a WordPress account that was not created for them by this plugin, so only an administrator can change its email address.', 'uaip-member-register' );
 			return new WP_Error( 'uaip_sm_invalid', $message, array( 'errors' => array( 'email' => $message ) ) );
 		}
 		foreach ( $clean as $key => $value ) {
@@ -710,12 +720,12 @@ final class Uaip_Sm_Members {
 	}
 
 	/**
-	 * The error for password actions on an account with more rights than a member's.
+	 * The error for password actions on an account the current user may not manage.
 	 *
 	 * @return WP_Error
 	 */
 	private static function not_manageable() {
-		return new WP_Error( 'uaip_sm_not_manageable', __( 'This member logs in with a WordPress account that has more rights than a member, so only an administrator can change its password.', 'uaip-member-register' ) );
+		return new WP_Error( 'uaip_sm_not_manageable', __( 'This member logs in with a WordPress account that was not created for them by this plugin, so only an administrator can change its password.', 'uaip-member-register' ) );
 	}
 
 	/**
@@ -788,6 +798,25 @@ final class Uaip_Sm_Members {
 	}
 
 	/**
+	 * Deletes a WordPress account. Runs from wp-admin screens and admin-post handlers, where
+	 * the user functions are loaded. On multisite the account is deleted from the network
+	 * when it belongs to no other site, otherwise only removed from this one.
+	 *
+	 * @param int $user_id User.
+	 * @return bool Whether the account was deleted (or removed from this site).
+	 */
+	public static function delete_account( $user_id ) {
+		$user_id = (int) $user_id;
+		if ( is_multisite() ) {
+			if ( function_exists( 'wpmu_delete_user' ) && count( get_blogs_of_user( $user_id ) ) <= 1 && ! is_super_admin( $user_id ) ) {
+				return (bool) wpmu_delete_user( $user_id );
+			}
+			return function_exists( 'remove_user_from_blog' ) && true === remove_user_from_blog( $user_id, get_current_blog_id() );
+		}
+		return function_exists( 'wp_delete_user' ) && wp_delete_user( $user_id );
+	}
+
+	/**
 	 * Deletes a member record. The WordPress user is deleted too when asked (from the Members
 	 * screen in wp-admin), but only a member-only account that is not the current user and
 	 * that the current user may delete (see Uaip_Sm_Access::can_manage_account()); any other
@@ -816,8 +845,7 @@ final class Uaip_Sm_Members {
 		if ( ! $user ) {
 			return 'none';
 		}
-		if ( $delete_user && function_exists( 'wp_delete_user' ) && get_current_user_id() !== $user->ID && Uaip_Sm_Access::is_member_only( $user ) && Uaip_Sm_Access::can_manage_account( $user, 'delete' ) ) {
-			wp_delete_user( $user->ID );
+		if ( $delete_user && get_current_user_id() !== $user->ID && Uaip_Sm_Access::is_member_only( $user ) && Uaip_Sm_Access::can_manage_account( $user, 'delete' ) && self::delete_account( $user->ID ) ) {
 			return 'deleted';
 		}
 		foreach ( array_filter( array( (string) Uaip_Sm_Settings::get( 'member_role' ), (string) Uaip_Sm_Settings::get( 'expired_role' ) ) ) as $role ) {
@@ -873,14 +901,21 @@ final class Uaip_Sm_Members {
 		if ( ! $member || ! $user ) {
 			return;
 		}
+		// A member editing their own profile (wp-admin or the REST API) changes the register
+		// only as far as the portal would let them: the email when members may edit it and no
+		// other record uses it, never the name.
+		$self    = get_current_user_id() === (int) $user_id && ! current_user_can( Uaip_Sm_Install::CAP_MANAGE );
 		$changes = array();
 		$email   = strtolower( (string) $user->user_email );
 		if ( $email !== self::value( $member, 'email' ) ) {
-			$changes['email'] = array( self::value( $member, 'email' ), $email );
-			self::put_value( (int) $member['id'], 'email', $email );
+			$field = Uaip_Sm_Fields::get( 'email' );
+			if ( ! $self || ( $field && 'member_edit' === $field['visibility'] && ! self::is_taken( $field, $email, (int) $member['id'] ) ) ) {
+				$changes['email'] = array( self::value( $member, 'email' ), $email );
+				self::put_value( (int) $member['id'], 'email', $email );
+			}
 		}
 		$name = (string) $user->display_name;
-		if ( '' !== $name && $name !== self::value( $member, 'name' ) ) {
+		if ( ! $self && '' !== $name && $name !== self::value( $member, 'name' ) ) {
 			$changes['name'] = array( self::value( $member, 'name' ), $name );
 			self::put_value( (int) $member['id'], 'name', $name );
 		}

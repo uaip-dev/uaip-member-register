@@ -341,7 +341,7 @@ final class Uaip_Sm_Settings_Page {
 	 */
 	public function field_delete_data() {
 		$this->checkbox( 'delete_data', __( 'Delete all members, fields, files and settings when the plugin is deleted', 'uaip-member-register' ) );
-		echo '<p class="description">' . esc_html__( 'Off by default, so removing the plugin by mistake never loses your member register. WordPress user accounts of members are kept either way.', 'uaip-member-register' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Off by default, so removing the plugin by mistake never loses your member register. Real members keep their WordPress user accounts either way; only the accounts made for sample members are deleted.', 'uaip-member-register' ) . '</p>';
 	}
 
 	/**
@@ -380,7 +380,7 @@ final class Uaip_Sm_Settings_Page {
 			$files   = isset( $_GET['files'] ) ? absint( $_GET['files'] ) : 0;
 			$text    = sprintf(
 				/* translators: 1: number of member records, 2: number of certificate files. */
-				__( 'Membership was reset to a fresh install: %1$s member records and %2$s certificate files were deleted. Their WordPress accounts were kept as Subscribers.', 'uaip-member-register' ),
+				__( 'Membership was reset to a fresh install: %1$s member records and %2$s certificate files were deleted. Their WordPress accounts were kept as Subscribers (accounts made for sample members were deleted).', 'uaip-member-register' ),
 				number_format_i18n( $members ),
 				number_format_i18n( $files )
 			);
@@ -420,7 +420,7 @@ final class Uaip_Sm_Settings_Page {
 				?>
 			</li>
 			<li><?php esc_html_e( 'Puts fields, membership types, these settings and the email texts back to their defaults.', 'uaip-member-register' ); ?></li>
-			<li><?php esc_html_e( 'Keeps the WordPress user accounts of members (they become Subscribers), Membership Managers and your pages, including the portal page.', 'uaip-member-register' ); ?></li>
+			<li><?php esc_html_e( 'Keeps the WordPress user accounts of members (they become Subscribers; accounts made for sample members are deleted), Membership Managers and your pages, including the portal page.', 'uaip-member-register' ); ?></li>
 		</ul>
 		<p><strong><?php esc_html_e( 'This cannot be undone. Export your members first if you may need them again.', 'uaip-member-register' ); ?></strong></p>
 		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" aria-labelledby="uaip-sm-reset-title">

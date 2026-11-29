@@ -68,15 +68,14 @@ final class Uaip_Sm_Members_Page {
 	 * @return string
 	 */
 	public static function delete_url( $ids ) {
-		return wp_nonce_url(
-			add_query_arg(
-				array(
-					'view'   => 'delete',
-					'member' => array_map( 'intval', $ids ),
-				),
-				admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG )
+		// A raw URL (no &amp;), so it also works in a redirect; escape it when printing.
+		return add_query_arg(
+			array(
+				'view'     => 'delete',
+				'member'   => array_map( 'intval', $ids ),
+				'_wpnonce' => wp_create_nonce( self::DELETE_NONCE ),
 			),
-			self::DELETE_NONCE
+			admin_url( 'admin.php?page=' . Uaip_Sm_Admin_Menu::SLUG )
 		);
 	}
 

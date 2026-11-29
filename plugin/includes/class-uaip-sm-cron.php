@@ -47,9 +47,25 @@ final class Uaip_Sm_Cron {
 	}
 
 	/**
-	 * Removes the schedule (deactivation, uninstall).
+	 * Removes the schedule (deactivation, uninstall); on every site after a network
+	 * deactivation.
+	 *
+	 * @param bool $network_wide Deactivated for the whole network.
 	 */
-	public static function unschedule() {
+	public static function unschedule( $network_wide = false ) {
+		if ( is_multisite() && $network_wide ) {
+			foreach ( get_sites(
+				array(
+					'fields' => 'ids',
+					'number' => 0,
+				)
+			) as $site_id ) {
+				switch_to_blog( (int) $site_id );
+				wp_clear_scheduled_hook( self::HOOK );
+				restore_current_blog();
+			}
+			return;
+		}
 		wp_clear_scheduled_hook( self::HOOK );
 	}
 

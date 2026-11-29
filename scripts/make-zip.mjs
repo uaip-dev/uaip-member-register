@@ -23,6 +23,13 @@ const files = [];
 })(src);
 files.sort((a, b) => a.name.localeCompare(b.name));
 
+// Text files must use LF line endings (an editor on Windows can leave CRLF behind).
+const crlf = files.filter((f) => /\.(php|txt|json|js|css|pot|html)$/.test(f.name) && readFileSync(f.path).includes("\r\n"));
+if (crlf.length) {
+  console.error("CRLF line endings in:\n  " + crlf.map((f) => f.name).join("\n  "));
+  process.exit(1);
+}
+
 function dosTime(d) {
   const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
   const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();

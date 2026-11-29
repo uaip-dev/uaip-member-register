@@ -2,8 +2,9 @@
 /**
  * Uninstall. Administrators always lose the plugin's capabilities. The member register
  * (tables, files, settings and the plugin's roles) is removed only when the site owner
- * turned on "Delete all members… when the plugin is deleted". Members' WordPress user
- * accounts are never deleted here.
+ * turned on "Delete all members… when the plugin is deleted"; then only the accounts that
+ * were made for sample members are deleted, real members keep their WordPress accounts.
+ * Leftover lockout counters, unfinished imports and plugin user meta go too.
  *
  * @package UaipMemberRegister
  */
@@ -44,7 +45,12 @@ function uaip_sm_uninstall_site() {
 			$staff = $staff || user_can( (int) $user_id, $cap );
 		}
 		if ( ! $staff && ! is_super_admin( (int) $user_id ) ) {
-			wp_delete_user( (int) $user_id );
+			// On multisite the account leaves the network when it belongs to no other site.
+			if ( is_multisite() && function_exists( 'wpmu_delete_user' ) && count( get_blogs_of_user( (int) $user_id ) ) <= 1 ) {
+				wpmu_delete_user( (int) $user_id );
+			} else {
+				wp_delete_user( (int) $user_id );
+			}
 		}
 	}
 
@@ -89,7 +95,16 @@ function uaip_sm_uninstall_site() {
 	delete_option( 'uaip_sm_cron_last' );
 	delete_option( 'uaip_sm_samples' );
 	delete_transient( 'uaip_sm_direct_access' );
+	foreach ( array( 'uaip_sm_import_', 'uaip_sm_certzip_', 'uaip_sm_lf_', 'uaip_sm_viewed_', 'uaip_sm_start_error_' ) as $uaip_sm_prefix ) {
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- finding our own transients by prefix, once.
+		$uaip_sm_names = (array) $wpdb->get_col( $wpdb->prepare( 'SELECT option_name FROM %i WHERE option_name LIKE %s', $wpdb->options, $wpdb->esc_like( '_transient_' . $uaip_sm_prefix ) . '%' ) );
+		foreach ( $uaip_sm_names as $uaip_sm_name ) {
+			delete_transient( substr( (string) $uaip_sm_name, strlen( '_transient_' ) ) );
+		}
+	}
 	delete_metadata( 'user', 0, 'uaip_sm_members_per_page', '', true );
+	delete_metadata( 'user', 0, 'uaip_sm_sample', '', true );
+	delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . 'uaip_sm_created', '', true );
 }
 
 if ( is_multisite() ) {

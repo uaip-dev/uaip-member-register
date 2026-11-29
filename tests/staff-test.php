@@ -293,6 +293,10 @@ t_check( 'other staff do not see the fees', false, strpos( $html2, 'RM 500.00' )
 t_check( 'other staff header', true, false !== strpos( $html2, 'Staff of Syarikat Contoh Sdn Bhd' ) );
 t_check( 'primary sees the invoice in details', true, false !== strpos( t_portal( $u1, 'details' ), 'INV-2026-001' ) );
 t_check( 'other staff do not', false, strpos( t_portal( $u2, 'details' ), 'INV-2026-001' ) );
+$t1 = Uaip_Sm_Emails::tags( Uaip_Sm_Members::get( $s1 ) );
+$t2 = Uaip_Sm_Emails::tags( Uaip_Sm_Members::get( $s2 ) );
+t_check( 'emails: the primary contact gets the invoice tag', true, false !== strpos( $t1['{invoice_no}'], 'INV-2026-001' ) );
+t_check( 'emails: other staff get it empty', '', $t2['{invoice_no}'] );
 t_check( 'staff edit their own phone, not company fields', array( true, false ), array( false !== strpos( t_portal( $u2, 'details' ), 'name="uaip_sm[phone]"' ), false !== strpos( t_portal( $u1, 'details' ), 'name="uaip_sm[invoice_no]"' ) ) );
 
 t_check( 'make the second staff primary', true, Uaip_Sm_Members::set_primary( $s2 ) );

@@ -590,10 +590,9 @@ final class Uaip_Sm_Samples {
 			}
 			Uaip_Sm_Members::delete( $id, false );
 			$user_id = (int) $member['user_id'];
-			// Only the plain member accounts this plugin made for samples; runs from an admin-post
-			// handler, where wp_delete_user() is loaded.
-			if ( $user_id && function_exists( 'wp_delete_user' ) && get_user_meta( $user_id, self::USER_META, true ) && get_current_user_id() !== $user_id && Uaip_Sm_Access::can_manage_account( $user_id, 'delete' ) && ! Uaip_Sm_Access::is_privileged( get_userdata( $user_id ) ) ) {
-				wp_delete_user( $user_id );
+			// Only the plain member accounts this plugin made for samples.
+			if ( $user_id && get_user_meta( $user_id, self::USER_META, true ) && get_current_user_id() !== $user_id && Uaip_Sm_Access::can_manage_account( $user_id, 'delete' ) && ! Uaip_Sm_Access::is_privileged( get_userdata( $user_id ) ) ) {
+				Uaip_Sm_Members::delete_account( $user_id );
 			}
 		}
 		if ( array() !== $ids ) {

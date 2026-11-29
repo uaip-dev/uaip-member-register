@@ -107,13 +107,28 @@ final class Uaip_Sm_Access {
 	}
 
 	/**
+	 * User option (per site) set on the accounts this plugin creates for members.
+	 */
+	const CREATED_OPTION = 'uaip_sm_created';
+
+	/**
+	 * Marks an account as made by this plugin on this site.
+	 *
+	 * @param int $user_id User.
+	 */
+	public static function mark_created( $user_id ) {
+		update_user_option( (int) $user_id, self::CREATED_OPTION, 1 );
+	}
+
+	/**
 	 * Whether the current user may let the plugin change this WordPress account: link it to a
 	 * member record, set its password, change its email or delete it.
 	 *
-	 * Plain accounts (only roles that may be given to members, no staff capability) may be
-	 * managed by anyone who manages members. Any other account only by someone WordPress
-	 * itself allows to edit (or delete) that user, so a Membership Manager can never take
-	 * over an editor's or administrator's account through a member record.
+	 * Anyone WordPress itself allows to edit (or delete) the user may. Membership Managers
+	 * otherwise only reach the member logins this plugin created on this site, while they
+	 * hold nothing but member rights and (on multisite) belong to no other site. Every other
+	 * existing account (a shop customer, a subscriber, staff, a user of another site in the
+	 * network) needs an administrator.
 	 *
 	 * @param WP_User|int|null $user   Account.
 	 * @param string           $action 'edit' or 'delete'.
@@ -127,7 +142,10 @@ final class Uaip_Sm_Access {
 		if ( current_user_can( 'delete' === $action ? 'delete_user' : 'edit_user', $user->ID ) ) {
 			return true;
 		}
-		if ( self::is_privileged( $user ) ) {
+		if ( ! get_user_option( self::CREATED_OPTION, $user->ID ) || self::is_privileged( $user ) ) {
+			return false;
+		}
+		if ( is_multisite() && count( get_blogs_of_user( $user->ID ) ) > 1 ) {
 			return false;
 		}
 		$plain = array_keys( Uaip_Sm_Settings::member_roles() );

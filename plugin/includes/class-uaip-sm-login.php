@@ -1,12 +1,22 @@
 <?php
 /**
  * Logging in: members may use their membership ID (or email, per settings), failed logins
- * are counted per account and per IP address and lock further attempts for a while, error
- * messages never tell whether an account exists, and the "must change password" flag is
- * cleared whenever the password really changes.
+ * are counted per account from each IP address and per IP address, and lock further
+ * attempts for a while; error messages never tell whether an account exists, and the
+ * "must change password" flag is cleared whenever the password really changes.
  *
- * These rules apply to every login path that goes through wp_authenticate(): the plugin's
- * own form, wp-login.php, XML-RPC and application passwords.
+ * Only member logins are affected: accounts linked to a member record that hold nothing but
+ * member rights, and names that match no account at all. Administrators, editors, shop
+ * customers and every other account log in exactly as WordPress (and any security plugin)
+ * decides.
+ *
+ * Failures are counted per account *and* IP address, so nobody can keep someone else's
+ * account locked from their own machine; the separate per-IP limit stops one address from
+ * guessing across many member accounts.
+ *
+ * These rules apply to every login path that goes through the authenticate filter: the
+ * plugin's own form, wp-login.php and XML-RPC (application passwords are checked by core
+ * outside it).
  *
  * @package UaipMemberRegister
  */
@@ -80,6 +90,10 @@ final class Uaip_Sm_Login {
 		if ( '' === trim( $username ) && ! $user instanceof WP_User ) {
 			return $user;
 		}
+		$scope = $user instanceof WP_User ? self::scope_of_user( $user ) : self::scope( $username );
+		if ( 'other' === $scope ) {
+			return $user; // Not a member login: WordPress decides.
+		}
 		$wait = self::locked_minutes( $username );
 		if ( $wait > 0 ) {
 			return new WP_Error(
@@ -94,7 +108,7 @@ final class Uaip_Sm_Login {
 
 		if ( $user instanceof WP_User ) {
 			$mode = (string) Uaip_Sm_Settings::get( 'login_identifier' );
-			if ( 'both' !== $mode && Uaip_Sm_Access::is_member_only( $user ) && Uaip_Sm_Members::find_by_user( $user->ID ) ) {
+			if ( 'both' !== $mode ) {
 				$typed_email = false !== strpos( $username, '@' );
 				if ( ( 'member_no' === $mode && $typed_email ) || ( 'email' === $mode && ! $typed_email ) ) {
 					return self::generic_error();
@@ -153,9 +167,15 @@ final class Uaip_Sm_Login {
 		if ( $error instanceof WP_Error && array_intersect( $error->get_error_codes(), array( 'empty_username', 'empty_password' ) ) ) {
 			return;
 		}
+		$scope = self::scope( (string) $username );
+		if ( 'other' === $scope ) {
+			return;
+		}
 		$attempts = (int) Uaip_Sm_Settings::get( 'lockout_attempts' );
-		self::bump( self::account_key( (string) $username ), $attempts );
-		$ip = self::ip();
+		$ip       = self::ip();
+		if ( 'member' === $scope ) {
+			self::bump( self::account_key( (string) $username ), $attempts, $ip );
+		}
 		if ( '' !== $ip ) {
 			self::bump( 'ip:' . $ip, $attempts * self::IP_FACTOR );
 		}
@@ -194,23 +214,28 @@ final class Uaip_Sm_Login {
 	 * @return int
 	 */
 	public static function locked_minutes( $username ) {
-		$keys = array( self::account_key( $username ) );
+		$scope = self::scope( $username );
+		if ( 'other' === $scope ) {
+			return 0;
+		}
 		$ip   = self::ip();
+		$keys = 'member' === $scope ? array( array( self::account_key( $username ), $ip ) ) : array();
 		if ( '' !== $ip ) {
-			$keys[] = 'ip:' . $ip;
+			$keys[] = array( 'ip:' . $ip, '' );
 		}
 		$until = 0;
 		foreach ( $keys as $key ) {
-			$data = get_transient( self::transient( $key ) );
-			if ( is_array( $data ) && ! empty( $data['until'] ) ) {
-				$until = max( $until, (int) $data['until'] );
+			$data = get_transient( self::transient( $key[0] ) );
+			if ( is_array( $data ) && isset( $data[ $key[1] ] ) && is_array( $data[ $key[1] ] ) && ! empty( $data[ $key[1] ]['until'] ) ) {
+				$until = max( $until, (int) $data[ $key[1] ]['until'] );
 			}
 		}
 		return $until > time() ? (int) ceil( ( $until - time() ) / 60 ) : 0;
 	}
 
 	/**
-	 * Removes the lockout and count of an account (used by admins and tests).
+	 * Removes the lockout and counts of an account from every IP address (used by admins and
+	 * tests).
 	 *
 	 * @param int $user_id User.
 	 */
@@ -226,37 +251,80 @@ final class Uaip_Sm_Login {
 	 * @return string
 	 */
 	private static function account_key( $username ) {
-		$username = trim( $username );
-		$user     = get_user_by( 'login', $username );
-		if ( ! $user && false !== strpos( $username, '@' ) ) {
-			$user = get_user_by( 'email', $username );
-		}
-		if ( ! $user && '' !== $username ) {
-			$member = Uaip_Sm_Members::find_by_member_no( $username );
-			$user   = $member && $member['user_id'] ? get_userdata( (int) $member['user_id'] ) : false;
-		}
-		return $user ? 'u:' . $user->ID : 'n:' . strtolower( $username );
+		$user = self::resolve( $username );
+		return $user ? 'u:' . $user->ID : 'n:' . strtolower( trim( $username ) );
 	}
 
 	/**
-	 * Adds a failure and starts a lockout at the limit.
+	 * The account a login name, email or membership ID belongs to.
+	 *
+	 * @param string $username What was typed.
+	 * @return WP_User|false
+	 */
+	private static function resolve( $username ) {
+		$username = trim( (string) $username );
+		if ( '' === $username ) {
+			return false;
+		}
+		$user = get_user_by( 'login', $username );
+		if ( ! $user && false !== strpos( $username, '@' ) ) {
+			$user = get_user_by( 'email', $username );
+		}
+		if ( ! $user ) {
+			$member = Uaip_Sm_Members::find_by_member_no( $username );
+			$user   = $member && $member['user_id'] ? get_userdata( (int) $member['user_id'] ) : false;
+		}
+		return $user ? $user : false;
+	}
+
+	/**
+	 * Whose login this is: "member" (a member-only account with a member record), "unknown"
+	 * (no account at all) or "other" (any other account, left to WordPress).
+	 *
+	 * @param string $username What was typed.
+	 * @return string
+	 */
+	private static function scope( $username ) {
+		$user = self::resolve( $username );
+		return $user ? self::scope_of_user( $user ) : 'unknown';
+	}
+
+	/**
+	 * Scope of an existing account.
+	 *
+	 * @param WP_User $user Account.
+	 * @return string
+	 */
+	private static function scope_of_user( $user ) {
+		return ( Uaip_Sm_Access::is_member_only( $user ) && Uaip_Sm_Members::find_by_user( $user->ID ) ) ? 'member' : 'other';
+	}
+
+	/**
+	 * Adds a failure and starts a lockout at the limit. One transient per key holds a counter
+	 * per IP address (account keys) or a single one under '' (IP keys).
 	 *
 	 * @param string $key   Counter key.
 	 * @param int    $limit Failures allowed.
+	 * @param string $sub   IP address for account keys.
 	 */
-	private static function bump( $key, $limit ) {
+	private static function bump( $key, $limit, $sub = '' ) {
 		$minutes = (int) Uaip_Sm_Settings::get( 'lockout_minutes' );
 		$name    = self::transient( $key );
 		$data    = get_transient( $name );
-		$data    = is_array( $data ) ? $data : array(
+		$data    = is_array( $data ) ? $data : array();
+		$entry   = isset( $data[ $sub ] ) && is_array( $data[ $sub ] ) ? $data[ $sub ] : array(
 			'n'     => 0,
 			'until' => 0,
 		);
-		++$data['n'];
-		if ( $data['n'] >= $limit ) {
-			$data['until'] = time() + $minutes * MINUTE_IN_SECONDS;
-			$data['n']     = 0;
+		++$entry['n'];
+		if ( $entry['n'] >= $limit ) {
+			$entry['until'] = time() + $minutes * MINUTE_IN_SECONDS;
+			$entry['n']     = 0;
 		}
+		unset( $data[ $sub ] );
+		$data[ $sub ] = $entry;
+		// Keep the most recent addresses only.
+		$data = array_slice( $data, -50, null, true );
 		set_transient( $name, $data, $minutes * MINUTE_IN_SECONDS );
 	}
 

@@ -111,6 +111,18 @@ const imported = JSON.parse(
 check("imported values", JSON.stringify(imported) === JSON.stringify(["870707-07-7070", "2027-12-31", 1, false]), JSON.stringify(imported));
 await page.screenshot({ path: `${shots}/sm-import-done.png`, fullPage: true });
 
+// Cancel on the check step discards the uploaded file.
+const csvCount = () => Number(wp(`$d = wp_upload_dir( null, false ); echo count( (array) glob( trailingslashit( $d['basedir'] ) . 'uaip-member-register/imports/*.csv' ) );`));
+await page.goto(IMPORT);
+await page.setInputFiles("#uaip-sm-csv", csvPath);
+await Promise.all([page.waitForNavigation(), page.click('input[type=submit][value="Upload and continue"]')]);
+await Promise.all([page.waitForNavigation(), page.click('input[type=submit][value="Check the file"]')]);
+await page.waitForSelector('a:has-text("Cancel import")', { timeout: 60000 });
+const before = csvCount();
+await Promise.all([page.waitForNavigation(), page.click('a:has-text("Cancel import")')]);
+check("cancel on the check step goes back to the upload form", (await page.locator("#uaip-sm-csv").count()) === 1, page.url());
+check("cancel deletes the uploaded file", csvCount() === before - 1, `${before} -> ${csvCount()}`);
+
 // Export: default columns leave the IC number out.
 await page.goto(IMPORT);
 const [download] = await Promise.all([page.waitForEvent("download"), page.click('input[type=submit][value="Download CSV"]')]);
@@ -126,6 +138,14 @@ await page.selectOption("#bulk-action-selector-top", "export");
 const [sel] = await Promise.all([page.waitForEvent("download"), page.click("#doaction")]);
 const selected = readFileSync(await sel.path(), "utf8");
 check("selected export has only that member", selected.includes("BT-IMP-2") && !selected.includes("BT-IMP-1"));
+
+// Bulk delete leads to the confirmation screen (nothing is deleted without confirming).
+await page.goto(`${BASE}/wp-admin/admin.php?page=uaip-sm-members&s=BT-IMP`);
+await page.check('tbody#the-list tr:has-text("BT-IMP-2") input[type=checkbox]');
+await page.selectOption("#bulk-action-selector-top", "delete");
+await Promise.all([page.waitForNavigation(), page.click("#doaction")]);
+check("bulk delete asks for confirmation", page.url().includes("view=delete") && (await page.locator('input[name="uaip_sm_confirm_delete"]').count()) === 1, page.url());
+check("the confirmation lists the member", (await page.locator(".wrap").textContent())?.includes("BT-IMP-2"));
 await page.goto(IMPORT);
 const [tpl] = await Promise.all([page.waitForEvent("download"), page.click('a:has-text("Download an empty template")')]);
 const template = readFileSync(await tpl.path(), "utf8").trim().split("\n");

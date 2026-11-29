@@ -205,7 +205,7 @@ final class Uaip_Sm_Privacy {
 		}
 		$text  = '<p>' . esc_html__( 'Suggested text:', 'uaip-member-register' ) . ' ';
 		$text .= esc_html__( 'We keep a register of our members with the details listed in our membership form, such as your name, membership number, contact details, identity number, membership status and validity, fees and certificates. We use them to run the membership: to confirm your status, issue certificates and remind you to renew.', 'uaip-member-register' ) . '</p>';
-		$text .= '<p>' . esc_html__( 'You can log in to the member portal to see your details and download your certificates. Membership staff can see and change the register; every change and every export is recorded. Identity numbers are shown masked except to membership staff.', 'uaip-member-register' ) . '</p>';
+		$text .= '<p>' . esc_html__( 'You can log in to the member portal to see your details and download your certificates. Membership staff can see and change the register; every change, export and certificate download is recorded in an activity log together with the IP address it came from. Identity numbers are shown masked except to membership staff.', 'uaip-member-register' ) . '</p>';
 		$text .= '<p>' . esc_html__( 'We send emails about your membership (login details, renewal reminders, certificates). The plugin that runs the register does not send your data to any other service.', 'uaip-member-register' ) . '</p>';
 		wp_add_privacy_policy_content( __( 'UAIP Member Register', 'uaip-member-register' ), wp_kses_post( $text ) );
 	}

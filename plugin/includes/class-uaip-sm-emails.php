@@ -206,6 +206,12 @@ final class Uaip_Sm_Emails {
 			if ( ! empty( $field['sensitive'] ) || isset( $tags[ $tag ] ) ) {
 				continue;
 			}
+			// Same rules as the portal: fields hidden from members stay empty, and a staff login
+			// only gets the company's primary-contact fields (fees, invoice) if it is the contact.
+			if ( 'admin' === $field['visibility'] || ( $company && 'company_primary' === $field['scope'] && empty( $member['is_primary'] ) ) ) {
+				$tags[ $tag ] = '';
+				continue;
+			}
 			$source       = ( $company && 'person' !== $field['scope'] ) ? $company : $member;
 			$tags[ $tag ] = Uaip_Sm_Fields::display( $field, Uaip_Sm_Members::value( $source, $field['key'] ) );
 		}
