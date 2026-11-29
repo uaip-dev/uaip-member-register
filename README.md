@@ -66,6 +66,7 @@ docker compose run --rm -T cli wp eval-file /uaip-tests/email-test.php     # ema
 docker compose run --rm -T cli wp eval-file /uaip-tests/privacy-test.php   # encryption, privacy tools
 docker compose run --rm -T cli wp eval-file /uaip-tests/reset-test.php     # Settings → Start over
 docker compose run --rm -T cli wp eval-file /uaip-tests/templates-test.php # templates and sample members
+docker compose run --rm -T cli wp eval-file /uaip-tests/accounts-test.php  # staff accounts protected, private folder
 ```
 
 `tests/install-test.php` drops and re-creates the plugin's tables, and `reset-test.php`,
@@ -88,13 +89,16 @@ The plugin folder is a bind mount of `plugin/`. Never run `wp plugin uninstall` 
 
 ## Translations
 
-`plugin/languages/` holds the template (`.pot`) and the Bahasa Melayu translation
-(`ms_MY.po`, compiled `.mo`, and a `.json` for the block editor script). After changing
+`plugin/languages/` holds only the template (`.pot`). Translations are not shipped in the
+plugin: wordpress.org delivers them from translate.wordpress.org. The Bahasa Melayu
+translation is kept in `languages/` at the top of this repo (`ms_MY.po`, compiled `.mo`, and
+a `.json` for the block editor script) for importing there; the dev site mounts that folder
+as `wp-content/languages/plugins`, so it is used there like a language pack. After changing
 strings:
 
 ```sh
 cd dev
-docker compose run --rm -T cli sh -c 'cd /var/www/html/wp-content/plugins/uaip-member-register &&   wp i18n make-pot . languages/uaip-member-register.pot --slug=uaip-member-register &&   wp i18n update-po languages/uaip-member-register.pot languages/ &&   wp i18n make-mo languages/ && wp i18n make-json languages/ --no-purge'
+docker compose run --rm -T cli sh -c 'cd /var/www/html/wp-content/plugins/uaip-member-register && L=/var/www/html/wp-content/languages/plugins && wp i18n make-pot . languages/uaip-member-register.pot --slug=uaip-member-register && wp i18n update-po languages/uaip-member-register.pot $L/ && wp i18n make-mo $L/ && wp i18n make-json $L/ --no-purge'
 ```
 
 then translate the new entries in `languages/uaip-member-register-ms_MY.po` and run the

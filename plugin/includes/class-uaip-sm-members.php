@@ -435,26 +435,14 @@ final class Uaip_Sm_Members {
 
 		$linked  = false;
 		$user_id = ( 'company' !== $role && $email ) ? (int) email_exists( $email ) : 0;
-		if ( 'company' === $role ) {
-			$user_id = null;
-		} elseif ( $user_id ) {
-			$linked = true;
-		} else {
-			self::$syncing = true;
-			$user_id       = wp_insert_user(
-				array(
-					'user_login'   => self::unique_login( $clean['member_no'] ),
-					'user_pass'    => '' !== $secret ? $secret : wp_generate_password( 24, true, true ),
-					'user_email'   => $email,
-					'display_name' => $name,
-					'nickname'     => $name,
-					'role'         => (string) Uaip_Sm_Settings::get( 'member_role' ),
-				)
-			);
-			self::$syncing = false;
-			if ( is_wp_error( $user_id ) ) {
-				return $user_id;
+		if ( $user_id ) {
+			// An existing account with this email becomes the member's login, but never one with
+			// more rights than a member's unless the current user may edit it in WordPress.
+			if ( ! Uaip_Sm_Access::can_manage_account( $user_id ) ) {
+				$message = __( 'This email address belongs to a WordPress account with more rights than a member (for example an editor or administrator). Use another email address, or ask an administrator to add this member.', 'uaip-member-register' );
+				return new WP_Error( 'uaip_sm_invalid', $message, array( 'errors' => array( 'email' => $message ) ) );
 			}
+			$linked = true;
 		}
 
 		$now = current_time( 'mysql', true );
@@ -462,7 +450,7 @@ final class Uaip_Sm_Members {
 		$ok = $wpdb->insert(
 			Uaip_Sm_Install::table( 'members' ),
 			array(
-				'user_id'              => $user_id,
+				'user_id'              => $linked ? $user_id : null,
 				'member_no'            => $clean['member_no'],
 				'parent_id'            => $company ? (int) $company['id'] : null,
 				'is_primary'           => ( $company && array() === self::staff_of( (int) $company['id'] ) ) ? 1 : 0,
@@ -476,13 +464,32 @@ final class Uaip_Sm_Members {
 			)
 		);
 		if ( ! $ok ) {
-			if ( ! $linked && $user_id ) {
-				require_once ABSPATH . 'wp-admin/includes/user.php';
-				wp_delete_user( $user_id );
-			}
 			return new WP_Error( 'uaip_sm_db', __( 'The member could not be saved. Please try again.', 'uaip-member-register' ) );
 		}
 		$id = (int) $wpdb->insert_id;
+
+		// The login is created after the record, so a failure leaves nothing behind but our own row.
+		if ( 'company' !== $role && ! $linked ) {
+			self::$syncing = true;
+			$user_id       = wp_insert_user(
+				array(
+					'user_login'   => self::unique_login( $clean['member_no'] ),
+					'user_pass'    => '' !== $secret ? $secret : wp_generate_password( 24, true, true ),
+					'user_email'   => $email,
+					'display_name' => $name,
+					'nickname'     => $name,
+					'role'         => (string) Uaip_Sm_Settings::get( 'member_role' ),
+				)
+			);
+			self::$syncing = false;
+			if ( is_wp_error( $user_id ) ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+				$wpdb->delete( Uaip_Sm_Install::table( 'members' ), array( 'id' => $id ) );
+				return $user_id;
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
+			$wpdb->update( Uaip_Sm_Install::table( 'members' ), array( 'user_id' => $user_id ), array( 'id' => $id ) );
+		}
 
 		foreach ( $clean as $key => $value ) {
 			if ( ! Uaip_Sm_Fields::is_column( $key ) ) {
@@ -521,6 +528,11 @@ final class Uaip_Sm_Members {
 		$id      = (int) $member['id'];
 		$changes = array();
 		$columns = array();
+		$manage  = $member['user_id'] ? Uaip_Sm_Access::can_manage_account( (int) $member['user_id'] ) : true;
+		if ( ! $manage && isset( $clean['email'] ) && self::value( $member, 'email' ) !== $clean['email'] ) {
+			$message = __( 'This member logs in with a WordPress account that has more rights than a member, so only an administrator can change its email address.', 'uaip-member-register' );
+			return new WP_Error( 'uaip_sm_invalid', $message, array( 'errors' => array( 'email' => $message ) ) );
+		}
 		foreach ( $clean as $key => $value ) {
 			$old = self::value( $member, $key );
 			if ( $old === $value ) {
@@ -542,7 +554,7 @@ final class Uaip_Sm_Members {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own table.
 		$wpdb->update( Uaip_Sm_Install::table( 'members' ), $columns, array( 'id' => $id ) );
 
-		if ( $member['user_id'] && ( isset( $changes['email'] ) || isset( $changes['name'] ) ) ) {
+		if ( $member['user_id'] && $manage && ( isset( $changes['email'] ) || isset( $changes['name'] ) ) ) {
 			$user = array( 'ID' => (int) $member['user_id'] );
 			if ( isset( $changes['email'] ) ) {
 				$user['user_email'] = $clean['email'];
@@ -680,6 +692,9 @@ final class Uaip_Sm_Members {
 		if ( ! $member || ! $member['user_id'] || ! get_userdata( (int) $member['user_id'] ) ) {
 			return new WP_Error( 'uaip_sm_no_account', __( 'This member has no WordPress account.', 'uaip-member-register' ) );
 		}
+		if ( ! Uaip_Sm_Access::can_manage_account( (int) $member['user_id'] ) ) {
+			return self::not_manageable();
+		}
 		$secret = self::initial_password( $member );
 		if ( '' === $secret ) {
 			return new WP_Error( 'uaip_sm_no_initial', __( 'There is no first-password field set in Settings, or this member has no value in it.', 'uaip-member-register' ) );
@@ -695,6 +710,15 @@ final class Uaip_Sm_Members {
 	}
 
 	/**
+	 * The error for password actions on an account with more rights than a member's.
+	 *
+	 * @return WP_Error
+	 */
+	private static function not_manageable() {
+		return new WP_Error( 'uaip_sm_not_manageable', __( 'This member logs in with a WordPress account that has more rights than a member, so only an administrator can change its password.', 'uaip-member-register' ) );
+	}
+
+	/**
 	 * Emails the member WordPress's "set your password" link.
 	 *
 	 * @param int $id Member id.
@@ -705,6 +729,9 @@ final class Uaip_Sm_Members {
 		$user   = $member && $member['user_id'] ? get_userdata( (int) $member['user_id'] ) : false;
 		if ( ! $user ) {
 			return new WP_Error( 'uaip_sm_no_account', __( 'This member has no WordPress account.', 'uaip-member-register' ) );
+		}
+		if ( ! Uaip_Sm_Access::can_manage_account( $user ) ) {
+			return self::not_manageable();
 		}
 		if ( '' === (string) $user->user_email ) {
 			return new WP_Error( 'uaip_sm_no_email', __( 'This member has no email address.', 'uaip-member-register' ) );
@@ -761,9 +788,10 @@ final class Uaip_Sm_Members {
 	}
 
 	/**
-	 * Deletes a member record. The WordPress user is deleted too when asked, but only when it
-	 * is a member-only account that is not the current user; otherwise it keeps its account
-	 * without the member roles.
+	 * Deletes a member record. The WordPress user is deleted too when asked (from the Members
+	 * screen in wp-admin), but only a member-only account that is not the current user and
+	 * that the current user may delete (see Uaip_Sm_Access::can_manage_account()); any other
+	 * account is kept, without the member roles.
 	 *
 	 * @param int  $id          Member id.
 	 * @param bool $delete_user Also delete the WordPress user.
@@ -788,8 +816,7 @@ final class Uaip_Sm_Members {
 		if ( ! $user ) {
 			return 'none';
 		}
-		if ( $delete_user && Uaip_Sm_Access::is_member_only( $user ) && get_current_user_id() !== $user->ID ) {
-			require_once ABSPATH . 'wp-admin/includes/user.php';
+		if ( $delete_user && function_exists( 'wp_delete_user' ) && get_current_user_id() !== $user->ID && Uaip_Sm_Access::is_member_only( $user ) && Uaip_Sm_Access::can_manage_account( $user, 'delete' ) ) {
 			wp_delete_user( $user->ID );
 			return 'deleted';
 		}

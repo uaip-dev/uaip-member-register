@@ -16,6 +16,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Uaip_Sm_Access {
 
 	/**
+	 * Capabilities that make an account more than a member's: any of them and the plugin
+	 * treats the account as staff.
+	 */
+	const PRIVILEGED_CAPS = array(
+		'edit_posts',
+		'upload_files',
+		'list_users',
+		'edit_users',
+		'create_users',
+		'delete_users',
+		'promote_users',
+		'manage_options',
+		'activate_plugins',
+		Uaip_Sm_Install::CAP_VIEW,
+		Uaip_Sm_Install::CAP_MANAGE,
+	);
+
+	/**
 	 * Registers hooks.
 	 */
 	public function register_hooks() {
@@ -67,12 +85,53 @@ final class Uaip_Sm_Access {
 		if ( array() === array_intersect( $roles, (array) $user->roles ) ) {
 			return false;
 		}
-		foreach ( array( 'edit_posts', Uaip_Sm_Install::CAP_VIEW, 'manage_options' ) as $staff_cap ) {
-			if ( user_can( $user, $staff_cap ) ) {
-				return false;
+		return ! self::is_privileged( $user );
+	}
+
+	/**
+	 * Whether an account holds any staff capability (or is a network super admin).
+	 *
+	 * @param WP_User $user User.
+	 * @return bool
+	 */
+	public static function is_privileged( $user ) {
+		if ( is_multisite() && is_super_admin( $user->ID ) ) {
+			return true;
+		}
+		foreach ( self::PRIVILEGED_CAPS as $cap ) {
+			if ( user_can( $user, $cap ) ) {
+				return true;
 			}
 		}
-		return true;
+		return false;
+	}
+
+	/**
+	 * Whether the current user may let the plugin change this WordPress account: link it to a
+	 * member record, set its password, change its email or delete it.
+	 *
+	 * Plain accounts (only roles that may be given to members, no staff capability) may be
+	 * managed by anyone who manages members. Any other account only by someone WordPress
+	 * itself allows to edit (or delete) that user, so a Membership Manager can never take
+	 * over an editor's or administrator's account through a member record.
+	 *
+	 * @param WP_User|int|null $user   Account.
+	 * @param string           $action 'edit' or 'delete'.
+	 * @return bool
+	 */
+	public static function can_manage_account( $user, $action = 'edit' ) {
+		$user = $user instanceof WP_User ? $user : get_userdata( (int) $user );
+		if ( ! $user || ! $user->exists() ) {
+			return false;
+		}
+		if ( current_user_can( 'delete' === $action ? 'delete_user' : 'edit_user', $user->ID ) ) {
+			return true;
+		}
+		if ( self::is_privileged( $user ) ) {
+			return false;
+		}
+		$plain = array_keys( Uaip_Sm_Settings::member_roles() );
+		return array() === array_diff( (array) $user->roles, $plain );
 	}
 
 	/**

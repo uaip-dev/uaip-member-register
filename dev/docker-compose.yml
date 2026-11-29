@@ -41,6 +41,7 @@ services:
     volumes:
       - wp:/var/www/html
       - ../plugin:/var/www/html/wp-content/plugins/uaip-member-register
+      - ../languages:/var/www/html/wp-content/languages/plugins
       - ../tests:/uaip-tests:ro
       - ./:/uaip-dev:ro
 
@@ -60,6 +61,7 @@ services:
     volumes:
       - wp:/var/www/html
       - ../plugin:/var/www/html/wp-content/plugins/uaip-member-register
+      - ../languages:/var/www/html/wp-content/languages/plugins
       - ../tests:/uaip-tests:ro
       - ./:/uaip-dev:ro
 

@@ -39,7 +39,11 @@ function uaip_sm_uninstall_site() {
 			'fields'   => 'ID',
 		)
 	) as $user_id ) {
-		if ( ! user_can( (int) $user_id, 'edit_posts' ) ) {
+		$staff = false;
+		foreach ( array( 'edit_posts', 'upload_files', 'list_users', 'edit_users', 'manage_options', 'uaip_sm_view', 'uaip_sm_manage' ) as $cap ) {
+			$staff = $staff || user_can( (int) $user_id, $cap );
+		}
+		if ( ! $staff && ! is_super_admin( (int) $user_id ) ) {
 			wp_delete_user( (int) $user_id );
 		}
 	}
@@ -68,7 +72,7 @@ function uaip_sm_uninstall_site() {
 	}
 
 	$uploads = wp_upload_dir( null, false );
-	$private = trailingslashit( $uploads['basedir'] ) . 'uaip-sm-private';
+	$private = trailingslashit( $uploads['basedir'] ) . 'uaip-member-register';
 	if ( is_dir( $private ) ) {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		if ( WP_Filesystem() ) {

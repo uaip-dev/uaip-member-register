@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T11:05:23+00:00\n"
+"POT-Creation-Date: 2026-11-29T11:27:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: uaip-member-register\n"
@@ -53,8 +53,8 @@ msgstr ""
 #: includes/admin/class-uaip-sm-certificates-page.php:43
 #: includes/admin/class-uaip-sm-certificates-page.php:154
 #: includes/admin/class-uaip-sm-members-page.php:823
-#: includes/class-uaip-sm-portal.php:573
-#: includes/class-uaip-sm-portal.php:727
+#: includes/class-uaip-sm-portal.php:574
+#: includes/class-uaip-sm-portal.php:728
 #: includes/class-uaip-sm-privacy.php:115
 msgid "Certificates"
 msgstr ""
@@ -506,7 +506,7 @@ msgstr ""
 
 #: includes/admin/class-uaip-sm-fields-page.php:136
 #: includes/admin/class-uaip-sm-members-page.php:720
-#: includes/class-uaip-sm-portal.php:817
+#: includes/class-uaip-sm-portal.php:818
 msgid "Company"
 msgstr ""
 
@@ -693,7 +693,7 @@ msgstr ""
 
 #: includes/admin/class-uaip-sm-import-page.php:267
 #: includes/class-uaip-sm-fields.php:93
-#: includes/class-uaip-sm-portal.php:763
+#: includes/class-uaip-sm-portal.php:764
 msgid "Expired"
 msgstr ""
 
@@ -1045,7 +1045,7 @@ msgstr ""
 #: includes/admin/class-uaip-sm-members-page.php:550
 #: includes/class-uaip-sm-files.php:49
 #: includes/class-uaip-sm-members.php:276
-#: includes/class-uaip-sm-members.php:775
+#: includes/class-uaip-sm-members.php:803
 msgid "That member record no longer exists."
 msgstr ""
 
@@ -1149,7 +1149,7 @@ msgid "No staff logins yet."
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:775
-#: includes/class-uaip-sm-portal.php:615
+#: includes/class-uaip-sm-portal.php:616
 msgid "Login ID"
 msgstr ""
 
@@ -1201,7 +1201,7 @@ msgid "Issued"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:855
-#: includes/class-uaip-sm-portal.php:772
+#: includes/class-uaip-sm-portal.php:773
 msgid "Download"
 msgstr ""
 
@@ -1226,7 +1226,7 @@ msgid "Upload certificate"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:914
-#: includes/class-uaip-sm-storage.php:80
+#: includes/class-uaip-sm-storage.php:76
 msgid "Choose a file to upload. It may also be larger than this server accepts."
 msgstr ""
 
@@ -1284,7 +1284,7 @@ msgstr ""
 
 #: includes/admin/class-uaip-sm-members-page.php:1235
 #: includes/admin/class-uaip-sm-settings-page.php:71
-#: includes/admin/class-uaip-sm-settings-page.php:144
+#: includes/admin/class-uaip-sm-settings-page.php:146
 msgid "First password"
 msgstr ""
 
@@ -1431,7 +1431,7 @@ msgid "Select %s"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-members-table.php:293
-#: includes/admin/class-uaip-sm-settings-page.php:269
+#: includes/admin/class-uaip-sm-settings-page.php:271
 msgid "View"
 msgstr ""
 
@@ -1455,7 +1455,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: includes/admin/class-uaip-sm-settings-page.php:47
-#: includes/admin/class-uaip-sm-settings-page.php:354
+#: includes/admin/class-uaip-sm-settings-page.php:356
 msgid "Membership Settings"
 msgstr ""
 
@@ -1472,7 +1472,7 @@ msgid "Failed logins"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-settings-page.php:74
-#: includes/class-uaip-sm-portal.php:587
+#: includes/class-uaip-sm-portal.php:588
 msgid "Member portal"
 msgstr ""
 
@@ -1481,7 +1481,7 @@ msgid "Portal page"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-settings-page.php:76
-#: includes/admin/class-uaip-sm-settings-page.php:284
+#: includes/admin/class-uaip-sm-settings-page.php:286
 msgid "Portal tabs"
 msgstr ""
 
@@ -1502,7 +1502,7 @@ msgid "Role when expired"
 msgstr ""
 
 #: includes/admin/class-uaip-sm-settings-page.php:82
-#: includes/admin/class-uaip-sm-settings-page.php:239
+#: includes/admin/class-uaip-sm-settings-page.php:241
 msgid "Keep members on the site"
 msgstr ""
 
@@ -1522,209 +1522,209 @@ msgstr ""
 msgid "Encryption"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:89
+#: includes/admin/class-uaip-sm-settings-page.php:90
 msgid "Uninstall"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:125
-#: includes/class-uaip-sm-portal.php:514
+#: includes/admin/class-uaip-sm-settings-page.php:127
+#: includes/class-uaip-sm-portal.php:515
 msgid "Membership ID or email address"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:126
+#: includes/admin/class-uaip-sm-settings-page.php:128
 msgid "Membership ID only"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:127
+#: includes/admin/class-uaip-sm-settings-page.php:129
 msgid "Email address only"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:147
+#: includes/admin/class-uaip-sm-settings-page.php:149
 msgid "Email each new member a link to set their own password (recommended)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:151
+#: includes/admin/class-uaip-sm-settings-page.php:153
 msgid "Set the first password from a member field, e.g. the IC number"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:154
+#: includes/admin/class-uaip-sm-settings-page.php:156
 msgid "Field"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:156
+#: includes/admin/class-uaip-sm-settings-page.php:158
 msgid "— Choose a field —"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:162
+#: includes/admin/class-uaip-sm-settings-page.php:164
 msgid "With a field, the password is set once when the member is added, using only its letters and digits. Members must choose a new password the first time they log in."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:177
+#: includes/admin/class-uaip-sm-settings-page.php:179
 msgid "Failed attempts"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:183
+#: includes/admin/class-uaip-sm-settings-page.php:185
 msgid "Minutes"
 msgstr ""
 
 #. translators: 1: number input for failed attempts, 2: number input for minutes.
-#: includes/admin/class-uaip-sm-settings-page.php:188
+#: includes/admin/class-uaip-sm-settings-page.php:190
 #, php-format
 msgid "After %1$s failed attempts, block that login for %2$s minutes."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:210
+#: includes/admin/class-uaip-sm-settings-page.php:212
 msgid "Every member is a WordPress user. Only roles that can do nothing more than read the site can be given to members."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:224
+#: includes/admin/class-uaip-sm-settings-page.php:226
 msgid "Keep the member role"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:231
+#: includes/admin/class-uaip-sm-settings-page.php:233
 msgid "Optional. Expired or suspended members are moved to this role and moved back when they renew, so other plugins that check roles stay in step."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:240
+#: includes/admin/class-uaip-sm-settings-page.php:242
 msgid "Send members who open the WordPress dashboard back to the site"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:242
+#: includes/admin/class-uaip-sm-settings-page.php:244
 msgid "Hide the admin bar from members"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:250
+#: includes/admin/class-uaip-sm-settings-page.php:252
 msgid "Members log in and see their membership on one page. Put the Member Portal block or the [uaip_member_portal] shortcode on a page and choose it here; logged-out visitors see the login form there."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:263
+#: includes/admin/class-uaip-sm-settings-page.php:265
 msgid "— Choose a page —"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:275
+#: includes/admin/class-uaip-sm-settings-page.php:277
 msgid "Create a Member Portal page"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:285
+#: includes/admin/class-uaip-sm-settings-page.php:287
 msgid "Overview (always shown)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:286
+#: includes/admin/class-uaip-sm-settings-page.php:288
 msgid "My details: the fields shown to members, and the ones they may change"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:288
+#: includes/admin/class-uaip-sm-settings-page.php:290
 msgid "Password: members change their own password"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:290
+#: includes/admin/class-uaip-sm-settings-page.php:292
 msgid "Certificates: members download their certificates"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:292
+#: includes/admin/class-uaip-sm-settings-page.php:294
 msgid "Only while the membership is active (hide certificates when expired, suspended or pending)"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:305
+#: includes/admin/class-uaip-sm-settings-page.php:307
 msgid "Shown in the portal when a member has an amount above 0 in a money field, e.g. bank account details and who to send the payment slip to."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:317
+#: includes/admin/class-uaip-sm-settings-page.php:319
 msgid "Shown before amounts such as outstanding fees, e.g. RM or USD."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:326
-#: includes/admin/class-uaip-sm-settings-page.php:332
+#: includes/admin/class-uaip-sm-settings-page.php:328
+#: includes/admin/class-uaip-sm-settings-page.php:334
 msgid "Encrypt sensitive fields (such as IC numbers) in the database"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:327
+#: includes/admin/class-uaip-sm-settings-page.php:329
 msgid "To use this, add a secret key of at least 32 characters to wp-config.php, above the line \"That's all, stop editing!\", for example:"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:329
+#: includes/admin/class-uaip-sm-settings-page.php:331
 msgid "This example key was made for you just now and is not saved anywhere."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:333
+#: includes/admin/class-uaip-sm-settings-page.php:335
 msgid "Keep a copy of UAIP_SM_KEY from wp-config.php somewhere safe. If the key is lost or changed, encrypted values cannot be read again."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:334
+#: includes/admin/class-uaip-sm-settings-page.php:336
 msgid "Encrypted fields can still be checked for duplicates and found by searching for the whole value, not part of it."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:341
+#: includes/admin/class-uaip-sm-settings-page.php:343
 msgid "Delete all members, fields, files and settings when the plugin is deleted"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:342
+#: includes/admin/class-uaip-sm-settings-page.php:344
 msgid "Off by default, so removing the plugin by mistake never loses your member register. WordPress user accounts of members are kept either way."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:350
+#: includes/admin/class-uaip-sm-settings-page.php:352
 #: includes/admin/class-uaip-sm-start.php:83
 #: includes/admin/class-uaip-sm-start.php:107
 msgid "Sorry, you are not allowed to change membership settings."
 msgstr ""
 
 #. translators: 1: number of member records, 2: number of certificate files.
-#: includes/admin/class-uaip-sm-settings-page.php:381
+#: includes/admin/class-uaip-sm-settings-page.php:383
 #, php-format
 msgid "Membership was reset to a fresh install: %1$s member records and %2$s certificate files were deleted. Their WordPress accounts were kept as Subscribers."
 msgstr ""
 
 #. translators: %s: the word to type, RESET.
-#: includes/admin/class-uaip-sm-settings-page.php:388
+#: includes/admin/class-uaip-sm-settings-page.php:390
 #, php-format
 msgid "Nothing was reset: type %s in the box to confirm."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:404
+#: includes/admin/class-uaip-sm-settings-page.php:406
 msgid "Start over"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:405
+#: includes/admin/class-uaip-sm-settings-page.php:407
 msgid "Puts the membership plugin back to a fresh install, for example after trying it out with test data."
 msgstr ""
 
 #. translators: 1: number of members, 2: number of staff logins, 3: number of certificate files.
-#: includes/admin/class-uaip-sm-settings-page.php:412
+#: includes/admin/class-uaip-sm-settings-page.php:414
 #, php-format
 msgid "Deletes all member records (%1$s members, %2$s staff logins), their certificates (%3$s files) and the activity log."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:420
+#: includes/admin/class-uaip-sm-settings-page.php:422
 msgid "Puts fields, membership types, these settings and the email texts back to their defaults."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:421
+#: includes/admin/class-uaip-sm-settings-page.php:423
 msgid "Keeps the WordPress user accounts of members (they become Subscribers), Membership Managers and your pages, including the portal page."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:423
+#: includes/admin/class-uaip-sm-settings-page.php:425
 msgid "This cannot be undone. Export your members first if you may need them again."
 msgstr ""
 
 #. translators: %s: the word to type, RESET.
-#: includes/admin/class-uaip-sm-settings-page.php:431
+#: includes/admin/class-uaip-sm-settings-page.php:433
 #, php-format
 msgid "Type %s to confirm"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:436
+#: includes/admin/class-uaip-sm-settings-page.php:438
 msgid "Reset to a fresh install"
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:446
+#: includes/admin/class-uaip-sm-settings-page.php:448
 msgid "Sorry, you are not allowed to reset the membership plugin."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:474
+#: includes/admin/class-uaip-sm-settings-page.php:476
 msgid "Sorry, you are not allowed to create pages."
 msgstr ""
 
-#: includes/admin/class-uaip-sm-settings-page.php:481
+#: includes/admin/class-uaip-sm-settings-page.php:483
 #: build/blocks/editor.js:1
 msgid "Member Portal"
 msgstr ""
@@ -2044,7 +2044,7 @@ msgid "Long text"
 msgstr ""
 
 #: includes/class-uaip-sm-fields.php:70
-#: includes/class-uaip-sm-portal.php:516
+#: includes/class-uaip-sm-portal.php:517
 msgid "Email address"
 msgstr ""
 
@@ -2088,7 +2088,7 @@ msgid "Section heading"
 msgstr ""
 
 #: includes/class-uaip-sm-fields.php:187
-#: includes/class-uaip-sm-portal.php:515
+#: includes/class-uaip-sm-portal.php:516
 msgid "Membership ID"
 msgstr ""
 
@@ -2218,7 +2218,7 @@ msgstr ""
 #: includes/class-uaip-sm-files.php:67
 #: includes/class-uaip-sm-files.php:92
 #: includes/class-uaip-sm-importer.php:114
-#: includes/class-uaip-sm-storage.php:112
+#: includes/class-uaip-sm-storage.php:108
 msgid "The file could not be saved."
 msgstr ""
 
@@ -2235,32 +2235,32 @@ msgid "The file is missing. Please contact us."
 msgstr ""
 
 #: includes/class-uaip-sm-files.php:368
-#: includes/class-uaip-sm-files.php:421
+#: includes/class-uaip-sm-files.php:418
 msgid "Member files are private"
 msgstr ""
 
-#: includes/class-uaip-sm-files.php:424
+#: includes/class-uaip-sm-files.php:421
 msgid "Security"
 msgstr ""
 
-#: includes/class-uaip-sm-files.php:427
+#: includes/class-uaip-sm-files.php:424
 msgid "Certificates uploaded for members cannot be opened by typing their address; they are only sent to the member and to membership staff."
 msgstr ""
 
-#: includes/class-uaip-sm-files.php:434
+#: includes/class-uaip-sm-files.php:431
 msgid "Member files can be opened from the web"
 msgstr ""
 
-#: includes/class-uaip-sm-files.php:435
-msgid "The web server ignores the .htaccess file that protects member certificates (this is normal on nginx). Add this to the server configuration, or move the folder outside the web root with the UAIP_SM_PRIVATE_DIR constant in wp-config.php:"
+#: includes/class-uaip-sm-files.php:432
+msgid "The web server ignores the .htaccess file that protects member certificates (this is normal on nginx). Add this to the server configuration:"
 msgstr ""
 
-#: includes/class-uaip-sm-files.php:438
+#: includes/class-uaip-sm-files.php:435
 msgid "Could not check whether member files are private"
 msgstr ""
 
-#. translators: %s: web path of the private folder, e.g. /wp-content/uploads/uaip-sm-private/.
-#: includes/class-uaip-sm-files.php:440
+#. translators: %s: web path of the private folder, e.g. /wp-content/uploads/uaip-member-register/.
+#: includes/class-uaip-sm-files.php:437
 #, php-format
 msgid "The site could not reach itself to test the folder of member certificates. Make sure %s cannot be opened from a browser."
 msgstr ""
@@ -2434,7 +2434,7 @@ msgid "The login details are not correct."
 msgstr ""
 
 #: includes/class-uaip-sm-login.php:126
-#: includes/class-uaip-sm-portal.php:538
+#: includes/class-uaip-sm-portal.php:539
 msgid "Forgot your password?"
 msgstr ""
 
@@ -2467,26 +2467,38 @@ msgstr ""
 msgid "The first password is taken from a member field, but that field is empty or too short for this member."
 msgstr ""
 
-#: includes/class-uaip-sm-members.php:483
+#: includes/class-uaip-sm-members.php:442
+msgid "This email address belongs to a WordPress account with more rights than a member (for example an editor or administrator). Use another email address, or ask an administrator to add this member."
+msgstr ""
+
+#: includes/class-uaip-sm-members.php:467
 msgid "The member could not be saved. Please try again."
 msgstr ""
 
-#: includes/class-uaip-sm-members.php:681
-#: includes/class-uaip-sm-members.php:707
+#: includes/class-uaip-sm-members.php:533
+msgid "This member logs in with a WordPress account that has more rights than a member, so only an administrator can change its email address."
+msgstr ""
+
+#: includes/class-uaip-sm-members.php:693
+#: includes/class-uaip-sm-members.php:731
 msgid "This member has no WordPress account."
 msgstr ""
 
-#: includes/class-uaip-sm-members.php:685
+#: includes/class-uaip-sm-members.php:700
 msgid "There is no first-password field set in Settings, or this member has no value in it."
 msgstr ""
 
-#: includes/class-uaip-sm-members.php:710
+#: includes/class-uaip-sm-members.php:718
+msgid "This member logs in with a WordPress account that has more rights than a member, so only an administrator can change its password."
+msgstr ""
+
+#: includes/class-uaip-sm-members.php:737
 msgid "This member has no email address."
 msgstr ""
 
 #: includes/class-uaip-sm-portal.php:186
-#: includes/class-uaip-sm-portal.php:224
-#: includes/class-uaip-sm-portal.php:292
+#: includes/class-uaip-sm-portal.php:225
+#: includes/class-uaip-sm-portal.php:293
 msgid "The form has expired. Please try again."
 msgstr ""
 
@@ -2494,215 +2506,215 @@ msgstr ""
 msgid "Enter your login and password."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:234
+#: includes/class-uaip-sm-portal.php:235
 msgid "Your current password is not correct."
 msgstr ""
 
 #. translators: %d: minimum number of characters.
-#: includes/class-uaip-sm-portal.php:265
+#: includes/class-uaip-sm-portal.php:266
 #, php-format
 msgid "Use at least %d characters."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:268
+#: includes/class-uaip-sm-portal.php:269
 msgid "The two new passwords do not match."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:274
+#: includes/class-uaip-sm-portal.php:275
 msgid "Do not use your membership ID or identity number as your password."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:277
+#: includes/class-uaip-sm-portal.php:278
 msgid "Choose a password different from your current one."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:439
+#: includes/class-uaip-sm-portal.php:440
 msgid "Your password has been changed."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:440
+#: includes/class-uaip-sm-portal.php:441
 msgid "Your details have been saved."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:441
+#: includes/class-uaip-sm-portal.php:442
 msgid "You have logged out."
 msgstr ""
 
 #. translators: %s: the member's name.
-#: includes/class-uaip-sm-portal.php:497
+#: includes/class-uaip-sm-portal.php:498
 #, php-format
 msgid "You are logged in as %s."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:500
+#: includes/class-uaip-sm-portal.php:501
 msgid "Go to the member portal"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:502
-#: includes/class-uaip-sm-portal.php:558
-#: includes/class-uaip-sm-portal.php:630
+#: includes/class-uaip-sm-portal.php:503
+#: includes/class-uaip-sm-portal.php:559
+#: includes/class-uaip-sm-portal.php:631
 msgid "Log out"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:528
-#: includes/class-uaip-sm-portal.php:576
+#: includes/class-uaip-sm-portal.php:529
+#: includes/class-uaip-sm-portal.php:577
 msgid "Password"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:532
+#: includes/class-uaip-sm-portal.php:533
 msgid "Remember me"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:537
+#: includes/class-uaip-sm-portal.php:538
 msgid "Log in"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:557
+#: includes/class-uaip-sm-portal.php:558
 msgid "Your account has no membership record. If you think this is wrong, please contact us."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:563
+#: includes/class-uaip-sm-portal.php:564
 msgid "Choose your own password"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:564
+#: includes/class-uaip-sm-portal.php:565
 msgid "You logged in with your first password. Please choose a new password before you continue."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:568
+#: includes/class-uaip-sm-portal.php:569
 msgid "Overview"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:570
-#: includes/class-uaip-sm-portal.php:787
+#: includes/class-uaip-sm-portal.php:571
+#: includes/class-uaip-sm-portal.php:788
 msgid "My details"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:599
+#: includes/class-uaip-sm-portal.php:600
 msgid "Change your password"
 msgstr ""
 
 #. translators: 1: company name, 2: company membership ID.
-#: includes/class-uaip-sm-portal.php:621
+#: includes/class-uaip-sm-portal.php:622
 #, php-format
 msgid "Primary contact of %1$s (%2$s)"
 msgstr ""
 
 #. translators: 1: company name, 2: company membership ID.
-#: includes/class-uaip-sm-portal.php:621
+#: includes/class-uaip-sm-portal.php:622
 #, php-format
 msgid "Staff of %1$s (%2$s)"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/class-uaip-sm-portal.php:649
+#: includes/class-uaip-sm-portal.php:650
 msgid "Expires today"
 msgstr ""
 
 #. translators: %d: number of days.
-#: includes/class-uaip-sm-portal.php:649
+#: includes/class-uaip-sm-portal.php:650
 #, php-format
 msgid "Expires in %d day"
 msgid_plural "Expires in %d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-uaip-sm-portal.php:663
+#: includes/class-uaip-sm-portal.php:664
 #: includes/class-uaip-sm-types.php:98
 msgid "No expiry"
 msgstr ""
 
 #. translators: %s: date.
-#: includes/class-uaip-sm-portal.php:687
+#: includes/class-uaip-sm-portal.php:688
 #, php-format
 msgid "Your membership expired on %s. Please contact us to renew it."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:689
+#: includes/class-uaip-sm-portal.php:690
 msgid "Your membership is due for renewal soon."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:691
+#: includes/class-uaip-sm-portal.php:692
 msgid "Your membership is waiting for approval."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:693
+#: includes/class-uaip-sm-portal.php:694
 msgid "Your membership is suspended. Please contact us."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:706
+#: includes/class-uaip-sm-portal.php:707
 msgid "Amount due"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:729
+#: includes/class-uaip-sm-portal.php:730
 msgid "Your certificates are available again once your membership is active."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:740
+#: includes/class-uaip-sm-portal.php:741
 msgid "There are no certificates for you yet."
 msgstr ""
 
 #. translators: %s: certificate number.
-#: includes/class-uaip-sm-portal.php:749
+#: includes/class-uaip-sm-portal.php:750
 #, php-format
 msgid "No. %s"
 msgstr ""
 
 #. translators: %s: date.
-#: includes/class-uaip-sm-portal.php:753
+#: includes/class-uaip-sm-portal.php:754
 #, php-format
 msgid "Issued %s"
 msgstr ""
 
 #. translators: %s: date.
-#: includes/class-uaip-sm-portal.php:760
+#: includes/class-uaip-sm-portal.php:761
 #, php-format
 msgid "Valid until %s"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:767
+#: includes/class-uaip-sm-portal.php:768
 msgid "Company certificate"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:813
+#: includes/class-uaip-sm-portal.php:814
 msgid "none"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:822
+#: includes/class-uaip-sm-portal.php:823
 msgid "Keep these up to date"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:826
+#: includes/class-uaip-sm-portal.php:827
 msgid "Save my details"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:828
+#: includes/class-uaip-sm-portal.php:829
 msgid "To correct anything else, please contact us."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:890
+#: includes/class-uaip-sm-portal.php:891
 msgid "First password (the one you just used)"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:890
+#: includes/class-uaip-sm-portal.php:891
 msgid "Current password"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:891
+#: includes/class-uaip-sm-portal.php:892
 msgid "New password"
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:892
+#: includes/class-uaip-sm-portal.php:893
 msgid "New password again"
 msgstr ""
 
 #. translators: %d: minimum number of characters.
-#: includes/class-uaip-sm-portal.php:904
+#: includes/class-uaip-sm-portal.php:905
 #, php-format
 msgid "At least %d characters. Not your membership ID or identity number."
 msgstr ""
 
-#: includes/class-uaip-sm-portal.php:914
+#: includes/class-uaip-sm-portal.php:915
 msgid "Change password"
 msgstr ""
 
@@ -2763,7 +2775,7 @@ msgstr ""
 msgid "Sample certificate made up for trying out the plugin. Not a real document."
 msgstr ""
 
-#: includes/class-uaip-sm-storage.php:40
+#: includes/class-uaip-sm-storage.php:36
 msgid "The private upload folder could not be created. Check that wp-content/uploads is writable."
 msgstr ""
 

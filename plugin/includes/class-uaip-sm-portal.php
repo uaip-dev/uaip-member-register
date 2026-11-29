@@ -54,7 +54,7 @@ final class Uaip_Sm_Portal {
 		wp_register_style( 'uaip-sm-front', UAIP_SM_URL . $css, array(), is_readable( UAIP_SM_DIR . $css ) ? (string) filemtime( UAIP_SM_DIR . $css ) : UAIP_SM_VERSION );
 		$js = 'build/blocks/editor.js';
 		wp_register_script( 'uaip-sm-blocks', UAIP_SM_URL . $js, array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-i18n' ), is_readable( UAIP_SM_DIR . $js ) ? (string) filemtime( UAIP_SM_DIR . $js ) : UAIP_SM_VERSION, true );
-		wp_set_script_translations( 'uaip-sm-blocks', 'uaip-member-register', UAIP_SM_DIR . 'languages' );
+		wp_set_script_translations( 'uaip-sm-blocks', 'uaip-member-register' );
 
 		register_block_type( UAIP_SM_DIR . 'blocks/portal', array( 'render_callback' => array( $this, 'block_portal' ) ) );
 		register_block_type( UAIP_SM_DIR . 'blocks/login', array( 'render_callback' => array( $this, 'block_login' ) ) );
@@ -217,7 +217,8 @@ final class Uaip_Sm_Portal {
 	private function handle_password() {
 		$user   = wp_get_current_user();
 		$member = $user->exists() ? Uaip_Sm_Members::find_by_user( $user->ID ) : null;
-		if ( ! $member ) {
+		// The forced first change always works; otherwise only while the Password tab is on.
+		if ( ! $member || ( ! Uaip_Sm_Settings::get( 'portal_password' ) && empty( $member['must_change_password'] ) ) ) {
 			return;
 		}
 		if ( ! isset( $_POST['_uaip_sm_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_POST['_uaip_sm_nonce'] ) ), 'uaip_sm_password' ) ) {

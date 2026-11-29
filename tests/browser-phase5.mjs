@@ -150,9 +150,9 @@ let memberLink = "";
 
   // The stored file cannot be fetched by its address.
   const stored = wp(`$f = Uaip_Sm_Files::for_member( ${id1} ); echo $f[0]['path'];`);
-  const direct = await page.request.get(`${BASE}/wp-content/uploads/uaip-sm-private/${stored}`);
+  const direct = await page.request.get(`${BASE}/wp-content/uploads/uaip-member-register/${stored}`);
   check("direct URL refused", direct.status() === 403, String(direct.status()));
-  const listing = await page.request.get(`${BASE}/wp-content/uploads/uaip-sm-private/files/`);
+  const listing = await page.request.get(`${BASE}/wp-content/uploads/uaip-member-register/files/`);
   check("folder listing refused", listing.status() === 403, String(listing.status()));
 
   // Bulk ZIP.

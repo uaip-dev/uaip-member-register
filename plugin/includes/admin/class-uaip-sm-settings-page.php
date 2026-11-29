@@ -86,7 +86,9 @@ final class Uaip_Sm_Settings_Page {
 
 		add_settings_section( 'uaip_sm_data', __( 'Data', 'uaip-member-register' ), '__return_false', self::SLUG );
 		add_settings_field( 'encrypt_sensitive', __( 'Encryption', 'uaip-member-register' ), array( $this, 'field_encrypt' ), self::SLUG, 'uaip_sm_data' );
-		add_settings_field( 'delete_data', __( 'Uninstall', 'uaip-member-register' ), array( $this, 'field_delete_data' ), self::SLUG, 'uaip_sm_data' );
+		if ( current_user_can( 'manage_options' ) ) {
+			add_settings_field( 'delete_data', __( 'Uninstall', 'uaip-member-register' ), array( $this, 'field_delete_data' ), self::SLUG, 'uaip_sm_data' );
+		}
 	}
 
 	/**

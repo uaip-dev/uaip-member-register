@@ -69,7 +69,7 @@ Import your member list from a CSV file (comma, semicolon or tab separated; Exce
 
 = Languages =
 
-English and Bahasa Melayu.
+English, ready for translation. A complete Bahasa Melayu translation will be added on translate.wordpress.org, from where WordPress installs it automatically.
 
 = Source code =
 
@@ -111,7 +111,7 @@ Check that your site can send email at all (Membership → Emails → "Save and 
 
 = My site runs on nginx. Are certificates safe? =
 
-The plugin protects its private folder with .htaccess, which nginx ignores. Tools → Site Health tells you whether the folder can be opened from the web and gives the one-line nginx rule to close it. You can also move the folder outside the web root with the UAIP_SM_PRIVATE_DIR constant.
+The plugin protects its private folder with .htaccess, which nginx ignores. Tools → Site Health tells you whether the folder can be opened from the web and gives the one-line nginx rule to close it.
 
 = What if I lose the encryption key? =
 
@@ -127,7 +127,21 @@ Click "Remove sample data" in the yellow banner on any Membership screen. It del
 
 = What happens to my data if I delete the plugin? =
 
-Nothing, unless you turn on "Delete all members, fields, files and settings when the plugin is deleted" under Membership → Settings. Members' WordPress user accounts are never deleted by the plugin.
+Nothing, unless you turn on "Delete all members, fields, files and settings when the plugin is deleted" under Membership → Settings. Even then, real members keep their WordPress user accounts (as Subscribers); only the accounts made for sample members are deleted.
+
+= Does the plugin ever delete WordPress user accounts? =
+
+Only in these three cases, and only plain member accounts, whose roles are all member roles such as Member or Subscriber:
+
+* You delete members on the Members screen and leave "Also delete their WordPress user accounts" ticked.
+* You remove the sample data: the accounts made for the sample members are deleted.
+* You delete the plugin with "Delete all members, fields, files and settings" turned on: again only the accounts made for sample members.
+
+The accounts of editors, administrators, Membership Managers and anyone else with more rights than a member are never deleted, and neither is your own account. Start over and deleting a member with the box unticked keep the account.
+
+= Can a Membership Manager change an administrator's account? =
+
+No. A member record can be linked to an existing WordPress account with the same email address, but if that account has more rights than a member, only someone who may edit that user in WordPress (normally an administrator) can link it, change its email address, reset its password or delete it.
 
 = Does the plugin send data anywhere? =
 
@@ -149,4 +163,4 @@ No. It makes no requests to other servers. Emails are sent by your own site.
 == Changelog ==
 
 = 0.1.0 =
-* First release: member fields and types, member list and activity log, member logins with membership ID and first password from a field, member portal, private certificates with bulk ZIP upload, corporate members with staff logins, renewal reminders and emails, CSV import and export, encryption of sensitive fields, privacy tools, templates for five kinds of organisation, sample members, a "Start over" reset, English and Bahasa Melayu.
+* First release: member fields and types, member list and activity log, member logins with membership ID and first password from a field, member portal, private certificates with bulk ZIP upload, corporate members with staff logins, renewal reminders and emails, CSV import and export, encryption of sensitive fields, privacy tools, templates for five kinds of organisation, sample members, a "Start over" reset.

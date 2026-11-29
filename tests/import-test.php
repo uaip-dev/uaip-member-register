@@ -199,7 +199,7 @@ $token = Uaip_Sm_Importer::start( t_csv( $csv ), 'members.csv', false );
 t_check( 'import started', true, is_string( $token ) );
 $state = Uaip_Sm_Importer::get( $token );
 t_check( 'rows counted', 10, $state['total'] );
-t_check( 'file kept in the private folder', true, false !== strpos( $state['file'], '/uaip-sm-private/imports/' ) );
+t_check( 'file kept in the private folder', true, false !== strpos( $state['file'], '/uaip-member-register/imports/' ) );
 t_check( 'private folder is closed', true, file_exists( dirname( $state['file'] ) . '/.htaccess' ) && file_exists( dirname( dirname( $state['file'] ) ) . '/.htaccess' ) );
 t_check( 'not .csv refused', true, is_wp_error( Uaip_Sm_Importer::start( t_csv( 'a' ), 'members.xlsx', false ) ) );
 t_check( 'header-only file refused', true, is_wp_error( Uaip_Sm_Importer::start( t_csv( "Name,Email\n" ), 'x.csv', false ) ) );

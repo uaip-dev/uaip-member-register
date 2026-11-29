@@ -378,9 +378,6 @@ final class Uaip_Sm_Files {
 	 * @return string open, closed or unknown.
 	 */
 	public static function direct_access( $fresh = false ) {
-		if ( defined( 'UAIP_SM_PRIVATE_DIR' ) && '' !== (string) UAIP_SM_PRIVATE_DIR ) {
-			return 'closed'; // Outside the web root.
-		}
 		$cached = get_transient( 'uaip_sm_direct_access' );
 		if ( ! $fresh && is_string( $cached ) ) {
 			return $cached;
@@ -432,11 +429,11 @@ final class Uaip_Sm_Files {
 		if ( 'open' === $state ) {
 			$result['status']      = 'critical';
 			$result['label']       = __( 'Member files can be opened from the web', 'uaip-member-register' );
-			$result['description'] = '<p>' . esc_html__( 'The web server ignores the .htaccess file that protects member certificates (this is normal on nginx). Add this to the server configuration, or move the folder outside the web root with the UAIP_SM_PRIVATE_DIR constant in wp-config.php:', 'uaip-member-register' ) . '</p><pre>location ^~ ' . esc_html( $web ) . ' { deny all; }</pre>';
+			$result['description'] = '<p>' . esc_html__( 'The web server ignores the .htaccess file that protects member certificates (this is normal on nginx). Add this to the server configuration:', 'uaip-member-register' ) . '</p><pre>location ^~ ' . esc_html( $web ) . ' { deny all; }</pre>';
 		} elseif ( 'unknown' === $state ) {
 			$result['status']      = 'recommended';
 			$result['label']       = __( 'Could not check whether member files are private', 'uaip-member-register' );
-			/* translators: %s: web path of the private folder, e.g. /wp-content/uploads/uaip-sm-private/. */
+			/* translators: %s: web path of the private folder, e.g. /wp-content/uploads/uaip-member-register/. */
 			$result['description'] = '<p>' . esc_html( sprintf( __( 'The site could not reach itself to test the folder of member certificates. Make sure %s cannot be opened from a browser.', 'uaip-member-register' ), $web ) ) . '</p>';
 		}
 		return $result;

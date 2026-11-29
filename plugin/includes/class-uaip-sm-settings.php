@@ -169,6 +169,12 @@ final class Uaip_Sm_Settings {
 		foreach ( array( 'block_admin', 'hide_admin_bar', 'delete_data', 'portal_details', 'portal_password', 'portal_certificates', 'cert_hide_expired', 'encrypt_sensitive' ) as $flag ) {
 			$out[ $flag ] = array_key_exists( $flag, $in ) ? (bool) $in[ $flag ] : $d[ $flag ];
 		}
+		// Deleting all data on uninstall is as destructive as Start over: only administrators
+		// may switch it, a Membership Manager's save keeps the stored value.
+		if ( is_user_logged_in() && ! current_user_can( 'manage_options' ) ) {
+			$stored             = get_option( self::OPTION, array() );
+			$out['delete_data'] = is_array( $stored ) && ! empty( $stored['delete_data'] );
+		}
 		// Encryption needs the key; without it the setting stays off.
 		$out['encrypt_sensitive'] = $out['encrypt_sensitive'] && Uaip_Sm_Crypto::available();
 

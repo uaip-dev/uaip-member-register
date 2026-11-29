@@ -209,7 +209,7 @@ $token = Uaip_Sm_Cert_Zip::start( $zip_path, 'certs.zip', false );
 t_check( 'ZIP unpacked', true, is_string( $token ) );
 $state = Uaip_Sm_Cert_Zip::get( $token );
 t_check( 'only certificate files kept, paths dropped', array( 'TST-C-1.pdf', 'tst-c-2.PDF', 'TST-C-3.pdf', 'evil.pdf', 'UNKNOWN-9.pdf', 'TST-C-2.png' ), wp_list_pluck( $state['files'], 'name' ) );
-t_check( 'unpacked inside the private folder', true, false !== strpos( $state['dir'], '/uaip-sm-private/imports/zip-' ) );
+t_check( 'unpacked inside the private folder', true, false !== strpos( $state['dir'], '/uaip-member-register/imports/zip-' ) );
 $rows = Uaip_Sm_Cert_Zip::preview( $state, 'member_no' );
 $got  = array();
 foreach ( $rows as $r ) {
